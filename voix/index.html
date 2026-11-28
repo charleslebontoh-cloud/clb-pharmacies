@@ -111,7 +111,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
 <img class="holoimg" src="https://cdn.creativeclaw.co/u/79610596/images/b2f4796f-eed1-4739-996f-0617b00ef9b2.jpg" alt="" aria-hidden="true">
 
 <div class="app">
-  <header><h1>CLB VOIX</h1><div class="ver">Version 2.1.0 · TITAN</div></header>
+  <header><h1>CLB VOIX</h1><div class="ver">Version 2.2.0 · TITAN</div></header>
 
   <!-- 1 PRÉPARER -->
   <section class="view compact" id="v-prep">
@@ -187,7 +187,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
       <button class="act" data-q="Quel temps fait-il là où je suis ?"><span class="e">☀️</span>Météo</button>
       <button class="act" data-q="Donne-moi les scores du jour, surtout le Barça."><span class="e">⚽</span>Scores</button>
       <button class="act" data-q="Combien font 100 euros en francs CFA ?"><span class="e">💱</span>Devises</button>
-      <button class="act" data-q="Montre-moi le trafic autour de moi."><span class="e">🚦</span>Trafic</button>
+      <button class="act" data-q="Comment est le trafic jusqu'au Plateau ?"><span class="e">🚦</span>Trafic</button>
       <button class="act" data-q="Je suis où exactement ?"><span class="e">📍</span>Où suis-je</button>
       <button class="act" data-q="Raconte-moi une bonne blague ivoirienne."><span class="e">😂</span>Blague</button>
       <button class="act" id="actPhoto" type="button"><span class="e">📷</span>Photo</button>
@@ -540,13 +540,42 @@ async function scores_direct(p = {}) {
   return "Scores (ESPN, heure GMT) : " + out.slice(0, 25).join(" ; ");
 }
 
+const GMAPS_KEY = "AIzaSyD6p5IpVP3SvSFGKfB-v1LSw5kktNdgUE0";
+function decodePoly(str) { let i = 0, lat = 0, lng = 0, out = []; while (i < str.length) { for (const k of [0, 1]) { let r = 0, sh = 0, b; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); const d = r & 1 ? ~(r >> 1) : r >> 1; if (k) lng += d; else lat += d; } out.push([lat / 1e5, lng / 1e5]); } return out; }
+const streetOf = t => { const m = String(t || "").match(/(?:sur|rejoindre|vers|dans|à)\s+(.+)$/i); return (m ? m[1] : t || "").split("/")[0].trim(); };
+const mins = s => Math.round(parseInt(s) / 60);
 async function trafic(p = {}) {
-  const dest = p.destination || "";
   if (!pos) await startWatch();
-  const origin = pos ? `${pos.latitude},${pos.longitude}` : "";
-  const url = `https://www.google.com/maps/dir/?api=1${origin ? "&origin=" + origin : ""}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
-  offer("Trafic en direct", dest ? `Itinéraire vers ${dest} avec le trafic en temps réel.` : "Carte du trafic autour de toi.", dest ? url : `https://www.google.com/maps/@${origin},14z/data=!5m1!1e1`, "Voir le trafic dans Maps");
-  return `J'ai affiché un bouton « Voir le trafic dans Maps » sur l'écran de Charles${dest ? " pour aller à " + dest : ""}. Dis-lui de le toucher : Google Maps montre les bouchons et le temps de trajet en direct. Tu n'as pas toi-même les chiffres du trafic, ne les invente pas ; tu peux chercher sur le web s'il y a un incident signalé.`;
+  if (!pos) return "Position indisponible : demande à Charles d'où il part.";
+  let dest = String(p.destination || "").trim();
+  if (!dest) return "Demande à Charles où il veut aller pour vérifier le trafic.";
+  if (!/abidjan|côte d.ivoire|cote d.ivoire|,/i.test(dest)) dest += ", Abidjan, Côte d'Ivoire";
+  const body = { origin: { location: { latLng: { latitude: pos.latitude, longitude: pos.longitude } } }, destination: { address: dest }, travelMode: "DRIVE", routingPreference: "TRAFFIC_AWARE", extraComputations: ["TRAFFIC_ON_POLYLINE"], computeAlternativeRoutes: true, languageCode: "fr" };
+  const url = `https://www.google.com/maps/dir/?api=1&origin=${pos.latitude},${pos.longitude}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+  try {
+    const r = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json", "X-Goog-Api-Key": GMAPS_KEY, "X-Goog-FieldMask": "routes.duration,routes.staticDuration,routes.distanceMeters,routes.description,routes.polyline.encodedPolyline,routes.travelAdvisory.speedReadingIntervals,routes.legs.steps.navigationInstruction,routes.legs.steps.polyline.encodedPolyline,routes.legs.steps.distanceMeters" } });
+    const j = await r.json();
+    if (!j.routes?.length) return `Itinéraire introuvable vers ${p.destination}${j.error ? " (" + j.error.message + ")" : ""}. Demande une adresse plus précise.`;
+    const describe = (rt, label) => {
+      const steps = rt.legs?.[0]?.steps || [];
+      let idx = 0; const map = [];
+      for (const st of steps) { const n = st.polyline?.encodedPolyline ? decodePoly(st.polyline.encodedPolyline).length : 1; map.push([idx, idx + n - 1, streetOf(st.navigationInstruction?.instructions)]); idx += Math.max(n - 1, 1); }
+      const jams = (rt.travelAdvisory?.speedReadingIntervals || []).filter(x => x.speed && x.speed !== "NORMAL").map(x => {
+        const st = map.find(m => (x.startPolylinePointIndex || 0) >= m[0] && (x.startPolylinePointIndex || 0) <= m[1]) || map[map.length - 1] || [0, 0, ""];
+        return `${x.speed === "TRAFFIC_JAM" ? "embouteillage" : "ralentissement"}${st[2] ? " sur " + st[2] : ""}`;
+      });
+      const uniq = [...new Set(jams)];
+      const delay = mins(rt.duration) - mins(rt.staticDuration);
+      return `${label} par ${rt.description || "l'itinéraire principal"} : ${mins(rt.duration)} min pour ${(rt.distanceMeters / 1000).toFixed(1)} km${delay > 1 ? ` (${delay} min de plus que sans trafic)` : " (circulation fluide)"}${uniq.length ? ". " + uniq.join(", ") : ""}.`;
+    };
+    const main = describe(j.routes[0], "Trajet conseillé");
+    const alt = j.routes[1] ? " Autre possibilité : " + describe(j.routes[1], "itinéraire bis") : "";
+    offer("🚦 Trafic en direct", `Vers ${p.destination} : ${mins(j.routes[0].duration)} min.`, url, "Ouvrir l'itinéraire dans Maps");
+    return `Trafic en direct (Google) depuis la position de Charles (${placeName || "position GPS"}) vers ${p.destination}. ${main}${alt} Un bouton pour ouvrir l'itinéraire dans Google Maps est affiché sur son écran.`;
+  } catch (e) {
+    offer("🚦 Trafic en direct", `Itinéraire vers ${p.destination}`, url, "Ouvrir l'itinéraire dans Maps");
+    return "Le service de trafic n'a pas répondu (limite du jour atteinte ou réseau). J'ai affiché un bouton Google Maps avec le trafic en direct : dis à Charles de le toucher.";
+  }
 }
 
 async function ouvrir_appli(p = {}) {
