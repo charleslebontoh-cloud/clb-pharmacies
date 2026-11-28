@@ -33,6 +33,13 @@ h1{margin:0;font-weight:800;font-size:clamp(26px,7vw,42px);letter-spacing:.3em;p
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .spacer{flex:1;min-height:min(50vh,420px)}
 .view.compact .spacer{min-height:min(24vh,190px);flex:0}
+.kids{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.star{border-radius:18px;padding:12px;text-align:center;background:linear-gradient(160deg,rgba(255,200,60,.22),rgba(255,95,210,.15));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.star b{display:block;font:700 15px Sora,sans-serif}.star .n{font:800 30px Sora,sans-serif;color:#ffd75e;text-shadow:0 0 18px rgba(255,215,94,.6)}.star small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+#wake{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 45%,rgba(62,232,255,.25),rgba(5,6,20,.94) 60%);border:0;color:var(--ink);font:700 22px Sora,sans-serif;cursor:pointer}
+#wake .orb{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;font-size:70px;background:radial-gradient(circle,rgba(62,232,255,.55),rgba(155,107,255,.35) 60%,transparent 70%);box-shadow:0 0 80px rgba(62,232,255,.6);animation:wk 1.6s ease-in-out infinite}
+#wake[hidden]{display:none}
+@keyframes wk{50%{transform:scale(1.08);box-shadow:0 0 120px rgba(255,95,210,.6)}}
 .panel{position:relative;border-radius:22px;padding:18px;background:linear-gradient(160deg,rgba(30,40,80,.55),rgba(10,12,28,.62));backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);margin-top:12px;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
 .panel::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(62,232,255,.55),rgba(155,107,255,.15) 40%,rgba(255,95,210,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 h2{font-size:18px;margin:0 0 10px;font-weight:600;display:flex;align-items:center;gap:8px}
@@ -111,7 +118,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
 <img class="holoimg" src="https://cdn.creativeclaw.co/u/79610596/images/b2f4796f-eed1-4739-996f-0617b00ef9b2.jpg" alt="" aria-hidden="true">
 
 <div class="app">
-  <header><h1>TITAN</h1><div class="ver">Version 2.3.0 · DJO · CLB Voix</div></header>
+  <header><h1>TITAN</h1><div class="ver">Version 2.4.0 · DJO · CLB Voix</div></header>
 
   <!-- 1 PRÉPARER -->
   <section class="view compact" id="v-prep">
@@ -203,6 +210,22 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
       <h2><span class="e">📱</span>Mes applis</h2>
       <div class="apps" id="apps"></div>
     </div>
+    <div class="panel" id="kidsCard">
+      <h2><span class="e">🧒</span>Coin des enfants</h2>
+      <div class="kids">
+        <div class="star"><b>Marvin 🚀</b><div class="n" id="ptM">0</div><small id="bgM">⭐ étoiles</small></div>
+        <div class="star"><b>Mila 🦋</b><div class="n" id="ptL">0</div><small id="bgL">⭐ étoiles</small></div>
+      </div>
+      <div class="acts">
+        <button class="act" data-q="C'est Mila, j'ai 3 ans. Raconte-moi une petite histoire du soir inventée, douce, avec des animaux."><span class="e">🌙</span>Histoire Mila</button>
+        <button class="act" data-q="C'est Mila, j'ai 3 ans. Chante-moi une petite comptine que tu inventes sur les couleurs."><span class="e">🎵</span>Comptine Mila</button>
+        <button class="act" data-q="C'est Mila, j'ai 3 ans. Joue aux devinettes des animaux avec moi : tu imites le cri et je devine. Donne-moi des étoiles quand je trouve."><span class="e">🦁</span>Devinettes Mila</button>
+        <button class="act" data-q="C'est Marvin, j'ai 7 ans. Fais-moi un quiz de calcul de 5 questions, une à la fois, et donne-moi des étoiles."><span class="e">🔢</span>Calcul Marvin</button>
+        <button class="act" data-q="C'est Marvin, j'ai 7 ans. Fais-moi un quiz de lecture et d'orthographe de 5 questions, une à la fois, et donne-moi des étoiles."><span class="e">📖</span>Lecture Marvin</button>
+        <button class="act" data-q="C'est Marvin, j'ai 7 ans. Fais-moi un quiz de 5 questions sur les animaux, les pays et l'espace, une à la fois, et donne-moi des étoiles."><span class="e">🌍</span>Culture Marvin</button>
+      </div>
+      <button class="btn alt" id="kidsReset" type="button">🔄 Remettre les étoiles à zéro</button>
+    </div>
     <div class="panel" id="agCard">
       <h2><span class="e">📅</span>Agenda et mails</h2>
       <p class="note" id="agInfo">Connecte ton compte Google : DJO lira tes mails, lira ton agenda et y ajoutera des rendez-vous. La connexion reste sur ce téléphone.</p>
@@ -216,7 +239,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
     </div>
     <div class="panel">
       <h2><span class="e">⚡</span>Ce qu'il sait faire</h2>
-      <div class="chips"><span class="chip">💬 Discuter</span><span class="chip">🔎 Recherche web</span><span class="chip">📍 Position</span><span class="chip">👂 Mode écoute</span><span class="chip">🧒 Marvin et Mila</span><span class="chip">☀️ Météo</span><span class="chip">💱 Devises</span><span class="chip">⚽ Scores</span><span class="chip">🚦 Trafic</span><span class="chip">📱 Mes applis</span><span class="chip">📅 Agenda</span><span class="chip">📧 Mails</span><span class="chip">🧠 Mémoire</span><span class="chip">📷 Analyse photos</span><span class="chip">🎤 Chante</span></div>
+      <div class="chips"><span class="chip">💬 Discuter</span><span class="chip">🔎 Recherche web</span><span class="chip">📍 Position</span><span class="chip">👂 Mode écoute</span><span class="chip">🧒 Coin des enfants</span><span class="chip">☀️ Météo</span><span class="chip">💱 Devises</span><span class="chip">⚽ Scores</span><span class="chip">🚦 Trafic</span><span class="chip">📱 Mes applis</span><span class="chip">📅 Agenda</span><span class="chip">📧 Mails</span><span class="chip">🧠 Mémoire</span><span class="chip">📷 Analyse photos</span><span class="chip">🎤 Chante</span></div>
       <p class="note">🎧 Mets des écouteurs pour qu'il s'arrête net quand tu parles. Garde l'appli ouverte : l'iPhone coupe le GPS quand l'écran se verrouille.</p>
     </div>
   </section>
@@ -774,6 +797,32 @@ async function lire_mail(p = {}) {
     return `Mail de ${hdr(m, "from")}, reçu le ${d.toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short" })}, objet « ${hdr(m, "subject")} ». Contenu : ${txt || m.snippet || "(vide)"}`;
   } catch (e) { return String(e.message) === "401" ? agNeed() : "Je n'arrive pas à ouvrir ce mail : " + e.message; }
 }
+
+/* ---------- kids corner: stars for Marvin and Mila (stored on this phone) ---------- */
+const KIDK = "titan_etoiles";
+let stars = load(KIDK, { Marvin: 0, Mila: 0 });
+const BADGES = [[50, "🏆 Champion"], [30, "🥇 Or"], [20, "🥈 Argent"], [10, "🥉 Bronze"], [0, "⭐ étoiles"]];
+const badge = n => BADGES.find(([m]) => n >= m)[1];
+const renderStars = () => { $("ptM").textContent = stars.Marvin; $("ptL").textContent = stars.Mila; $("bgM").textContent = badge(stars.Marvin); $("bgL").textContent = badge(stars.Mila); };
+renderStars();
+$("kidsReset").onclick = () => { const b = $("kidsReset"); if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "Touche encore pour confirmer"; return; } stars = { Marvin: 0, Mila: 0 }; store(KIDK, stars); renderStars(); b.dataset.ok = ""; b.textContent = "🔄 Remettre les étoiles à zéro"; };
+async function donner_points(p = {}) {
+  const who = /mila/.test(norm(p.enfant)) ? "Mila" : "Marvin";
+  const n = Math.max(1, Math.min(5, Math.round(+p.points || 1)));
+  const before = badge(stars[who]);
+  stars[who] += n; store(KIDK, stars); renderStars();
+  burst(["⭐", "🌟", "✨", who === "Mila" ? "🦋" : "🚀"], 9);
+  const el = $(who === "Mila" ? "ptL" : "ptM"); el.animate([{ transform: "scale(1)" }, { transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 700 });
+  const after = badge(stars[who]);
+  return `${who} gagne ${n} étoile${n > 1 ? "s" : ""}${p.raison ? " (" + p.raison + ")" : ""}. Total : ${stars[who]} étoiles.` + (after !== before ? ` NOUVEAU BADGE : ${after} ! Félicite-le chaleureusement.` : "");
+}
+
+/* ---------- "Dis Siri, DJO" : ?ecoute=1 opens straight on DJO, one tap to talk ---------- */
+if (/[?&]ecoute=1/.test(location.search)) {
+  show("titan");
+  const w = $("wake"); w.hidden = false;
+  w.onclick = () => { w.hidden = true; history.replaceState(null, "", location.pathname); toggle("titan"); };
+}
 const memStart = () => { current = { d: Date.now(), m: [] }; };
 const memLog = (who, text) => { if (!current || !text || text === "MODE APPEL" || /^CONTEXTE EN DIRECT/.test(text)) return; current.m.push([who, String(text).slice(0, 400)]); };
 const memEnd = () => {
@@ -818,7 +867,7 @@ async function start(which) {
       connectionType: "webrtc",
       clientTools: {
         position_actuelle: async () => locationReport(),
-        meteo, convertir_devise, scores_direct, trafic, ouvrir_appli, retenir, oublier, agenda, ajouter_rdv, mails, lire_mail,
+        meteo, convertir_devise, scores_direct, trafic, ouvrir_appli, retenir, oublier, agenda, ajouter_rdv, mails, lire_mail, donner_points,
         mission_actuelle: async () => kind === "call" ? mission() : "Aucune mission d'appel en cours : reste en mode compagnon."
       },
       onConnect: () => {
@@ -944,5 +993,6 @@ $("copyLog").onclick = () => {
   navigator.clipboard?.writeText(txt).then(() => $("copyLog").textContent = "Copié", () => {});
 };
 </script>
+<button id="wake" type="button" hidden><span class="orb">🎙️</span><span>Touche pour parler à DJO</span></button>
 </body>
 </html>
