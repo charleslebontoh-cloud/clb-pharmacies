@@ -111,7 +111,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
 <img class="holoimg" src="https://cdn.creativeclaw.co/u/79610596/images/b2f4796f-eed1-4739-996f-0617b00ef9b2.jpg" alt="" aria-hidden="true">
 
 <div class="app">
-  <header><h1>CLB VOIX</h1><div class="ver">Version 2.0.0 · TITAN</div></header>
+  <header><h1>CLB VOIX</h1><div class="ver">Version 2.1.0 · TITAN</div></header>
 
   <!-- 1 PRÉPARER -->
   <section class="view compact" id="v-prep">
@@ -190,7 +190,13 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
       <button class="act" data-q="Montre-moi le trafic autour de moi."><span class="e">🚦</span>Trafic</button>
       <button class="act" data-q="Je suis où exactement ?"><span class="e">📍</span>Où suis-je</button>
       <button class="act" data-q="Raconte-moi une bonne blague ivoirienne."><span class="e">😂</span>Blague</button>
+      <button class="act" id="actPhoto" type="button"><span class="e">📷</span>Photo</button>
+      <button class="act" id="actImage" type="button"><span class="e">🖼️</span>Image</button>
+      <button class="act" data-q="Chante-moi un chant de supporter du Barça que tu inventes."><span class="e">🎤</span>Chante</button>
     </div>
+    <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+    <input type="file" id="galIn" accept="image/*" hidden>
+    <div class="panel" id="picCard" hidden><h2><span class="e">🔍</span>Image envoyée à TITAN</h2><img id="picPrev" alt="Image envoyée" style="width:100%;border-radius:14px;margin-top:6px"><p class="note" id="picNote">TITAN regarde l'image…</p></div>
     <div class="panel loc"><span class="e">📍</span><span class="dot" id="dot"></span><b id="place">Position pas encore partagée</b><span id="coords"></span></div>
     <div class="panel" id="actionCard" hidden><h2><span class="e">✨</span><span id="actionTitle">TITAN te propose</span></h2><p class="note" id="actionText"></p><a class="btn" id="actionLink" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Ouvrir</a></div>
     <div class="panel">
@@ -205,7 +211,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
     </div>
     <div class="panel">
       <h2><span class="e">⚡</span>Ce qu'il sait faire</h2>
-      <div class="chips"><span class="chip">💬 Discuter</span><span class="chip">🔎 Recherche web</span><span class="chip">📍 Position</span><span class="chip">👂 Mode écoute</span><span class="chip">🧒 Marvin et Mila</span><span class="chip">☀️ Météo</span><span class="chip">💱 Devises</span><span class="chip">⚽ Scores</span><span class="chip">🚦 Trafic</span><span class="chip">📱 Mes applis</span><span class="chip">🧠 Mémoire</span></div>
+      <div class="chips"><span class="chip">💬 Discuter</span><span class="chip">🔎 Recherche web</span><span class="chip">📍 Position</span><span class="chip">👂 Mode écoute</span><span class="chip">🧒 Marvin et Mila</span><span class="chip">☀️ Météo</span><span class="chip">💱 Devises</span><span class="chip">⚽ Scores</span><span class="chip">🚦 Trafic</span><span class="chip">📱 Mes applis</span><span class="chip">🧠 Mémoire</span><span class="chip">📷 Analyse photos</span><span class="chip">🎤 Chante</span></div>
       <p class="note">🎧 Mets des écouteurs pour qu'il s'arrête net quand tu parles. Garde l'appli ouverte : l'iPhone coupe le GPS quand l'écran se verrouille.</p>
     </div>
   </section>
@@ -731,6 +737,35 @@ const REACT = [
   [/argent|fcfa|euro|dollar|devise/i, ["💰", "💱"]]
 ];
 function react(text) { for (const [re, em] of REACT) if (re.test(text)) { burst(em); return; } }
+
+/* ---------- photos and images for TITAN to analyse ---------- */
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  return new File([blob], "photo.jpg", { type: "image/jpeg" });
+}
+let pendingPic = null;
+async function sendPic(file) {
+  const f = await shrink(file);
+  $("picPrev").src = URL.createObjectURL(f); $("picCard").hidden = false; $("picNote").textContent = "TITAN regarde l'image…";
+  burst(["📸", "🔍", "✨"], 5);
+  if (!(conv && kind === "titan")) { pendingPic = f; toggle("titan"); return; }
+  try {
+    const up = await conv.uploadFile(f);
+    const id = up?.fileId || up?.file_id || up?.id || up;
+    await conv.sendMultimodalMessage({ text: "Voici une photo que je viens de t'envoyer. Décris-moi ce que tu vois et dis-moi ce qui est utile, en deux ou trois phrases.", fileId: id });
+    $("picNote").textContent = "Image envoyée : TITAN te répond à voix haute.";
+  } catch (e) {
+    $("picNote").textContent = "L'envoi d'image n'a pas marché (" + (e?.message || "erreur") + ").";
+  }
+}
+setInterval(() => { if (pendingPic && conv && kind === "titan" && S.mode !== "idle") { const f = pendingPic; pendingPic = null; setTimeout(() => sendPic(f), 1500); } }, 700);
+$("actPhoto").onclick = () => $("camIn").click();
+$("actImage").onclick = () => $("galIn").click();
+["camIn", "galIn"].forEach(id => $(id).addEventListener("change", e => { const f = e.target.files?.[0]; if (f) sendPic(f); e.target.value = ""; }));
 
 $("tBtn").onclick = () => toggle("titan");
 $("liveBtn").onclick = () => toggle("call");
