@@ -7,12 +7,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CLB Voix">
 <meta name="theme-color" content="#05070a">
-<title>TITAN · DJO</title>
+<title>TITAN · Djo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cinematic sci-fi console, alive and playful.
-   IDEA: a holographic command deck: DJO stands in his light beam, the controls float around him like HUD glass.
+   IDEA: a holographic command deck: Djo stands in his light beam, the controls float around him like HUD glass.
    PICTURE: the 3D hologram with HUD brackets, live voice waveform, emoji bursts.
    COLOUR and TYPE: deep space navy, neon cyan, electric violet, hot pink spark, gold for the brand; Sora.
    LAYOUT: hero stage on top, round mic core, emoji action grid, glass cards; dock at the bottom. */
@@ -33,6 +33,7 @@ h1{margin:0;font-weight:800;font-size:clamp(26px,7vw,42px);letter-spacing:.3em;p
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .spacer{flex:1;min-height:min(50vh,420px)}
 .view.compact .spacer{min-height:min(24vh,190px);flex:0}
+.tgl{display:flex;align-items:center;gap:10px;margin:8px 0;font:600 14px Sora,sans-serif}.tgl input{width:22px;height:22px;accent-color:#3ee8ff}
 .kids{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .star{border-radius:18px;padding:12px;text-align:center;background:linear-gradient(160deg,rgba(255,200,60,.22),rgba(255,95,210,.15));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .star b{display:block;font:700 15px Sora,sans-serif}.star .n{font:800 30px Sora,sans-serif;color:#ffd75e;text-shadow:0 0 18px rgba(255,215,94,.6)}.star small{display:block;opacity:.85;font-size:12px;margin-top:2px}
@@ -118,7 +119,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
 <img class="holoimg" src="https://cdn.creativeclaw.co/u/79610596/images/b2f4796f-eed1-4739-996f-0617b00ef9b2.jpg" alt="" aria-hidden="true">
 
 <div class="app">
-  <header><h1>TITAN</h1><div class="ver">Version 2.4.0 · DJO · CLB Voix</div></header>
+  <header><h1>TITAN</h1><div class="ver">Version 2.6.0 · Djo · CLB Voix</div></header>
 
   <!-- 1 PRÉPARER -->
   <section class="view compact" id="v-prep">
@@ -131,7 +132,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
       <input id="num" inputmode="tel" placeholder="+225 07 00 00 00 00">
       <label for="goal">Objectif</label>
       <textarea id="goal" placeholder="Ex. Prendre rendez-vous pour la révision de la Kaiyi X7, samedi matin de préférence."></textarea>
-      <label for="facts">Infos que DJO peut donner</label>
+      <label for="facts">Infos que Djo peut donner</label>
       <textarea id="facts" placeholder="Ex. Kaiyi X7 2.0T, environ 20 000 km, dispo samedi 8h-12h, sinon lundi après 17h."></textarea>
       <label for="limits">Interdits <small>(il ne les fera jamais)</small></label>
       <textarea id="limits">Ne prendre aucun engagement financier. Ne donner aucune donnée bancaire ni personnelle. Si une décision importante est demandée, dire que Charles rappellera.</textarea>
@@ -150,11 +151,11 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
     <div class="panel">
       <h2 id="liveWho">Appel</h2>
       <ol class="note" style="color:var(--soft)">
-        <li>Touche « Démarrer DJO ». Il te dit bonjour, puis il lit ta mission.</li>
+        <li>Touche « Démarrer Djo ». Il te dit bonjour, puis il lit ta mission.</li>
         <li>Appelle la personne depuis ton iPhone, haut-parleur activé, posé près de cet appareil.</li>
-        <li>Ne parle plus : DJO mène l'échange, attend son tour et s'arrête quand la personne parle.</li>
+        <li>Ne parle plus : Djo mène l'échange, attend son tour et s'arrête quand la personne parle.</li>
       </ol>
-      <button class="btn" id="liveBtn">Démarrer DJO</button>
+      <button class="btn" id="liveBtn">Démarrer Djo</button>
       <div class="log" id="log" aria-live="polite"></div>
       <button class="btn alt" id="copyLog" hidden>Copier la conversation</button>
     </div>
@@ -164,32 +165,32 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
   <section class="view compact" id="v-conf">
     <div class="spacer"></div>
     <div class="panel">
-      <h2><span class="e">📲</span>DJO entre dans ton appel</h2>
+      <h2><span class="e">📲</span>Djo entre dans ton appel</h2>
       <ol>
         <li>Tu appelles la personne depuis ton iPhone, avec ton numéro.</li>
-        <li>Elle décroche : tu touches « Ajouter » et tu appelles le numéro de DJO.</li>
-        <li>DJO décroche : tu touches « Fusionner ». Il entend tout et parle.</li>
+        <li>Elle décroche : tu touches « Ajouter » et tu appelles le numéro de Djo.</li>
+        <li>Djo décroche : tu touches « Fusionner ». Il entend tout et parle.</li>
         <li>Tu restes en sourdine, tu reprends la parole quand tu veux.</li>
       </ol>
       <div class="warn">À tester d'abord : appelle un proche, touche Ajouter, appelle un 2ᵉ proche, puis Fusionner. Si ça fusionne, ton opérateur accepte la conférence.</div>
-      <label for="agentnum">Numéro de DJO <small>(quand on l'aura, +225)</small></label>
+      <label for="agentnum">Numéro de Djo <small>(quand on l'aura, +225)</small></label>
       <input id="agentnum" inputmode="tel" placeholder="+225 ...">
       <p class="note" id="agentline"></p>
     </div>
     <div class="panel">
       <h2><span class="e">🗣️</span>Ta voix clonée</h2>
-      <p class="note">Ta voix est clonée sur ElevenLabs (modèle v2, vitesse 0,95, stabilité 0,5, similarité maximale). Pour les vrais appels, DJO parlera avec elle dès que le numéro +225 sera branché.</p>
+      <p class="note">Ta voix est clonée sur ElevenLabs (modèle v2, vitesse 0,95, stabilité 0,5, similarité maximale). Pour les vrais appels, Djo parlera avec elle dès que le numéro +225 sera branché.</p>
     </div>
   </section>
 
-  <!-- 4 DJO -->
+  <!-- 4 Djo -->
   <section class="view" id="v-titan">
     <div class="hud"><span class="pill"><span class="live" id="liveDot"></span><span id="hudMode">Hors ligne</span></span><span class="pill" id="wx">🌡️ …</span></div>
     <div class="spacer"></div>
     <div class="wave" id="wave" aria-hidden="true"></div>
     <div class="status" id="tStatus">Prêt</div>
-    <button class="core" id="tBtn" aria-label="Parler à DJO">🎙️</button>
-    <div class="core-label" id="tLabel">Touche pour parler à DJO</div>
+    <button class="core" id="tBtn" aria-label="Parler à Djo">🎙️</button>
+    <div class="core-label" id="tLabel">Touche pour parler à Djo</div>
     <div class="acts">
       <button class="act" data-q="Quel temps fait-il là où je suis ?"><span class="e">☀️</span>Météo</button>
       <button class="act" data-q="Donne-moi les scores du jour, surtout le Barça."><span class="e">⚽</span>Scores</button>
@@ -203,12 +204,19 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
     </div>
     <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
     <input type="file" id="galIn" accept="image/*" hidden>
-    <div class="panel" id="picCard" hidden><h2><span class="e">🔍</span>Image envoyée à DJO</h2><img id="picPrev" alt="Image envoyée" style="width:100%;border-radius:14px;margin-top:6px"><p class="note" id="picNote">DJO regarde l'image…</p></div>
+    <div class="panel" id="picCard" hidden><h2><span class="e">🔍</span>Image envoyée à Djo</h2><img id="picPrev" alt="Image envoyée" style="width:100%;border-radius:14px;margin-top:6px"><p class="note" id="picNote">Djo regarde l'image…</p></div>
     <div class="panel loc"><span class="e">📍</span><span class="dot" id="dot"></span><b id="place">Position pas encore partagée</b><span id="coords"></span></div>
-    <div class="panel" id="actionCard" hidden><h2><span class="e">✨</span><span id="actionTitle">DJO te propose</span></h2><p class="note" id="actionText"></p><a class="btn" id="actionLink" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Ouvrir</a></div>
+    <div class="panel" id="actionCard" hidden><h2><span class="e">✨</span><span id="actionTitle">Djo te propose</span></h2><p class="note" id="actionText"></p><a class="btn" id="actionLink" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Ouvrir</a></div>
     <div class="panel">
       <h2><span class="e">📱</span>Mes applis</h2>
       <div class="apps" id="apps"></div>
+    </div>
+    <div class="panel" id="alertCard">
+      <h2><span class="e">🔔</span>Alertes en direct</h2>
+      <p class="note">Pendant que tu parles à Djo, il surveille tout en arrière-plan et te coupe gentiment au prochain blanc quand ça tombe.</p>
+      <label class="tgl"><input type="checkbox" id="alGoal" checked> ⚽ Buts et fins de match du Barça et du Real</label>
+      <label class="tgl"><input type="checkbox" id="alNews" checked> 📰 Infos urgentes du monde et de Côte d'Ivoire</label>
+      <p class="note" id="alInfo">En veille. Les alertes démarrent quand tu parles à Djo.</p>
     </div>
     <div class="panel" id="kidsCard">
       <h2><span class="e">🧒</span>Coin des enfants</h2>
@@ -224,22 +232,29 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
         <button class="act" data-q="C'est Marvin, j'ai 7 ans. Fais-moi un quiz de lecture et d'orthographe de 5 questions, une à la fois, et donne-moi des étoiles."><span class="e">📖</span>Lecture Marvin</button>
         <button class="act" data-q="C'est Marvin, j'ai 7 ans. Fais-moi un quiz de 5 questions sur les animaux, les pays et l'espace, une à la fois, et donne-moi des étoiles."><span class="e">🌍</span>Culture Marvin</button>
       </div>
+      <div class="acts" style="margin-top:10px">
+        <button class="act" id="lecCam" type="button"><span class="e">📷</span>Leçon Marvin</button>
+        <button class="act" id="lecGal" type="button"><span class="e">🖼️</span>Leçon (galerie)</button>
+        <button class="act" id="lecDraw" type="button"><span class="e">🎨</span>Dessin de Mila</button>
+      </div>
+      <input type="file" id="lecIn" accept="image/*" capture="environment" hidden>
+      <input type="file" id="lecGalIn" accept="image/*" hidden>
       <button class="btn alt" id="kidsReset" type="button">🔄 Remettre les étoiles à zéro</button>
     </div>
     <div class="panel" id="agCard">
       <h2><span class="e">📅</span>Agenda et mails</h2>
-      <p class="note" id="agInfo">Connecte ton compte Google : DJO lira tes mails, lira ton agenda et y ajoutera des rendez-vous. La connexion reste sur ce téléphone.</p>
+      <p class="note" id="agInfo">Connecte ton compte Google : Djo lira tes mails, lira ton agenda et y ajoutera des rendez-vous. La connexion reste sur ce téléphone.</p>
       <button class="btn" id="agBtn" type="button">📅 Connecter Google</button>
     </div>
     <div class="panel">
       <h2><span class="e">🧠</span>Sa mémoire</h2>
-      <p class="note" id="memInfo">DJO retient tout seul ce que tu lui dis d'important. Tout reste sur ce téléphone.</p>
+      <p class="note" id="memInfo">Djo retient tout seul ce que tu lui dis d'important. Tout reste sur ce téléphone.</p>
       <div class="log" id="memList" style="max-height:220px"></div>
       <button class="btn alt" id="memClear" type="button">🗑️ Tout effacer</button>
     </div>
     <div class="panel">
       <h2><span class="e">⚡</span>Ce qu'il sait faire</h2>
-      <div class="chips"><span class="chip">💬 Discuter</span><span class="chip">🔎 Recherche web</span><span class="chip">📍 Position</span><span class="chip">👂 Mode écoute</span><span class="chip">🧒 Coin des enfants</span><span class="chip">☀️ Météo</span><span class="chip">💱 Devises</span><span class="chip">⚽ Scores</span><span class="chip">🚦 Trafic</span><span class="chip">📱 Mes applis</span><span class="chip">📅 Agenda</span><span class="chip">📧 Mails</span><span class="chip">🧠 Mémoire</span><span class="chip">📷 Analyse photos</span><span class="chip">🎤 Chante</span></div>
+      <div class="chips"><span class="chip">💬 Discuter</span><span class="chip">🔎 Recherche web</span><span class="chip">📍 Position</span><span class="chip">👂 Mode écoute</span><span class="chip">🧒 Coin des enfants</span><span class="chip">☀️ Météo</span><span class="chip">💱 Devises</span><span class="chip">⚽ Scores</span><span class="chip">🚦 Trafic</span><span class="chip">📱 Mes applis</span><span class="chip">🔔 Alertes en direct</span><span class="chip">📅 Agenda</span><span class="chip">📧 Mails</span><span class="chip">🧠 Mémoire</span><span class="chip">📷 Analyse photos</span><span class="chip">🎤 Chante</span></div>
       <p class="note">🎧 Mets des écouteurs pour qu'il s'arrête net quand tu parles. Garde l'appli ouverte : l'iPhone coupe le GPS quand l'écran se verrouille.</p>
     </div>
   </section>
@@ -250,7 +265,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
   <button role="tab" data-v="prep" aria-selected="false"><span class="e">📝</span>Préparer</button>
   <button role="tab" data-v="live" aria-selected="false"><span class="e">📞</span>En ligne</button>
   <button role="tab" data-v="conf" aria-selected="false"><span class="e">👥</span>Conférence</button>
-  <button role="tab" data-v="titan" aria-selected="true"><span class="e">🤖</span>DJO</button>
+  <button role="tab" data-v="titan" aria-selected="true"><span class="e">🤖</span>Djo</button>
 </nav>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
@@ -491,7 +506,7 @@ function locationReport() {
 const BASE = "https://charleslebontoh-cloud.github.io/clb-pharmacies/";
 const APPS = [
   ["CLB Health", BASE, "santé, pharmacies de garde"],
-  ["CLB Voix", BASE + "voix/", "DJO et les appels"],
+  ["CLB Voix", BASE + "voix/", "Djo et les appels"],
   ["Sentinel", BASE + "bourse/", "bourse BRVM"],
   ["VERITAS", BASE + "compliance/", "formation compliance"],
   ["ARCHÉA", BASE + "archi/", "plans de maison et 3D"],
@@ -669,8 +684,8 @@ const GTK = "titan_agenda";
 let gTok = load(GTK, null);
 const gOk = () => gTok && gTok.exp > Date.now();
 const renderAg = () => {
-  if (gOk()) { $("agInfo").textContent = "✅ Google connecté jusqu'à " + new Date(gTok.exp).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ". Demande à DJO tes rendez-vous ou tes derniers mails."; $("agBtn").textContent = "🔄 Reconnecter Google"; }
-  else { $("agInfo").textContent = gTok ? "⏳ Connexion expirée (Google la limite à 1 h). Touche le bouton pour la renouveler." : "Connecte ton compte Google : DJO lira tes mails, lira ton agenda et y ajoutera des rendez-vous. La connexion reste sur ce téléphone."; $("agBtn").textContent = "📅 Connecter Google"; }
+  if (gOk()) { $("agInfo").textContent = "✅ Google connecté jusqu'à " + new Date(gTok.exp).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ". Demande à Djo tes rendez-vous ou tes derniers mails."; $("agBtn").textContent = "🔄 Reconnecter Google"; }
+  else { $("agInfo").textContent = gTok ? "⏳ Connexion expirée (Google la limite à 1 h). Touche le bouton pour la renouveler." : "Connecte ton compte Google : Djo lira tes mails, lira ton agenda et y ajoutera des rendez-vous. La connexion reste sur ce téléphone."; $("agBtn").textContent = "📅 Connecter Google"; }
 };
 function agendaConnect() {
   if (!window.google?.accounts?.oauth2) { $("agInfo").textContent = "Google se charge encore, réessaie dans 2 secondes."; return; }
@@ -817,14 +832,80 @@ async function donner_points(p = {}) {
   return `${who} gagne ${n} étoile${n > 1 ? "s" : ""}${p.raison ? " (" + p.raison + ")" : ""}. Total : ${stars[who]} étoiles.` + (after !== before ? ` NOUVEAU BADGE : ${after} ! Félicite-le chaleureusement.` : "");
 }
 
-/* ---------- "Dis Siri, DJO" : ?ecoute=1 opens straight on DJO, one tap to talk ---------- */
+/* ---------- "Dis Siri, Djo" : ?ecoute=1 opens straight on Djo, one tap to talk ---------- */
 if (/[?&]ecoute=1/.test(location.search)) {
   show("titan");
   const w = $("wake"); w.hidden = false;
   w.onclick = () => { w.hidden = true; history.replaceState(null, "", location.pathname); toggle("titan"); };
 }
+
+/* ---------- live alerts: goals of Barça / Real and breaking news, told at the next pause ---------- */
+const ALK = "titan_alertes";
+const alPrefs = load(ALK, { goal: true, news: true });
+$("alGoal").checked = alPrefs.goal; $("alNews").checked = alPrefs.news;
+["alGoal", "alNews"].forEach(id => $(id).onchange = () => { alPrefs.goal = $("alGoal").checked; alPrefs.news = $("alNews").checked; store(ALK, alPrefs); });
+const alQueue = [];
+const matchState = {};          // event id -> "h-a|state"
+const seenNews = new Set(); let newsSeeded = false, lastNewsAlert = 0;
+const TEAMS = /barcelon|real madrid/i;
+const URGENT = /urgent|derni[eè]re minute|alerte|explosion|attentat|attaque|s[ée]isme|tremblement de terre|tsunami|guerre|frappe|missile|bombard|coup d.[ée]tat|assassin|meurt|est mort|d[ée]c[eè]s|d[ée]mission|[ée]vacu|otage|crash|accident d.avion|ouragan|cessez-le-feu|c[oô]te d.ivoire|abidjan|ivoirien/i;
+function pushAlert(txt, em) { alQueue.push(txt); burst(em, 6); $("alInfo").textContent = "🆕 " + txt; }
+async function pollGoals() {
+  if (!alPrefs.goal) return;
+  for (const id of ["esp.1", "uefa.champions", "esp.copa_del_rey", "esp.super_cup"]) {
+    try {
+      const j = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${id}/scoreboard`);
+      for (const e of j.events || []) {
+        const c = e.competitions?.[0]; if (!c) continue;
+        const h = c.competitors.find(x => x.homeAway === "home"), a = c.competitors.find(x => x.homeAway === "away");
+        const names = h.team.displayName + " " + a.team.displayName; if (!TEAMS.test(names)) continue;
+        const st = c.status?.type?.state || e.status?.type?.state;   // pre / in / post
+        const sc = `${h.score ?? 0}-${a.score ?? 0}`, key = sc + "|" + st, prev = matchState[e.id];
+        matchState[e.id] = key;
+        if (prev === undefined) continue;                           // first look: just remember
+        if (prev === key) continue;
+        const [ps, pst] = prev.split("|"), clock = c.status?.displayClock || "";
+        const line = `${h.team.displayName} ${h.score}-${a.score} ${a.team.displayName}`;
+        if (st === "in" && pst === "pre") pushAlert(`Coup d'envoi : ${h.team.displayName} contre ${a.team.displayName}.`, ["⚽", "🏟️"]);
+        else if (sc !== ps && st !== "post") {
+          const [h0, a0] = ps.split("-").map(Number); const scorer = (+h.score > h0) ? h.team.displayName : (+a.score > a0) ? a.team.displayName : "";
+          pushAlert(`BUT${scorer ? " de " + scorer : ""} ! ${line}${clock ? " (" + clock + ")" : ""}.`, ["⚽", "🔥", "🎉"]);
+        } else if (st === "post" && pst === "in") pushAlert(`Fin du match : ${line}.`, ["🏁", "⚽"]);
+      }
+    } catch {}
+  }
+}
+async function pollNews() {
+  if (!alPrefs.news) return;
+  try {
+    const j = await getJSON("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent("https://www.france24.com/fr/rss"));
+    const items = (j.items || []).slice(0, 15);
+    const fresh = items.filter(i => !seenNews.has(i.guid || i.link));
+    items.forEach(i => seenNews.add(i.guid || i.link));
+    if (!newsSeeded) { newsSeeded = true; return; }
+    const hot = fresh.find(i => URGENT.test(i.title + " " + (i.description || "").slice(0, 200)));
+    if (hot && Date.now() - lastNewsAlert > 15 * 60000) { lastNewsAlert = Date.now(); pushAlert(`Info qui vient de tomber (France 24) : ${hot.title}.`, ["📰", "⚡"]); }
+  } catch {}
+}
+let quietSince = 0;
+setInterval(() => {                                               // deliver at the next pause
+  if (!conv || kind !== "titan") { quietSince = 0; return; }
+  let vol = 0; try { vol = conv.getInputVolume(); } catch {}
+  if (S.mode === "listen" && vol < 0.06) { if (!quietSince) quietSince = Date.now(); } else quietSince = 0;
+  if (alQueue.length && quietSince && Date.now() - quietSince > 1500) {
+    const t = alQueue.shift(); quietSince = 0;
+    try { conv.sendUserMessage("ALERTE EN DIRECT (ce n'est pas Charles qui parle) : " + t); } catch {}
+  }
+}, 300);
+let alTimers = [];
+function alertsOn() {
+  alertsOff(); $("alInfo").textContent = "👀 Djo surveille les matchs et l'actualité…";
+  pollGoals(); pollNews();
+  alTimers = [setInterval(pollGoals, 45000), setInterval(pollNews, 240000)];
+}
+function alertsOff() { alTimers.forEach(clearInterval); alTimers = []; alQueue.length = 0; }
 const memStart = () => { current = { d: Date.now(), m: [] }; };
-const memLog = (who, text) => { if (!current || !text || text === "MODE APPEL" || /^CONTEXTE EN DIRECT/.test(text)) return; current.m.push([who, String(text).slice(0, 400)]); };
+const memLog = (who, text) => { if (!current || !text || text === "MODE APPEL" || /^(CONTEXTE|ALERTE) EN DIRECT/.test(text)) return; current.m.push([who, String(text).slice(0, 400)]); };
 const memEnd = () => {
   if (current && current.m.length > 1) { sessions.push(current); while (sessions.length > 6) sessions.shift(); store(HISTK, sessions); }
   current = null;
@@ -833,21 +914,21 @@ const memoryContext = () => {
   const f = facts.length ? "Ce que tu sais de Charles et de son monde (retenu lors de vos conversations) : " + facts.map(x => "- " + x.t).join(" ") : "";
   let recent = "";
   for (const s of sessions.slice(-3)) {
-    const lines = s.m.slice(-14).map(([w, t]) => (w === "ai" ? "DJO" : "Charles") + " : " + t).join(" / ");
+    const lines = s.m.slice(-14).map(([w, t]) => (w === "ai" ? "Djo" : "Charles") + " : " + t).join(" / ");
     recent += ` [Conversation du ${new Date(s.d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}] ${lines}`;
   }
   const out = [f, recent ? "Derniers échanges :" + recent : ""].filter(Boolean).join(" ");
   return out.slice(-6000);
 };
 
-/* one DJO session, used by "En ligne" (call mode) and "DJO" (companion) */
+/* one Djo session, used by "En ligne" (call mode) and "Djo" (companion) */
 let conv = null, meter = null, kind = null;
-const ui = () => kind === "call" ? { btn: $("liveBtn"), st: $("liveStatus"), idle: "Démarrer DJO" } : { btn: $("tBtn"), st: $("tStatus"), idle: "Parler à DJO" };
+const ui = () => kind === "call" ? { btn: $("liveBtn"), st: $("liveStatus"), idle: "Démarrer Djo" } : { btn: $("tBtn"), st: $("tStatus"), idle: "Parler à Djo" };
 const setMode = (m, label) => { S.mode = m; if (label) ui().st.textContent = label; };
 const addLog = (who, text) => {
   if (kind !== "call") return;
   const d = document.createElement("div"); d.className = "msg " + who;
-  if (who !== "sys") { const b = document.createElement("b"); b.textContent = who === "ai" ? "DJO" : ($("who").value || "Interlocuteur"); d.append(b); }
+  if (who !== "sys") { const b = document.createElement("b"); b.textContent = who === "ai" ? "Djo" : ($("who").value || "Interlocuteur"); d.append(b); }
   const t = document.createElement("span"); t.textContent = text; d.append(t);
   $("log").append(d); $("log").scrollTop = 1e9; $("copyLog").hidden = false;
 };
@@ -871,28 +952,29 @@ async function start(which) {
         mission_actuelle: async () => kind === "call" ? mission() : "Aucune mission d'appel en cours : reste en mode compagnon."
       },
       onConnect: () => {
-        setMode("listen", kind === "call" ? "DJO lit ta mission…" : "DJO t'écoute");
-        if (kind === "titan") contexte_depart().then(t => { try { conv?.sendContextualUpdate(t); } catch {} });
-        if (kind === "call") setTimeout(() => { try { conv?.sendUserMessage("MODE APPEL"); addLog("sys", "Mission envoyée à DJO. Lance l'appel sur ton iPhone."); } catch {} }, 2500);
+        setMode("listen", kind === "call" ? "Djo lit ta mission…" : "Djo t'écoute");
+        if (kind === "titan") { contexte_depart().then(t => { try { conv?.sendContextualUpdate(t); } catch {} }); alertsOn(); }
+        if (kind === "call") setTimeout(() => { try { conv?.sendUserMessage("MODE APPEL"); addLog("sys", "Mission envoyée à Djo. Lance l'appel sur ton iPhone."); } catch {} }, 2500);
       },
       onDisconnect: () => stop(true),
       onError: e => { st.textContent = "Erreur : " + (e?.message || e); },
-      onModeChange: m => m.mode === "speaking" ? setMode("talk", "DJO parle") : setMode("listen", kind === "call" ? "DJO écoute la ligne" : "DJO t'écoute"),
+      onModeChange: m => m.mode === "speaking" ? setMode("talk", "Djo parle") : setMode("listen", kind === "call" ? "Djo écoute la ligne" : "Djo t'écoute"),
       onMessage: m => { if (m?.message && m.message !== "MODE APPEL") { addLog(m.source === "ai" ? "ai" : "user", m.message); if (kind === "titan") memLog(m.source === "ai" ? "ai" : "user", m.message); if (m.source === "ai") react(m.message); } }
     });
     meter = setInterval(() => { if (!conv) return; try { const v = S.mode === "talk" ? conv.getOutputVolume() : conv.getInputVolume() * 0.6; S.level = Math.min(1, v * 1.6); } catch {} }, 50);
     if (kind === "titan") { btn.textContent = "⏹️"; $("tLabel").textContent = "Touche pour raccrocher"; $("liveDot").classList.add("on"); $("hudMode").textContent = "En ligne"; } else btn.textContent = "Raccrocher";
     btn.classList.add("stop");
   } catch (e) {
-    st.textContent = e?.name === "NotAllowedError" ? "Autorise le micro pour parler à DJO" : "Impossible de joindre DJO";
+    st.textContent = e?.name === "NotAllowedError" ? "Autorise le micro pour parler à Djo" : "Impossible de joindre Djo";
     stop(false, true);
   }
   btn.disabled = false;
 }
 function stop(fromServer, keepMsg) {
+  try { alertsOff(); $("alInfo").textContent = "En veille. Les alertes démarrent quand tu parles à Djo."; } catch {}
   const { btn, st, idle } = ui();
   clearInterval(meter); meter = null; S.level = 0; stopWatch(); memEnd();
-  if (kind === "titan") { btn.textContent = "🎙️"; $("tLabel").textContent = "Touche pour parler à DJO"; $("liveDot").classList.remove("on"); $("hudMode").textContent = "Hors ligne"; } else btn.textContent = idle;
+  if (kind === "titan") { btn.textContent = "🎙️"; $("tLabel").textContent = "Touche pour parler à Djo"; $("liveDot").classList.remove("on"); $("hudMode").textContent = "Hors ligne"; } else btn.textContent = idle;
   btn.classList.remove("stop"); btn.disabled = false;
   S.mode = "idle"; if (!keepMsg) st.textContent = kind === "call" ? "Appel terminé" : "À tout à l'heure";
   conv = null;
@@ -921,7 +1003,7 @@ const bars = [...wave.children];
     const w = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code`);
     const c = w.current.weather_code, ic = c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c < 60 ? "🌫️" : c < 80 ? "🌧️" : c < 95 ? "🌦️" : "⛈️";
     $("wx").textContent = `${ic} ${Math.round(w.current.temperature_2m)}°C`;
-  } catch { $("wx").textContent = "🌍 DJO"; }
+  } catch { $("wx").textContent = "🌍 Djo"; }
 })();
 let pendingQ = null;
 document.querySelectorAll(".act").forEach(b => b.onclick = () => {
@@ -957,7 +1039,7 @@ const REACT = [
 ];
 function react(text) { for (const [re, em] of REACT) if (re.test(text)) { burst(em); return; } }
 
-/* ---------- photos and images for DJO to analyse ---------- */
+/* ---------- photos and images for Djo to analyse ---------- */
 async function shrink(file) {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
@@ -967,25 +1049,34 @@ async function shrink(file) {
   return new File([blob], "photo.jpg", { type: "image/jpeg" });
 }
 let pendingPic = null;
-async function sendPic(file) {
+const PIC_DEFAULT = "Voici une photo que je viens de t'envoyer. Décris-moi ce que tu vois et dis-moi ce qui est utile, en deux ou trois phrases.";
+async function sendPic(file, text = PIC_DEFAULT) {
   const f = await shrink(file);
-  $("picPrev").src = URL.createObjectURL(f); $("picCard").hidden = false; $("picNote").textContent = "DJO regarde l'image…";
+  $("picPrev").src = URL.createObjectURL(f); $("picCard").hidden = false; $("picNote").textContent = "Djo regarde l'image…";
   burst(["📸", "🔍", "✨"], 5);
-  if (!(conv && kind === "titan")) { pendingPic = f; toggle("titan"); return; }
+  if (!(conv && kind === "titan")) { pendingPic = [f, text]; toggle("titan"); return; }
   try {
     const up = await conv.uploadFile(f);
     const id = up?.fileId || up?.file_id || up?.id || up;
-    await conv.sendMultimodalMessage({ text: "Voici une photo que je viens de t'envoyer. Décris-moi ce que tu vois et dis-moi ce qui est utile, en deux ou trois phrases.", fileId: id });
-    $("picNote").textContent = "Image envoyée : DJO te répond à voix haute.";
+    await conv.sendMultimodalMessage({ text, fileId: id });
+    $("picNote").textContent = "Image envoyée : Djo te répond à voix haute.";
   } catch (e) {
-    $("picNote").textContent = "L'envoi d'image n'a pas marché (" + (e?.message || "erreur") + ").";
+    $("picNote").textContent = "L'envoi d'image n'a pas marché (" + (e?.message || "erreur") + "). La réception d'images doit être activée dans les réglages de Djo.";
   }
 }
-setInterval(() => { if (pendingPic && conv && kind === "titan" && S.mode !== "idle") { const f = pendingPic; pendingPic = null; setTimeout(() => sendPic(f), 1500); } }, 700);
+setInterval(() => { if (pendingPic && conv && kind === "titan" && S.mode !== "idle") { const [f, t] = pendingPic; pendingPic = null; setTimeout(() => sendPic(f, t), 1500); } }, 700);
 $("actPhoto").onclick = () => $("camIn").click();
 $("actImage").onclick = () => $("galIn").click();
 ["camIn", "galIn"].forEach(id => $(id).addEventListener("change", e => { const f = e.target.files?.[0]; if (f) sendPic(f); e.target.value = ""; }));
 
+
+const LECON = "C'est la leçon de Marvin, il a 7 ans (photo ci-jointe). Lis-la à voix haute, calmement et clairement. Explique-la avec des mots simples et un exemple. Ensuite pose-lui trois petites questions, une à la fois, pour vérifier qu'il a compris, et donne-lui des étoiles quand il trouve.";
+const DESSIN = "C'est un dessin de Mila, elle a 3 ans (photo ci-jointe). Dis-lui ce que tu vois avec des mots très simples, fais-lui plein de compliments, pose-lui une petite question sur son dessin et donne-lui des étoiles.";
+let picMode = LECON;
+$("lecCam").onclick = () => { picMode = LECON; $("lecIn").click(); };
+$("lecGal").onclick = () => { picMode = LECON; $("lecGalIn").click(); };
+$("lecDraw").onclick = () => { picMode = DESSIN; $("lecIn").click(); };
+["lecIn", "lecGalIn"].forEach(id => $(id).addEventListener("change", e => { const f = e.target.files?.[0]; if (f) { show("titan"); sendPic(f, picMode); } e.target.value = ""; }));
 $("tBtn").onclick = () => toggle("titan");
 $("liveBtn").onclick = () => toggle("call");
 $("copyLog").onclick = () => {
@@ -993,6 +1084,6 @@ $("copyLog").onclick = () => {
   navigator.clipboard?.writeText(txt).then(() => $("copyLog").textContent = "Copié", () => {});
 };
 </script>
-<button id="wake" type="button" hidden><span class="orb">🎙️</span><span>Touche pour parler à DJO</span></button>
+<button id="wake" type="button" hidden><span class="orb">🎙️</span><span>Touche pour parler à Djo</span></button>
 </body>
 </html>
