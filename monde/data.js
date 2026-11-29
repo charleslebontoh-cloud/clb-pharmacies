@@ -347,3 +347,15 @@ QZ.push(
 ["afr","Quelle est la capitale du Botswana ?",["Gaborone","Francistown","Maseru","Mbabane"],0,"Gaborone a été bâtie pour devenir la capitale à l'indépendance du Botswana, le 30 septembre 1966 ; Maseru et Mbabane sont celles du Lesotho et de l'Eswatini."],
 ["sci","Sur quelle planète se trouve Olympus Mons, le plus grand volcan connu du système solaire ?",["Vénus","Mars","Mercure","Jupiter"],1,"Ce volcan éteint de Mars s'élève d'environ 22 km au-dessus des plaines voisines, soit plus de deux fois la hauteur de l'Everest."],
 );
+
+/* Ajout du 29 nov. 2026 */
+QZ.push(
+["his","En quelle année Haïti a-t-elle proclamé son indépendance, devenant la première république noire libre ?",["1791","1804","1822","1848"],1,"Le 1er janvier 1804, Jean-Jacques Dessalines proclame l'indépendance après la défaite des troupes françaises ; la révolte des esclaves avait éclaté en 1791."],
+["his","Quel souverain a fondé l'empire du Mali après sa victoire à Kirina, vers 1235 ?",["Mansa Moussa","Soundiata Keïta","Sonni Ali Ber","Samory Touré"],1,"Héros de l'épopée mandingue, Soundiata Keïta bat le roi sosso Soumaoro Kanté ; son lointain successeur Mansa Moussa rendra l'empire célèbre au XIVe siècle."],
+["afr","Quelle Kényane, fondatrice du Mouvement de la ceinture verte, a été en 2004 la première Africaine à recevoir le prix Nobel de la paix ?",["Ellen Johnson Sirleaf","Wangari Maathai","Leymah Gbowee","Graça Machel"],1,"Wangari Maathai (1940-2011) a fait planter des dizaines de millions d'arbres au Kenya ; le Nobel a salué son action pour l'environnement, la démocratie et la paix."],
+["eco","Avec quel associé Steve Jobs a-t-il fondé Apple en 1976 ?",["Bill Gates","Steve Wozniak","Paul Allen","Larry Page"],1,"Steve Jobs et Steve Wozniak, rejoints brièvement par Ronald Wayne, lancent Apple en Californie avec l'ordinateur Apple I, assemblé à la main."],
+["sci","Quel théorème dit que, dans un triangle rectangle, le carré de l'hypoténuse égale la somme des carrés des deux autres côtés ?",["Thalès","Pythagore","Euclide","Fermat"],1,"Le théorème de Pythagore : a² + b² = c². Exemple : un triangle de côtés 3 et 4 a une hypoténuse de 5."],
+["cin","Quel compositeur, alors presque totalement sourd, a créé en 1824 la Neuvième Symphonie et son « Hymne à la joie » ?",["Mozart","Beethoven","Haydn","Schubert"],1,"Créée à Vienne en 1824, la Neuvième Symphonie de Ludwig van Beethoven s'achève sur l'« Ode à la joie » de Schiller ; son thème est devenu l'hymne européen."],
+["geo","Quel pays est devenu en 2023 le plus peuplé du monde, devant la Chine, selon l'ONU ?",["L'Indonésie","L'Inde","Les États-Unis","Le Nigeria"],1,"Selon les estimations des Nations unies, l'Inde a dépassé la Chine en 2023 ; chacun des deux pays compte plus de 1,4 milliard d'habitants."],
+["spo","Dans quel sport dispute-t-on la Coupe Davis, grande compétition entre nations ?",["Le golf","Le tennis","La voile","Le badminton"],1,"Créée en 1900 à l'initiative de l'Américain Dwight Davis, c'est la plus ancienne compétition de tennis par équipes nationales masculines."]
+);

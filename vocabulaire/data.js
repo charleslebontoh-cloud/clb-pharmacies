@@ -139,7 +139,17 @@ const DICO=[
 ["litige","n. m.","Désaccord entre deux parties qui peut être porté devant un juge ou un arbitre.","Le litige avec le fournisseur a été réglé à l'amiable.","différend, contentieux","courant","Juridique"],
 ["équivoque","adj.","Qui peut se comprendre de plusieurs façons et laisse donc un doute.","Sa réponse équivoque n'a rassuré personne.","ambigu, flou","soutenu","Communication"],
 ["affable","adj.","Qui accueille les autres avec douceur et amabilité.","Le directeur, très affable, a pris le temps de saluer chaque client.","aimable, avenant","soutenu","Caractère"],
-["sagace","adj.","Qui comprend vite et juge avec finesse.","Une analyste sagace a repéré l'anomalie dans les comptes.","perspicace, clairvoyant","soutenu","Caractère"]
+["sagace","adj.","Qui comprend vite et juge avec finesse.","Une analyste sagace a repéré l'anomalie dans les comptes.","perspicace, clairvoyant","soutenu","Caractère"],
+["amiable","adj.","Qui se règle par un accord entre les parties, sans passer devant un juge.","Les deux sociétés ont préféré un règlement amiable du litige.","conciliant, transactionnel","juridique","Juridique"],
+["mise en demeure","n. f.","Acte par lequel on exige officiellement d'un débiteur qu'il remplisse son obligation dans un délai fixé.","Faute de paiement, le client a reçu une mise en demeure par lettre recommandée.","sommation, injonction","juridique","Juridique"],
+["provisionner","v. tr.","Mettre de côté une somme pour couvrir une perte ou une charge jugée probable.","La banque a provisionné cette créance douteuse dès le troisième impayé.","mettre en réserve, couvrir","technique","Finance"],
+["endettement","n. m.","Ensemble des dettes d'une personne ou d'une entreprise, ou le fait de s'endetter.","Son taux d'endettement dépasse le tiers de ses revenus.","dettes, passif","courant","Finance"],
+["volatilité","n. f.","Ampleur et rapidité avec lesquelles le prix d'un actif monte et descend.","La volatilité du cours du cacao inquiète les exportateurs.","instabilité, variabilité","technique","Économie"],
+["déontologie","n. f.","Ensemble des règles et des devoirs qui encadrent l'exercice d'une profession.","Le secret professionnel fait partie de la déontologie du banquier.","éthique professionnelle, code de conduite","courant","Général"],
+["intempestif","adj.","Qui survient au mauvais moment et dérange.","Ses appels intempestifs ont interrompu la réunion trois fois.","inopportun, déplacé","soutenu","Général"],
+["laconique","adj.","Qui dit les choses en très peu de mots.","Sa réponse laconique tenait en une seule ligne.","bref, lapidaire","soutenu","Communication"],
+["assertif","adj.","Qui exprime clairement et calmement ce qu'il pense ou veut, sans agressivité ni effacement.","Un ton assertif permet de refuser sans froisser.","affirmé, posé","courant","Communication"],
+["procrastiner","v. intr.","Remettre sans cesse à plus tard ce que l'on pourrait faire tout de suite.","À force de procrastiner, il a laissé passer l'échéance.","atermoyer, temporiser","courant","Caractère"]
 ];
 
 /* Orthographe : [bonne graphie, [variantes fautives], astuce, [graphies aussi admises (facultatif)]] */
@@ -196,7 +206,13 @@ const ORTHO=[
 ["hypothécaire",["hypotécaire","hypothéquaire"],"Comme hypothèque pour le th, mais l'adjectif finit par -caire."],
 ["nécessaire",["nécéssaire","néssessaire"],"Un c puis deux s, et un seul accent aigu : né-ces-saire."],
 ["échelonner",["échellonner","échéloner"],"Comme échelon : un l, puis deux n."],
-["acquitter",["aquitter","acquiter"],"cq comme dans acquérir, puis deux t."]
+["acquitter",["aquitter","acquiter"],"cq comme dans acquérir, puis deux t."],
+["abréviation",["abbréviation","abréviasion"],"Un seul b, comme dans abréger, et -tion à la fin."],
+["carrefour",["carefour","carrefourd"],"Deux r au début (carre-), un seul à la fin, sans d."],
+["exagérer",["exaggérer","éxagérer"],"Un seul g, et pas d'accent sur le e qui précède le x."],
+["remerciement",["remerciment","remerciemment"],"On garde le e muet du verbe remercier : remercie + ment."],
+["succès",["sucès","succé"],"Deux c (prononcés « ks »), un accent grave et un s final."],
+["langage",["language","langague"],"Sans u en français, contrairement à l'anglais language."]
 ];
 
 /* Paronymes : [phrase avec …, [choix], bonne, explication] */
