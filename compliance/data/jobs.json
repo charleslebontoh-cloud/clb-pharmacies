@@ -1,5 +1,5 @@
 {
-"u": "2026-11-28T07:43Z",
+"u": "2026-11-29T07:43Z",
 "jobs": [
 {
 "t": "Senior Consultant Risque Opérationnel F/H",
@@ -9,7 +9,9 @@
 "u": "https://ci.linkedin.com/jobs/view/senior-consultant-risque-op%C3%A9rationnel-f-h-at-deloitte-4478449940",
 "s": "LinkedIn",
 "g": "Risques & contrôle",
-"f": "2026-11-28"
+"f": "2026-11-29",
+"a": "plateforme",
+"k2": 1
 },
 {
 "t": "Compliance Officer",
@@ -19,7 +21,7 @@
 "u": "https://ci.linkedin.com/jobs/view/compliance-officer-at-moneco-yc-s22-4495521214",
 "s": "LinkedIn",
 "g": "Conformité",
-"f": "2026-11-28",
+"f": "2026-11-29",
 "a": "plateforme",
 "k2": 1
 },
@@ -31,7 +33,9 @@
 "u": "https://ci.linkedin.com/jobs/view/analyste-senior-des-risques-de-cr%C3%A9dit-at-soci%C3%A9t%C3%A9-g%C3%A9n%C3%A9rale-c%C3%B4te-d-ivoire-4493625656",
 "s": "LinkedIn",
 "g": "Risques & contrôle",
-"f": "2026-11-28"
+"f": "2026-11-28",
+"a": "plateforme",
+"k2": 1
 },
 {
 "t": "Prenez votre envol avec nous… Nous recrutons un Agent Chargé de l'Evaluation des Risques (H/F)",
@@ -41,7 +45,7 @@
 "u": "https://ci.linkedin.com/jobs/view/prenez-votre-envol-avec-nous%E2%80%A6-nous-recrutons-un-agent-charg%C3%A9-de-l-evaluation-des-risques-h-f-at-air-c%C3%B4te-d-ivoire-4492593876",
 "s": "LinkedIn",
 "g": "Risques & contrôle",
-"f": "2026-11-28",
+"f": "2026-11-29",
 "x": "2026-12-06",
 "a": "plateforme",
 "k2": 1
@@ -66,7 +70,7 @@
 "u": "https://ci.linkedin.com/jobs/view/regional-regulatory-affairs-compliance-specialist-fintech-cv-in-english-at-optasia-4491570362",
 "s": "LinkedIn",
 "g": "Conformité",
-"f": "2026-11-28",
+"f": "2026-11-29",
 "a": "plateforme",
 "k2": 1
 },
@@ -78,9 +82,7 @@
 "u": "https://ci.linkedin.com/jobs/view/compliance-analyst-at-luo-4489758462",
 "s": "LinkedIn",
 "g": "Conformité",
-"f": "2026-11-28",
-"a": "plateforme",
-"k2": 1
+"f": "2026-11-29"
 },
 {
 "t": "Auditeur interne principal/Auditrice interne principale",
@@ -90,7 +92,9 @@
 "u": "https://ci.linkedin.com/jobs/view/auditeur-interne-principal-auditrice-interne-principale-at-soci%C3%A9t%C3%A9-g%C3%A9n%C3%A9rale-c%C3%B4te-d-ivoire-4490611038",
 "s": "LinkedIn",
 "g": "Risques & contrôle",
-"f": "2026-11-28"
+"f": "2026-11-29",
+"a": "plateforme",
+"k2": 1
 },
 {
 "t": "Chef de Mission Audit Interne",
@@ -102,6 +106,19 @@
 "g": "Risques & contrôle",
 "f": "2026-11-18",
 "a": "plateforme",
+"k2": 1
+},
+{
+"t": "Responsable Conformité – Criminalité Financière (H/F)",
+"c": "AfricSearch",
+"l": "Abidjan",
+"k": "CDI",
+"d": "2026-10-30",
+"u": "https://africarrieres.com/cote-divoire/fr/emplois/responsable-conformite-criminalite-financiere-hf",
+"s": "Africarrières",
+"g": "Conformité",
+"f": "2026-11-29",
+"a": "mail-cache",
 "k2": 1
 },
 {
@@ -117,28 +134,15 @@
 "k2": 1
 },
 {
-"t": "Responsable Conformité – Criminalité Financière (H/F)",
-"c": "AfricSearch",
-"l": "Abidjan",
-"k": "CDI",
-"d": "2026-10-29",
-"u": "https://africarrieres.com/cote-divoire/fr/emplois/responsable-conformite-criminalite-financiere-hf",
-"s": "Africarrières",
-"g": "Conformité",
-"f": "2026-11-28",
-"a": "mail-cache",
-"k2": 1
-},
-{
 "t": "Chef de Département Contrôle Permanent et Gestion des Risques",
 "c": "AMIFA CI",
 "l": "Abidjan",
 "k": "CDI",
-"d": "2026-10-29",
+"d": "2026-10-30",
 "u": "https://africarrieres.com/cote-divoire/fr/emplois/chef-de-departement-controle-permanent-et-gestion-des-risques",
 "s": "Africarrières",
 "g": "Risques & contrôle",
-"f": "2026-11-28",
+"f": "2026-11-29",
 "a": "mail-cache",
 "k2": 1
 },
@@ -147,11 +151,11 @@
 "c": "BDU-CI",
 "l": "Abidjan",
 "k": "Stage",
-"d": "2026-10-29",
+"d": "2026-10-30",
 "u": "https://africarrieres.com/cote-divoire/fr/emplois/stagiaire-audit-interne-hf",
 "s": "Africarrières",
 "g": "Risques & contrôle",
-"f": "2026-11-28",
+"f": "2026-11-29",
 "a": "mail-cache",
 "k2": 1
 }
