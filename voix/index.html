@@ -119,7 +119,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
 <img class="holoimg" src="https://cdn.creativeclaw.co/u/79610596/images/b2f4796f-eed1-4739-996f-0617b00ef9b2.jpg" alt="" aria-hidden="true">
 
 <div class="app">
-  <header><h1>TITAN</h1><div class="ver">Version 2.6.0 · Djo · CLB Voix</div></header>
+  <header><h1>TITAN</h1><div class="ver">Version 2.6.1 · Djo · CLB Voix</div></header>
 
   <!-- 1 PRÉPARER -->
   <section class="view compact" id="v-prep">
@@ -1070,7 +1070,7 @@ $("actImage").onclick = () => $("galIn").click();
 ["camIn", "galIn"].forEach(id => $(id).addEventListener("change", e => { const f = e.target.files?.[0]; if (f) sendPic(f); e.target.value = ""; }));
 
 
-const LECON = "C'est la leçon de Marvin, il a 7 ans (photo ci-jointe). Lis-la à voix haute, calmement et clairement. Explique-la avec des mots simples et un exemple. Ensuite pose-lui trois petites questions, une à la fois, pour vérifier qu'il a compris, et donne-lui des étoiles quand il trouve.";
+const LECON = "MODE LEÇON. C'est la leçon de Marvin, il a 7 ans (photo ci-jointe). Lis-la à voix haute, puis enseigne-la-lui jusqu'à ce qu'il la maîtrise, en suivant ton mode leçon : petites étapes, exemple, exercice ensemble, exercice seul, autre explication s'il se trompe, et continue tout seul sans me demander s'il faut continuer.";
 const DESSIN = "C'est un dessin de Mila, elle a 3 ans (photo ci-jointe). Dis-lui ce que tu vois avec des mots très simples, fais-lui plein de compliments, pose-lui une petite question sur son dessin et donne-lui des étoiles.";
 let picMode = LECON;
 $("lecCam").onclick = () => { picMode = LECON; $("lecIn").click(); };
