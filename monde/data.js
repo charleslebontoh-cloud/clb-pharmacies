@@ -359,3 +359,14 @@ QZ.push(
 ["geo","Quel pays est devenu en 2023 le plus peuplé du monde, devant la Chine, selon l'ONU ?",["L'Indonésie","L'Inde","Les États-Unis","Le Nigeria"],1,"Selon les estimations des Nations unies, l'Inde a dépassé la Chine en 2023 ; chacun des deux pays compte plus de 1,4 milliard d'habitants."],
 ["spo","Dans quel sport dispute-t-on la Coupe Davis, grande compétition entre nations ?",["Le golf","Le tennis","La voile","Le badminton"],1,"Créée en 1900 à l'initiative de l'Américain Dwight Davis, c'est la plus ancienne compétition de tennis par équipes nationales masculines."]
 );
+
+/* Ajout du 30 nov. 2026 */
+QZ.push(
+["afr","Qui fut le premier Premier ministre du Congo (Léopoldville) devenu indépendant le 30 juin 1960 ?",["Joseph Kasa-Vubu","Patrice Lumumba","Moïse Tshombe","Mobutu Sese Seko"],1,"Patrice Lumumba dirige le premier gouvernement, aux côtés du président Joseph Kasa-Vubu ; destitué quelques mois plus tard, il est assassiné au Katanga le 17 janvier 1961."],
+["cin","Quel musicien nigérian est considéré comme le père de l'afrobeat ?",["King Sunny Adé","Manu Dibango","Fela Kuti","Youssou N'Dour"],2,"Fela Anikulapo Kuti (1938-1997) mêle jazz, funk et highlife dans de longs morceaux engagés ; sa résidence de Lagos, la « Kalakuta Republic », est restée célèbre."],
+["cin","Quelle chanteuse sud-africaine, surnommée « Mama Africa », a fait danser le monde avec « Pata Pata » en 1967 ?",["Brenda Fassie","Miriam Makeba","Angélique Kidjo","Yvonne Chaka Chaka"],1,"Exilée pour son combat contre l'apartheid, Miriam Makeba (1932-2008) connaît un succès mondial avec « Pata Pata », enregistré à New York en 1967."],
+["spo","Quel athlète kényan a été le premier à courir un marathon en moins de deux heures, à Vienne en 2019 ?",["Kenenisa Bekele","Eliud Kipchoge","Paul Tergat","Haile Gebreselassie"],1,"Le 12 octobre 2019, Eliud Kipchoge boucle les 42,195 km en 1 h 59 min 40 s ; la course, organisée avec lièvres en rotation, n'est pas homologuée comme record du monde."],
+["geo","Dans quelle ville indienne se trouve le Taj Mahal ?",["New Delhi","Jaipur","Agra","Bombay"],2,"Ce mausolée de marbre blanc, bâti au bord de la Yamuna sur l'ordre de l'empereur moghol Shah Jahan à la mémoire de son épouse Mumtaz Mahal, est inscrit au patrimoine mondial de l'UNESCO."],
+["afr","Quelle est la capitale du Cap-Vert ?",["Mindelo","Praia","Bissau","Santa Maria"],1,"Praia se trouve sur l'île de Santiago, la plus grande de l'archipel ; Mindelo, sur l'île de São Vicente, est la capitale culturelle chère à Cesária Évora."],
+["his","Pour quel événement la tour Eiffel a-t-elle été inaugurée à Paris en 1889 ?",["Les Jeux olympiques","L'Exposition universelle","Le couronnement d'un roi","La fin de la Première Guerre mondiale"],1,"Construite par l'entreprise de Gustave Eiffel pour l'Exposition universelle de 1889, qui célébrait le centenaire de la Révolution française, elle devait à l'origine être démontée au bout de vingt ans."]
+);
