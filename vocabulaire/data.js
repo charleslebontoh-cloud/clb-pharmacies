@@ -149,7 +149,13 @@ const DICO=[
 ["intempestif","adj.","Qui survient au mauvais moment et dérange.","Ses appels intempestifs ont interrompu la réunion trois fois.","inopportun, déplacé","soutenu","Général"],
 ["laconique","adj.","Qui dit les choses en très peu de mots.","Sa réponse laconique tenait en une seule ligne.","bref, lapidaire","soutenu","Communication"],
 ["assertif","adj.","Qui exprime clairement et calmement ce qu'il pense ou veut, sans agressivité ni effacement.","Un ton assertif permet de refuser sans froisser.","affirmé, posé","courant","Communication"],
-["procrastiner","v. intr.","Remettre sans cesse à plus tard ce que l'on pourrait faire tout de suite.","À force de procrastiner, il a laissé passer l'échéance.","atermoyer, temporiser","courant","Caractère"]
+["procrastiner","v. intr.","Remettre sans cesse à plus tard ce que l'on pourrait faire tout de suite.","À force de procrastiner, il a laissé passer l'échéance.","atermoyer, temporiser","courant","Caractère"],
+["externalité","n. f.","Effet, positif ou négatif, qu'une activité produit sur d'autres personnes sans que celles-ci paient ou soient payées pour cela.","La pollution d'une usine est une externalité négative pour les riverains.","effet externe, retombée","technique","Économie"],
+["protectionnisme","n. m.","Politique qui protège les entreprises d'un pays de la concurrence étrangère, par des droits de douane ou des quotas.","Le retour du protectionnisme renchérit les produits importés.","barrières douanières, repli commercial","technique","Économie"],
+["thésauriser","v. tr. et intr.","Garder son argent en réserve au lieu de le dépenser ou de l'investir.","En période d'incertitude, les ménages ont tendance à thésauriser.","épargner, amasser","soutenu","Économie"],
+["fiduciaire","adj.","Qui repose sur la confiance ; se dit d'une monnaie dont la valeur tient à la confiance du public, ou d'un bien confié à un tiers chargé de le gérer.","Billets et pièces forment la monnaie fiduciaire.","de confiance, conventionnel","technique","Finance"],
+["pugnace","adj.","Qui aime se battre pour défendre ses idées ou atteindre son but, et ne renonce pas facilement.","Une négociatrice pugnace a fini par obtenir l'accord.","combatif, tenace","soutenu","Caractère"],
+["inique","adj.","Profondément injuste, contraire à l'équité.","Les plaignants dénoncent une décision inique.","injuste, partial","soutenu","Juridique"]
 ];
 
 /* Orthographe : [bonne graphie, [variantes fautives], astuce, [graphies aussi admises (facultatif)]] */
@@ -212,7 +218,10 @@ const ORTHO=[
 ["exagérer",["exaggérer","éxagérer"],"Un seul g, et pas d'accent sur le e qui précède le x."],
 ["remerciement",["remerciment","remerciemment"],"On garde le e muet du verbe remercier : remercie + ment."],
 ["succès",["sucès","succé"],"Deux c (prononcés « ks »), un accent grave et un s final."],
-["langage",["language","langague"],"Sans u en français, contrairement à l'anglais language."]
+["langage",["language","langague"],"Sans u en français, contrairement à l'anglais language."],
+["parallèle",["paralèle","parrallèle"],"Un seul r, puis deux l, puis un seul : pa-ra-llè-le."],
+["pécuniaire",["pécunière","pécunier"],"Toujours -aire, même au masculin : un avantage pécuniaire."],
+["courrier",["courier","courrié"],"Deux r, contrairement au verbe courir."]
 ];
 
 /* Paronymes : [phrase avec …, [choix], bonne, explication] */
@@ -244,5 +253,7 @@ const PARO=[
 ["Le client a … son contrat d'assurance.",["résilié","résigné"],0,"Résilier = mettre fin à un contrat ; se résigner = accepter à contrecœur."],
 ["Pour justifier son retard, il a … une panne de voiture.",["invoqué","évoqué"],0,"Invoquer = avancer comme justification ou appeler à l'aide ; évoquer = mentionner, rappeler à l'esprit."],
 ["Le jardin de la villa offre une végétation …",["luxuriante","luxueuse"],0,"Luxuriant = qui pousse en abondance ; luxueux = qui montre du luxe, coûteux."],
-["L'auditeur a … une erreur dans le bilan.",["décelé","descellé"],0,"Déceler = découvrir ce qui était caché ; desceller = détacher ce qui était scellé."]
+["L'auditeur a … une erreur dans le bilan.",["décelé","descellé"],0,"Déceler = découvrir ce qui était caché ; desceller = détacher ce qui était scellé."],
+["Le … des impôts a envoyé un avis de paiement.",["percepteur","précepteur"],0,"Percepteur = agent qui encaisse les impôts ; précepteur = professeur chargé de l'éducation d'un enfant à domicile."],
+["Les rats ont … la cave de l'immeuble.",["infesté","infecté"],0,"Infester = envahir en grand nombre (nuisibles) ; infecter = contaminer par des microbes."]
 ];
