@@ -155,7 +155,13 @@ const DICO=[
 ["thésauriser","v. tr. et intr.","Garder son argent en réserve au lieu de le dépenser ou de l'investir.","En période d'incertitude, les ménages ont tendance à thésauriser.","épargner, amasser","soutenu","Économie"],
 ["fiduciaire","adj.","Qui repose sur la confiance ; se dit d'une monnaie dont la valeur tient à la confiance du public, ou d'un bien confié à un tiers chargé de le gérer.","Billets et pièces forment la monnaie fiduciaire.","de confiance, conventionnel","technique","Finance"],
 ["pugnace","adj.","Qui aime se battre pour défendre ses idées ou atteindre son but, et ne renonce pas facilement.","Une négociatrice pugnace a fini par obtenir l'accord.","combatif, tenace","soutenu","Caractère"],
-["inique","adj.","Profondément injuste, contraire à l'équité.","Les plaignants dénoncent une décision inique.","injuste, partial","soutenu","Juridique"]
+["inique","adj.","Profondément injuste, contraire à l'équité.","Les plaignants dénoncent une décision inique.","injuste, partial","soutenu","Juridique"],
+["mutualiser","v. tr.","Mettre en commun des moyens, des dépenses ou des risques afin de les répartir entre plusieurs personnes ou entités.","Les trois agences ont mutualisé leurs frais de transport de fonds.","partager, regrouper","courant","Finance"],
+["parcimonie","n. f.","Fait d'utiliser quelque chose en très petite quantité, avec une économie parfois excessive.","Le budget de formation est distribué avec parcimonie.","épargne, mesure","soutenu","Général"],
+["édulcorer","v. tr.","Adoucir un propos ou un texte en retirant ce qu'il a de rude ou de dérangeant (au sens premier : sucrer).","Le rapport final a été édulcoré avant sa diffusion.","atténuer, adoucir","soutenu","Communication"],
+["ostentatoire","adj.","Qui se montre de façon appuyée, dans le but d'attirer l'attention ou d'impressionner.","Il affiche un train de vie ostentatoire.","tapageur, voyant","soutenu","Caractère"],
+["prévarication","n. f.","Faute grave d'une personne investie d'une fonction publique ou d'un mandat, qui manque à ses devoirs, notamment par intérêt.","Le fonctionnaire a été révoqué pour prévarication.","forfaiture, malversation","juridique","Juridique"],
+["circonvenir","v. tr.","Manœuvrer quelqu'un avec habileté pour l'amener à faire ce que l'on souhaite.","Il a tenté de circonvenir les membres du comité de crédit.","manipuler, enjôler","soutenu","Communication"]
 ];
 
 /* Orthographe : [bonne graphie, [variantes fautives], astuce, [graphies aussi admises (facultatif)]] */
@@ -191,7 +197,7 @@ const ORTHO=[
 ["quelquefois",["quelque fois","quelques fois"],"En un mot quand il signifie « parfois »."],
 ["malgré tout",["malgrés tout","malgré-tout"],"Sans s ni trait d'union."],
 ["évidemment",["évidament","évidemmant"],"Comme « évident » : -emment."],
-["courrier",["courier","courrié"],"Deux r."],
+["courrier",["courier","courrié"],"Deux r, contrairement au verbe courir."],
 ["négligeable",["négligable","négligeabble"],"Le e garde le son « je » devant a : négli-geable."],
 ["acquérir",["aquérir","acquerrir"],"cq puis un seul r à l'infinitif (il acquerra)."],
 ["pallier",["palier (verbe)","paliller"],"Le verbe prend deux l ; le palier (d'escalier) n'en a qu'un."],
@@ -220,8 +226,9 @@ const ORTHO=[
 ["succès",["sucès","succé"],"Deux c (prononcés « ks »), un accent grave et un s final."],
 ["langage",["language","langague"],"Sans u en français, contrairement à l'anglais language."],
 ["parallèle",["paralèle","parrallèle"],"Un seul r, puis deux l, puis un seul : pa-ra-llè-le."],
-["pécuniaire",["pécunière","pécunier"],"Toujours -aire, même au masculin : un avantage pécuniaire."],
-["courrier",["courier","courrié"],"Deux r, contrairement au verbe courir."]
+["succursale",["succursalle","sucursale"],"Deux c, puis un seul r et un seul l : suc-cur-sale."],
+["ascenseur",["ascenceur","assenseur"],"Sc puis s : il vient du latin ascendere (monter), comme « ascension »."],
+["intérêt",["intéret","interêt"],"Un accent aigu sur le premier e, un accent circonflexe sur le second."]
 ];
 
 /* Paronymes : [phrase avec …, [choix], bonne, explication] */
@@ -255,5 +262,7 @@ const PARO=[
 ["Le jardin de la villa offre une végétation …",["luxuriante","luxueuse"],0,"Luxuriant = qui pousse en abondance ; luxueux = qui montre du luxe, coûteux."],
 ["L'auditeur a … une erreur dans le bilan.",["décelé","descellé"],0,"Déceler = découvrir ce qui était caché ; desceller = détacher ce qui était scellé."],
 ["Le … des impôts a envoyé un avis de paiement.",["percepteur","précepteur"],0,"Percepteur = agent qui encaisse les impôts ; précepteur = professeur chargé de l'éducation d'un enfant à domicile."],
-["Les rats ont … la cave de l'immeuble.",["infesté","infecté"],0,"Infester = envahir en grand nombre (nuisibles) ; infecter = contaminer par des microbes."]
+["Les rats ont … la cave de l'immeuble.",["infesté","infecté"],0,"Infester = envahir en grand nombre (nuisibles) ; infecter = contaminer par des microbes."],
+["Le directeur s'est montré très … face à notre retard.",["compréhensif","compréhensible"],0,"Compréhensif = qui comprend les autres, indulgent ; compréhensible = que l'on peut comprendre."],
+["En réunion, il a à peine … la question des impayés.",["effleuré","affleuré"],0,"Effleurer = toucher légèrement, aborder sans approfondir ; affleurer = apparaître à la surface (une roche qui affleure)."]
 ];
