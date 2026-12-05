@@ -161,7 +161,13 @@ const DICO=[
 ["édulcorer","v. tr.","Adoucir un propos ou un texte en retirant ce qu'il a de rude ou de dérangeant (au sens premier : sucrer).","Le rapport final a été édulcoré avant sa diffusion.","atténuer, adoucir","soutenu","Communication"],
 ["ostentatoire","adj.","Qui se montre de façon appuyée, dans le but d'attirer l'attention ou d'impressionner.","Il affiche un train de vie ostentatoire.","tapageur, voyant","soutenu","Caractère"],
 ["prévarication","n. f.","Faute grave d'une personne investie d'une fonction publique ou d'un mandat, qui manque à ses devoirs, notamment par intérêt.","Le fonctionnaire a été révoqué pour prévarication.","forfaiture, malversation","juridique","Juridique"],
-["circonvenir","v. tr.","Manœuvrer quelqu'un avec habileté pour l'amener à faire ce que l'on souhaite.","Il a tenté de circonvenir les membres du comité de crédit.","manipuler, enjôler","soutenu","Communication"]
+["circonvenir","v. tr.","Manœuvrer quelqu'un avec habileté pour l'amener à faire ce que l'on souhaite.","Il a tenté de circonvenir les membres du comité de crédit.","manipuler, enjôler","soutenu","Communication"],
+["diligenter","v. tr.","Faire accomplir une démarche avec rapidité et soin ; ordonner qu'elle soit menée sans délai.","La banque a diligenté une enquête interne après la plainte du client.","engager, ordonner, lancer","administratif","Juridique"],
+["prorogation","n. f.","Report de la date limite d'un délai, d'un contrat ou d'un mandat, qui continue ainsi de produire ses effets.","Le client a obtenu une prorogation de trois mois pour son échéance.","prolongation, report","juridique","Juridique"],
+["ostensible","adj.","Fait de façon à être vu de tous, sans chercher à se cacher.","Il a manifesté un désintérêt ostensible pendant toute la présentation.","visible, manifeste, affiché","soutenu","Caractère"],
+["novation","n. f.","Opération qui éteint une obligation en la remplaçant par une nouvelle (nouvelle dette, nouveau débiteur ou nouveau créancier).","Le rééchelonnement n'emporte pas novation : les garanties d'origine restent valables.","substitution, renouvellement","juridique","Juridique"],
+["prolixe","adj.","Qui s'exprime trop longuement, avec des détails inutiles.","Son rapport, trop prolixe, noie l'essentiel dans des pages de chiffres.","bavard, verbeux, diffus","soutenu","Communication"],
+["spécieux","adj.","Qui a l'apparence de la vérité ou de la justesse, mais qui est en réalité trompeur.","L'emprunteur a avancé un argument spécieux pour justifier ses retards.","fallacieux, trompeur, captieux","soutenu","Communication"]
 ];
 
 /* Orthographe : [bonne graphie, [variantes fautives], astuce, [graphies aussi admises (facultatif)]] */
@@ -228,7 +234,8 @@ const ORTHO=[
 ["parallèle",["paralèle","parrallèle"],"Un seul r, puis deux l, puis un seul : pa-ra-llè-le."],
 ["succursale",["succursalle","sucursale"],"Deux c, puis un seul r et un seul l : suc-cur-sale."],
 ["ascenseur",["ascenceur","assenseur"],"Sc puis s : il vient du latin ascendere (monter), comme « ascension »."],
-["intérêt",["intéret","interêt"],"Un accent aigu sur le premier e, un accent circonflexe sur le second."]
+["intérêt",["intéret","interêt"],"Un accent aigu sur le premier e, un accent circonflexe sur le second."],
+["dorénavant",["dorénavent","dorrénavant"],"Un seul r et la finale -ant : le mot vient de l'ancien français « d'ore en avant », où « ore » signifiait « maintenant »."]
 ];
 
 /* Paronymes : [phrase avec …, [choix], bonne, explication] */
