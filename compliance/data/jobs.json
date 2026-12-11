@@ -1,5 +1,5 @@
 {
-"u": "2026-12-10T23:11Z",
+"u": "2026-12-11T23:47Z",
 "jobs": [
 {
 "t": "Auditeur Interne & Responsable Qualité (H/F)",
@@ -31,6 +31,19 @@
 "k2": 1
 },
 {
+"t": "Chargé(e) de Conformité – Sécurité Financière (KYC, LCB-FT et Surveillance)",
+"c": "Confidentiel",
+"l": "Abidjan",
+"k": "CDI",
+"d": "2026-11-27",
+"u": "https://africarrieres.com/cote-divoire/fr/emplois/chargee-de-conformite-securite-financiere-kyc-lcb-ft-et-surveillance",
+"s": "Africarrières",
+"g": "Conformité",
+"f": "2026-12-11",
+"a": "mail-cache",
+"k2": 1
+},
+{
 "t": "Senior Consultant Risque Opérationnel F/H",
 "c": "Deloitte",
 "l": "Abidjan, Côte d’Ivoire",
@@ -38,19 +51,8 @@
 "u": "https://ci.linkedin.com/jobs/view/senior-consultant-risque-op%C3%A9rationnel-f-h-at-deloitte-4478449940",
 "s": "LinkedIn",
 "g": "Risques & contrôle",
-"f": "2026-12-10"
-},
-{
-"t": "Chargé(e) de Conformité – Sécurité Financière (KYC, LCB-FT et Surveillance)",
-"c": "Confidentiel",
-"l": "Abidjan",
-"k": "CDI",
-"d": "2026-11-26",
-"u": "https://africarrieres.com/cote-divoire/fr/emplois/chargee-de-conformite-securite-financiere-kyc-lcb-ft-et-surveillance",
-"s": "Africarrières",
-"g": "Conformité",
-"f": "2026-12-10",
-"a": "mail-cache",
+"f": "2026-12-11",
+"a": "plateforme",
 "k2": 1
 },
 {
@@ -85,7 +87,7 @@
 "u": "https://ci.linkedin.com/jobs/view/underwriter-compliance-off-ta-at-african-development-bank-group-4491869716",
 "s": "LinkedIn",
 "g": "Conformité",
-"f": "2026-12-09",
+"f": "2026-12-11",
 "a": "plateforme",
 "k2": 1
 },
@@ -97,7 +99,9 @@
 "u": "https://ci.linkedin.com/jobs/view/regional-regulatory-affairs-compliance-specialist-fintech-cv-in-english-at-optasia-4491570362",
 "s": "LinkedIn",
 "g": "Conformité",
-"f": "2026-12-10"
+"f": "2026-12-11",
+"a": "plateforme",
+"k2": 1
 },
 {
 "t": "Compliance Analyst",
@@ -119,7 +123,7 @@
 "u": "https://ci.linkedin.com/jobs/view/auditeur-interne-principal-auditrice-interne-principale-at-soci%C3%A9t%C3%A9-g%C3%A9n%C3%A9rale-c%C3%B4te-d-ivoire-4490611038",
 "s": "LinkedIn",
 "g": "Risques & contrôle",
-"f": "2026-12-10",
+"f": "2026-12-11",
 "a": "plateforme",
 "k2": 1
 },
