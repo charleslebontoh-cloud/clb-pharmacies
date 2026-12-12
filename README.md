@@ -56,3 +56,11 @@ Appli de formation au métier de compliance officer (Côte d'Ivoire, UEMOA, inte
 - Contenu : `tools/compliance_content.py` → `compliance/data/content.json` (vérifié le 10 nov. 2026).
 - Veille : `tools/compliance_news.py` + `.github/workflows/veritas-news.yml` (chaque matin).
 - Emplois : `tools/compliance_jobs.py` → `compliance/data/jobs.json` (LinkedIn, Africarrières, Educarriere, Go Africa Online), dans le même workflow quotidien.
+
+## Sourdine Micro (dossier `sourdine-micro/`) — version 1.0.0
+
+Module d'écoute de Sourdine qui reconnaît la voix de Charles. Il crée une empreinte vocale une fois (lecture d'un court texte), puis pendant une écoute il transcrit chaque phrase en français et la compare à l'empreinte pour l'étiqueter Toi, Autre ou incertain. Le texte étiqueté se copie dans Sourdine (Réglages, Coller un texte), qui en tire le récap avec qui a dit quoi.
+
+- Modèles libres qui tournent sur l'appareil via transformers.js 4.3.2 : `Xenova/wavlm-base-plus-sv` (empreinte), `onnx-community/whisper-base` ou `whisper-small` (transcription). Téléchargés une fois (environ 180 Mo, 350 Mo en qualité précise), puis gardés dans le cache du navigateur.
+- Aucun compte, aucune clé. Le son n'est jamais gardé ni envoyé : seuls l'empreinte (une suite de nombres), les réglages et la dernière écoute en texte restent dans le localStorage.
+- Sur iPhone, l'écran doit rester allumé et la page ouverte pendant l'écoute.

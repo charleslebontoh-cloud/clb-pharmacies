@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Micro">
+<meta name="theme-color" content="#0b1240">
+<title>Sourdine Micro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--nuit:#0b1240;--klein:#2340ff;--lagune:#19c3b1;--ocre:#ffb23f;--ardoise:#6b7194;
+--bg:light-dark(#f5f6fb,#080d2e);--ink:light-dark(#0b1240,#e9ecfb);--mut:light-dark(#5d6488,#9aa1c8);
+--paper:light-dark(#ffffff,#10174a);--line:light-dark(#e1e4f0,#1e2763);--soft:light-dark(#eceefa,#151d55);
+--warn:light-dark(#b4530a,#ffb86b);--ok:light-dark(#0b8a7c,#3fe0cd);
+--disp:"Bricolage Grotesque",system-ui,sans-serif;--serif:Newsreader,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--disp);overflow-x:clip;-webkit-tap-highlight-color:transparent;font-optical-sizing:auto}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--klein);outline-offset:2px;border-radius:10px}
+.px{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto}
+
+/* scène */
+.scene{background:radial-gradient(120% 80% at 50% 32%,#16207a 0%,var(--nuit) 64%);color:#fff;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:26px;position:relative;overflow:hidden}
+.scene:before{content:"";position:absolute;inset:auto -20% -40% -20%;height:60%;background:radial-gradient(50% 60% at 50% 100%,rgba(25,195,177,.16),transparent 70%);pointer-events:none}
+.bar{display:flex;justify-content:space-between;align-items:center;height:48px;position:relative}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo svg{width:26px;height:26px}
+.logo em{font-style:normal;font-weight:500;opacity:.6}
+.ic{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+.ic svg{width:22px;height:22px}
+.stage{position:relative;width:min(100%,400px);margin:8px auto 0;aspect-ratio:1}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.core{position:absolute;inset:26%;border-radius:50%;display:grid;place-items:center;text-align:center}
+.main{width:100%;height:100%;border-radius:50%;border:0;background:#fff;color:var(--nuit);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px;box-shadow:0 0 0 10px rgba(255,255,255,.07),0 18px 50px rgba(5,10,60,.55);transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.main:active{transform:scale(.96)}
+.main svg{width:28%;height:auto;color:var(--klein)}
+.main b{font-size:clamp(16px,4.4vw,20px);font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.main small{font-size:13px;color:var(--ardoise);line-height:1.25}
+.count{font-weight:700;font-size:clamp(42px,12.5vw,64px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.livecore{color:#fff}
+.livecore p{font-size:14px;opacity:.75;margin-top:6px}
+.who{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.1)}
+.who i{width:8px;height:8px;border-radius:4px;background:#fff}
+.durs{display:flex;justify-content:center;gap:6px;margin-top:6px;position:relative}
+.dur{min-width:62px;min-height:44px;border-radius:22px;border:1.5px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.dur[aria-pressed=true]{background:#fff;color:var(--nuit);border-color:#fff}
+.under{text-align:center;margin-top:12px;font-size:15px;opacity:.84;min-height:24px;position:relative;max-width:46ch;margin-left:auto;margin-right:auto}
+.ctl{display:flex;gap:10px;margin-top:12px;position:relative}
+.ctl button{flex:1;min-height:54px;border-radius:27px;border:0;font-weight:700;font-size:17px}
+.b-soft{background:rgba(255,255,255,.14);color:#fff}
+.b-white{background:#fff;color:var(--nuit)}
+.flow{margin-top:16px;max-height:34vh;overflow:auto;mask-image:linear-gradient(transparent,#000 22%);-webkit-mask-image:linear-gradient(transparent,#000 22%);padding-top:28px;position:relative}
+.fl{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;padding:5px 0;animation:in .4s ease-out}
+.fl span{font-family:var(--serif);font-size:18px;line-height:1.4}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.tag{font-size:12px;font-weight:700;letter-spacing:.02em;padding:2px 9px;border-radius:12px;white-space:nowrap;border:0}
+.t-T{background:var(--lagune);color:#04302b}.t-A{background:var(--ocre);color:#3a2300}.t-U{background:rgba(127,135,180,.35);color:inherit}
+.read{margin-top:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px 18px 16px;position:relative}
+.read p.txt{font-family:var(--serif);font-size:clamp(19px,5vw,22px);line-height:1.5}
+.read .hint{font-size:14px;opacity:.75;margin-top:10px}
+.legend{display:flex;justify-content:center;gap:16px;font-size:13px;opacity:.8;margin-top:8px;position:relative}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;vertical-align:0}
+[hidden]{display:none!important}
+
+/* contenu */
+main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.card{margin-top:18px;background:var(--paper);border:1px solid var(--line);border-radius:26px;padding:20px}
+.card h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.card .sub{color:var(--mut);margin-top:4px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.kpi{background:var(--soft);border-radius:18px;padding:12px}
+.kpi b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi small{color:var(--mut);font-size:13px}
+.share{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:16px;background:var(--soft)}
+.share i{display:block;height:100%}
+.sharel{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mut);margin-top:8px}
+.sharel b{color:var(--ink);font-weight:600}
+.lines{margin-top:14px;display:flex;flex-direction:column;gap:2px}
+.ln{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.ln:first-child{border-top:0}
+.ln .meta{grid-column:1;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ln .meta small{color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.ln p{font-family:var(--serif);font-size:17px;line-height:1.45}
+.ln .tag{min-height:30px;min-width:58px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{min-height:48px;padding:0 20px;border-radius:24px;border:0;background:var(--klein);color:#fff;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn svg{width:18px;height:18px}
+.prof{display:flex;gap:14px;align-items:center;margin-top:14px}
+.prof svg{flex:none;width:64px;height:64px}
+.prof p{font-size:15px;color:var(--mut)}
+.prof p b{color:var(--ink)}
+.how{margin-top:12px;display:grid;gap:12px}
+.how div{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
+.how span{width:34px;height:34px;border-radius:17px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:15px}
+.how p{font-size:15px;color:var(--mut)}
+.how p b{color:var(--ink);font-weight:600}
+.empty{color:var(--mut);font-size:15px;margin-top:10px}
+.note{color:var(--mut);font-size:14px;margin-top:10px}
+.warn{color:var(--warn)}
+
+/* feuille réglages */
+.veil{position:fixed;inset:0;background:rgba(5,8,30,.5);z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--paper);border-radius:28px 28px 0 0;padding:22px max(20px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .in{max-width:640px;margin:0 auto}
+.sheet h3{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.field{margin-top:18px}
+.field label{font-weight:600;display:block}
+.field .note{margin-top:4px}
+input[type=range]{width:100%;margin-top:10px;accent-color:var(--klein);min-height:32px}
+.seg{display:flex;background:var(--soft);border-radius:22px;padding:4px;margin-top:10px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:18px;background:transparent;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px rgba(10,20,80,.15)}
+.facts{margin-top:18px;display:grid;gap:10px}
+.facts p{font-size:15px;color:var(--mut)}
+.facts b{color:var(--ink)}
+.ver{margin-top:18px;font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:22px;font-weight:600;font-size:15px;opacity:0;transition:.3s;z-index:30;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="scene px" id="scene">
+ <div class="wrap">
+  <div class="bar">
+   <span class="logo"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="52 18" transform="rotate(-120 13 13)"/><rect x="10.4" y="7.5" width="5.2" height="9" rx="2.6" fill="#19c3b1"/><path d="M8.6 13.2a4.4 4.4 0 0 0 8.8 0M13 17.6v1.6" stroke="#19c3b1" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>Sourdine <em>Micro</em></span>
+   <button class="ic" id="opSet" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
+  </div>
+  <div class="stage"><canvas id="wave" aria-hidden="true"></canvas><div class="core" id="core"></div></div>
+  <div id="below"></div>
+ </div>
+</header>
+
+<main class="px"><div class="wrap" id="content"></div></main>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const VERSION="1.0.0";
+const SOURDINE="https://claude.ai/artifact/DMZK1xwDCi3hdrRLdfock3";
+const KEY="sourdine-micro.v1";
+const TEAL="#19c3b1",OCRE="#ffb23f";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const mmss=s=>pad(Math.floor(s/60))+":"+pad(Math.floor(s%60));
+const words=s=>(String(s||"").match(/[\p{L}\p{N}']+/gu)||[]).length;
+const READ_TEXT="Ce matin, le soleil s'est levé doucement sur la lagune. Les premiers bateaux sont partis, les marchés se sont remplis de couleurs et de voix. Je prends le temps de lire ces lignes à voix haute, à mon rythme, sans forcer. Chaque phrase aide l'application à reconnaître le timbre de ma voix, sa hauteur et sa manière de porter les mots. Plus tard, quand je parlerai avec d'autres personnes, elle saura distinguer ce que je dis de ce que disent les autres. Je continue encore un peu, en gardant un ton naturel, comme dans une conversation ordinaire.";
+const ENROLL_SEC=24,CHUNK_SEC=3;
+const QUAL={rapide:{label:"Rapide",mo:180,help:"Whisper base. Plus léger, conseillé sur iPhone."},precise:{label:"Précise",mo:350,help:"Whisper small. Meilleure transcription, plus lourd, plutôt pour l'ordinateur."}};
+
+// ---------- état sauvegardé ----------
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})();
+S.set=Object.assign({exig:.84,qual:"rapide",min:10},S.set||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Le téléphone n'a pas pu enregistrer.")}};
+
+// ---------- moteur ----------
+let W=null,ready=false,loading=false,loadErr="",prog={},jobId=0;const jobs=new Map();
+function engine(){if(W)return W;
+ try{W=new Worker("worker.js",{type:"module"})}catch(e){loadErr="Ce navigateur ne peut pas lancer le moteur.";render();return null}
+ W.onmessage=e=>{const m=e.data||{};
+  if(m.type==="progress"){prog[m.file]={l:m.loaded,t:m.total||prog[m.file]?.t||0};paintProgress()}
+  else if(m.type==="ready"){ready=true;loading=false;loadErr="";S.prepared=m.quality;save();render()}
+  else if(m.type==="error"&&!m.id){loading=false;loadErr=m.message;render()}
+  else if(m.id&&jobs.has(m.id)){const j=jobs.get(m.id);jobs.delete(m.id);m.type==="error"?j.no(new Error(m.message)):j.ok(m)}};
+ W.onerror=e=>{loading=false;loadErr=(e&&e.message)||"Le moteur s'est arrêté.";render()};
+ return W}
+function prepare(){const w=engine();if(!w)return;loading=true;loadErr="";prog={};render();w.postMessage({type:"load",quality:S.set.qual})}
+function job(type,audio){return new Promise((ok,no)=>{const id=++jobId;jobs.set(id,{ok,no});W.postMessage({type,id,audio},[audio.buffer])})}
+function progressPct(){const v=Object.values(prog);if(!v.length)return 0;const l=v.reduce((a,b)=>a+b.l,0);const tot=Math.max(v.reduce((a,b)=>a+b.t,0),QUAL[S.set.qual].mo*1e6);return Math.min(.99,l/tot)}
+function paintProgress(){const el=$("pgTxt");if(!el)return;const v=Object.values(prog);const l=v.reduce((a,b)=>a+b.l,0)/1e6;el.textContent=l<1?"Démarrage…":Math.round(l)+" Mo sur "+QUAL[S.set.qual].mo}
+
+// ---------- micro ----------
+const M={ctx:null,stream:null,node:null,src:null,ratio:3,acc:0,cnt:0,pos:0,buf:new Float32Array(480),bi:0,onFrame:null};
+const WORKLET=`class C extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.i=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.i++]=c[k];if(this.i===2048){this.port.postMessage(this.b.slice(0));this.i=0}}}return true}}registerProcessor("cap",C)`;
+async function micOn(onFrame){
+ M.onFrame=onFrame;
+ const AC=window.AudioContext||window.webkitAudioContext;M.ctx=new AC();const rs=M.ctx.resume().catch(()=>{});
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error("no"),{name:"NotSupported"});
+ try{M.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){try{M.ctx.close()}catch(x){}M.ctx=null;throw e}
+ await rs;if(M.ctx.state!=="running")await M.ctx.resume();
+ M.ratio=M.ctx.sampleRate/16000;M.acc=M.cnt=M.pos=0;M.bi=0;
+ M.src=M.ctx.createMediaStreamSource(M.stream);
+ const feed=ch=>{for(let k=0;k<ch.length;k++){M.acc+=ch[k];M.cnt++;M.pos+=1;if(M.pos>=M.ratio){M.buf[M.bi++]=M.acc/M.cnt;M.acc=0;M.cnt=0;M.pos-=M.ratio;if(M.bi===480){M.onFrame&&M.onFrame(M.buf.slice(0));M.bi=0}}}};
+ try{const url=URL.createObjectURL(new Blob([WORKLET],{type:"application/javascript"}));await M.ctx.audioWorklet.addModule(url);
+  M.node=new AudioWorkletNode(M.ctx,"cap");M.node.port.onmessage=e=>feed(e.data);M.src.connect(M.node);
+  const g=M.ctx.createGain();g.gain.value=0;M.node.connect(g).connect(M.ctx.destination)}
+ catch(e){M.node=M.ctx.createScriptProcessor(4096,1,1);M.node.onaudioprocess=e=>feed(e.inputBuffer.getChannelData(0));M.src.connect(M.node);M.node.connect(M.ctx.destination)}}
+function micOff(){try{M.stream&&M.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{M.node&&M.node.disconnect();M.src&&M.src.disconnect()}catch(e){}try{M.ctx&&M.ctx.close()}catch(e){}M.ctx=M.stream=M.node=M.src=null;M.onFrame=null}
+let lock=null;async function wake(on){try{if(on&&"wakeLock"in navigator){lock=await navigator.wakeLock.request("screen")}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(M.ctx&&M.ctx.state!=="running"&&M.ctx.state!=="closed")M.ctx.resume().catch(()=>{});if(L.on)wake(true)}});
+
+// détection de parole : seuil qui suit le bruit de fond
+function makeVAD(onSeg){const V={floor:.003,on:false,frames:[],pre:[],voiced:0,quiet:0};
+ return{feed(f){let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];const r=Math.sqrt(s/f.length);
+   V.floor=r<V.floor?V.floor*.9+r*.1:V.floor+(r-V.floor)*.0015;const sp=r>Math.max(V.floor*3,.004);
+   if(V.on){V.frames.push(f);if(sp){V.voiced++;V.quiet=0}else V.quiet++;
+    if(V.quiet>=20||V.frames.length>=400)this.close()}
+   else{V.pre.push(f);if(V.pre.length>10)V.pre.shift();if(sp){V.on=true;V.frames=V.pre.slice();V.pre=[];V.voiced=1;V.quiet=0}}
+   return r},
+  close(){if(!V.on)return;V.on=false;const fr=V.quiet>0?V.frames.slice(0,V.frames.length-Math.max(0,V.quiet-8)):V.frames;
+   const ok=V.voiced>=20;const n=fr.length;V.frames=[];V.voiced=0;V.quiet=0;
+   if(ok&&n){const a=new Float32Array(n*480);fr.forEach((x,i)=>a.set(x,i*480));onSeg(a)}},
+  reset(){V.on=false;V.frames=[];V.pre=[];V.voiced=0;V.quiet=0}}}
+const lvl=r=>Math.max(0,Math.min(1,(20*Math.log10(r+1e-7)+58)/42));
+
+// ---------- empreinte ----------
+const E={on:false,cancel:false,voiced:0,chunk:[],chunkLen:0,embs:[],pending:0};
+const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
+const normv=v=>{let n=0;for(const x of v)n+=x*x;n=Math.sqrt(n)||1;return v.map(x=>x/n)};
+async function enrollStart(){if(!ready)return;
+ Object.assign(E,{on:true,cancel:false,voiced:0,chunk:[],chunkLen:0,embs:[],pending:0});L.level=0;
+ try{const vad=makeVAD(()=>{});
+  await micOn(f=>{const r=vad.feed(f);L.level=lvl(r);if(!E.on)return;
+   let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];const rr=Math.sqrt(s/f.length);
+   if(rr>.006&&L.level>.25){E.chunk.push(f);E.chunkLen+=f.length;E.voiced+=f.length/16000;
+    if(E.chunkLen>=CHUNK_SEC*16000){const a=new Float32Array(E.chunkLen);let o=0;E.chunk.forEach(x=>{a.set(x,o);o+=x.length});E.chunk=[];E.chunkLen=0;E.pending++;
+     job("embed",a).then(m=>{E.embs.push(m.embedding)}).catch(()=>{}).finally(()=>{E.pending--;if(!E.on&&!E.cancel&&E.pending===0)enrollFinish();else if(E.cancel&&E.pending===0)render()})}
+    if(E.voiced>=ENROLL_SEC){E.on=false;micOff();if(E.pending===0)enrollFinish();render()}
+    else paintEnroll()}})}
+ catch(e){E.on=false;micOff();toast(micErr(e));}
+ render();startWave()}
+function enrollCancel(){E.on=false;E.cancel=true;E.embs=[];E.voiced=0;micOff();render()}
+function enrollFinish(){if(E.embs.length<4){toast("Pas assez de voix captée. Recommence dans un endroit calme.");E.embs=[];render();return}
+ const n=E.embs[0].length,m=new Array(n).fill(0);E.embs.forEach(v=>v.forEach((x,i)=>m[i]+=x));const p=normv(m);
+ const coh=E.embs.reduce((a,v)=>a+dot(v,p),0)/E.embs.length;
+ S.profile={v:p.map(x=>+x.toFixed(5)),date:new Date().toISOString(),coh:+coh.toFixed(3),n:E.embs.length};save();E.embs=[];
+ toast(coh>=.9?"Empreinte créée.":"Empreinte créée, mais il y avait du bruit. Tu pourras la refaire.");render()}
+
+// ---------- écoute ----------
+const L={on:false,paused:false,total:0,t:0,level:0,lines:[],pending:0,vad:null,lastWho:"",finishing:false,start:null};
+function label(sim){if(sim==null)return"U";const T=S.set.exig;return sim>=T?"T":sim<T-.07?"A":"U"}
+async function listenStart(){if(!ready||!S.profile)return;
+ Object.assign(L,{on:true,paused:false,total:S.set.min*60,t:0,lines:[],pending:0,lastWho:"",finishing:false,start:new Date()});
+ const prof=S.profile.v;
+ L.vad=makeVAD(a=>{const at=Math.max(0,L.t-a.length/16000);L.pending++;paintLive();
+  job("segment",a).then(m=>{if(m.text){const sim=m.embedding?dot(m.embedding,prof):null;const k=label(sim);
+    L.lines.push({at,x:m.text,k,s:sim==null?null:+sim.toFixed(3)});L.lines.sort((p,q)=>p.at-q.at);L.lastWho=k;paintLive()}})
+  .catch(()=>{}).finally(()=>{L.pending--;paintLive();if(L.finishing&&L.pending===0)listenDone()})});
+ try{await micOn(f=>{if(!L.on||L.paused){L.level=0;return}const r=L.vad.feed(f);L.level=lvl(r);L.t+=f.length/16000;if(L.t>=L.total)listenStop();else tick()})}
+ catch(e){L.on=false;micOff();toast(micErr(e));render();return}
+ wake(true);render();startWave()}
+let lastTick=0;function tick(){const s=Math.floor(L.t);if(s!==lastTick){lastTick=s;const c=$("cnt");if(c)c.textContent=mmss(Math.max(0,L.total-L.t))}}
+function listenPause(){L.paused=!L.paused;if(L.paused&&L.vad)L.vad.close();render()}
+function listenStop(){if(!L.on||L.finishing)return;L.finishing=true;L.vad&&L.vad.close();micOff();wake(false);
+ if(L.pending===0)listenDone();else render()}
+function listenDone(){L.on=false;L.finishing=false;
+ S.last={date:L.start.toISOString(),dur:Math.max(1,Math.round(L.t/60)),lines:L.lines.map(l=>({at:+l.at.toFixed(1),x:l.x,k:l.k,s:l.s}))};save();
+ render();setTimeout(()=>{const r=$("result");r&&r.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})},80)}
+function micErr(e){const n=e&&e.name;return n==="NotAllowedError"?"Le micro est refusé. Autorise-le dans les réglages du navigateur.":n==="NotFoundError"?"Aucun micro trouvé.":n==="NotSupported"?"Ce navigateur ne donne pas accès au micro. Ouvre la page dans Safari ou Chrome.":"Le micro n'a pas pu démarrer."}
+
+// ---------- export ----------
+function exportText(r){const d=new Date(r.date);const K={T:"Toi",A:"Autre",U:"?"};
+ return ["SOURDINE-MICRO v1",`Date: ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,`Durée: ${r.dur}`,""]
+  .concat(r.lines.map(l=>`[${mmss(l.at)}] ${K[l.k]} : ${l.x}`)).join("\n")}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();return ok}}
+function shareOf(lines){let t=0,a=0,u=0;lines.forEach(l=>{const w=words(l.x);l.k==="T"?t+=w:l.k==="A"?a+=w:u+=w});const s=t+a+u||1;return{t:t/s,a:a/s,u:u/s,tw:t,aw:a,uw:u}}
+
+// ---------- onde ----------
+let raf=0,t0=performance.now(),eS=0;
+function startWave(){const c=$("wave"),ctx=c.getContext&&c.getContext("2d");if(!ctx)return;
+ const draw=now=>{const r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
+  const Wd=c.width,cx=Wd/2,cy=Wd/2,R=Wd*.33,t=(now-t0)/1000;ctx.clearRect(0,0,Wd,Wd);
+  const active=L.on||E.on;eS+=((active&&!L.paused?L.level:0)-eS)*.18;const e=.06+eS*.94;
+  let p=0;if(L.on)p=L.total?L.t/L.total:0;else if(E.on||S.profile==null&&E.voiced)p=E.voiced/ENROLL_SEC;else if(loading)p=progressPct();
+  ctx.lineWidth=Math.max(2,Wd*.008);ctx.lineCap="round";
+  ctx.strokeStyle="rgba(255,255,255,.13)";ctx.beginPath();ctx.arc(cx,cy,Wd*.46,0,Math.PI*2);ctx.stroke();
+  if(p>0){ctx.strokeStyle="#fff";ctx.beginPath();ctx.arc(cx,cy,Wd*.46,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,p));ctx.stroke()}
+  for(let i=0;i<60;i++){const a=i/60*Math.PI*2-Math.PI/2,r1=Wd*.41,r2=r1+Wd*(i%5?.008:.018);ctx.strokeStyle=`rgba(255,255,255,${i%5?.12:.28})`;ctx.lineWidth=Math.max(1,Wd*.003);ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);ctx.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);ctx.stroke()}
+  const lead=L.lastWho==="A"?OCRE:TEAL,second=L.lastWho==="A"?TEAL:OCRE;
+  [[lead,.9,1,0],[second,.5,.7,1.7],["rgba(255,255,255,.55)",.35,.45,3.1]].forEach(([col,al,amp,ph])=>{
+   ctx.beginPath();for(let i=0;i<=180;i++){const a=i/180*Math.PI*2;
+    const n=Math.sin(a*3+t*1.3+ph)*.5+Math.sin(a*5-t*2.1+ph*2)*.3+Math.sin(a*8+t*3.2+ph)*.2;
+    const rr=R+n*R*.24*e*amp+Math.sin(t*2+ph)*R*.01;const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+   ctx.closePath();ctx.globalAlpha=al;ctx.lineWidth=Math.max(2,Wd*.007);ctx.strokeStyle=col;ctx.stroke();ctx.globalAlpha=1});
+  if(!RM&&(active||loading||L.finishing))raf=requestAnimationFrame(draw);else raf=0};
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
+
+// ---------- affichage ----------
+const MIC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`;
+const DL=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>`;
+const PRINT=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4a7 7 0 0 0-7 7v2M19 13v-2a7 7 0 0 0-11-5.7M8.5 20a10 10 0 0 0 1.5-6v-3a2 2 0 0 1 4 0v3a14 14 0 0 1-1 5M12 11v3a17 17 0 0 1-1.5 7M16 11.5V14a20 20 0 0 1-.6 4.5"/></svg>`;
+const prepped=()=>S.prepared===S.set.qual;
+function phase(){if(L.on)return"live";if(E.on||(E.pending&&!E.cancel))return"enroll";if(!ready)return"setup";if(!S.profile)return"noprof";return"ready"}
+function render(){const ph=phase(),core=$("core"),below=$("below");
+ if(ph==="setup"){
+  core.innerHTML=loading?`<div class="livecore"><div class="count" style="font-size:clamp(30px,9vw,44px)" id="pgPct">…</div><p id="pgTxt">Démarrage…</p></div>`
+   :`<button class="main" id="bPrep">${DL}<b>${prepped()?"Ouvrir le moteur":"Préparer"}</b><small>${prepped()?"déjà sur l'appareil":"environ "+QUAL[S.set.qual].mo+" Mo"}</small></button>`;
+  below.innerHTML=`<p class="under">${loadErr?`<span class="warn">Le moteur n'a pas pu démarrer. ${esc(loadErr.slice(0,140))}</span>`:loading?(prepped()?"Chargement depuis l'appareil.":"Téléchargement unique des modèles. Le Wi-Fi est conseillé, garde la page ouverte."):prepped()?"Les modèles sont déjà là, aucun téléchargement.":"Les modèles vocaux tournent sur ton appareil. Ils se téléchargent une seule fois."}</p>`;
+  if(loading)startWave()}
+ else if(ph==="noprof"){
+  core.innerHTML=`<button class="main" id="bEnroll">${MIC}<b>Créer mon empreinte</b><small>lis un court texte</small></button>`;
+  below.innerHTML=`<p class="under">Une fois, environ 30 secondes. Lis à voix haute, au calme, avec ton ton habituel.</p>`}
+ else if(ph==="enroll"){
+  core.innerHTML=`<div class="livecore"><div class="count" id="enPct">${Math.round(Math.min(1,E.voiced/ENROLL_SEC)*100)} %</div><p>${E.on?"je t'écoute":"je calcule"}</p></div>`;
+  below.innerHTML=`<div class="read"><p class="txt">${esc(READ_TEXT)}</p><p class="hint">Continue jusqu'à 100 %. Si tu arrives au bout, recommence le texte.</p></div><div class="ctl"><button class="b-soft" id="bEnX">Annuler</button></div>`}
+ else if(ph==="ready"){
+  core.innerHTML=`<button class="main" id="bGo">${MIC}<b>Écouter</b><small>${S.set.min} min</small></button>`;
+  below.innerHTML=`<div class="durs" role="group" aria-label="Durée">${[5,10,20,30].map(m=>`<button class="dur" data-m="${m}" aria-pressed="${S.set.min===m}">${m} min</button>`).join("")}</div>
+  <div class="legend"><span><i style="background:${TEAL}"></i>Toi</span><span><i style="background:${OCRE}"></i>Les autres</span></div>
+  <p class="under">Garde l'écran allumé et la page ouverte pendant l'écoute.</p>`}
+ else if(ph==="live"){
+  core.innerHTML=L.finishing?`<div class="livecore"><div class="count" style="font-size:clamp(28px,8vw,40px)">${L.pending}</div><p>passage${L.pending>1?"s":""} à finir</p></div>`
+   :`<div class="livecore"><div class="count" id="cnt">${mmss(Math.max(0,L.total-L.t))}</div><p>${L.paused?"en pause":"restant"}</p><span class="who" id="who"></span></div>`;
+  below.innerHTML=`${L.finishing?"":`<div class="ctl"><button class="b-soft" id="bPause">${L.paused?"Reprendre":"Pause"}</button><button class="b-white" id="bStop">Terminer</button></div>`}<div class="flow" id="flow" aria-live="polite"></div>`;
+  paintLive()}
+ renderContent();bind();if(!raf)startWave()}
+function paintEnroll(){const el=$("enPct");if(el)el.textContent=Math.round(Math.min(1,E.voiced/ENROLL_SEC)*100)+" %"}
+function paintLive(){const f=$("flow");if(f){const K={T:"Toi",A:"Autre",U:"?"};f.innerHTML=L.lines.slice(-12).map(l=>`<div class="fl"><span class="tag t-${l.k}">${K[l.k]}</span><span>${esc(l.x)}</span></div>`).join("")+(L.pending?`<div class="fl" style="opacity:.55"><span class="tag t-U">…</span><span>${L.pending} passage${L.pending>1?"s":""} en cours d'analyse</span></div>`:"");f.scrollTop=f.scrollHeight}
+ const w=$("who");if(w){w.hidden=!L.lastWho;w.innerHTML=L.lastWho?`<i style="background:${L.lastWho==="T"?TEAL:L.lastWho==="A"?OCRE:"#9aa1c8"}"></i>${L.lastWho==="T"?"tu parles":L.lastWho==="A"?"quelqu'un d'autre":"voix incertaine"}`:""}
+ if(L.finishing){const c=$("core").querySelector(".count");if(c)c.textContent=L.pending}
+ const p=$("pgPct");if(p)p.textContent=Math.round(progressPct()*100)+" %"}
+setInterval(()=>{if(loading){const p=$("pgPct");if(p)p.textContent=Math.round(progressPct()*100)+" %"}},400);
+
+function renderContent(){const c=$("content");let h="";
+ const r=S.last;
+ if(r&&!L.on){const sh=shareOf(r.lines);const d=new Date(r.date);const K={T:"Toi",A:"Autre",U:"?"};
+  h+=`<section class="card" id="result" aria-labelledby="rT"><h3 id="rT">Dernière écoute</h3><p class="sub">${d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} à ${pad(d.getHours())}h${pad(d.getMinutes())}, ${r.dur} min</p>
+  <div class="kpis"><div class="kpi"><b>${r.lines.length}</b><small>passages</small></div><div class="kpi"><b>${Math.round(sh.t*100)} %</b><small>toi</small></div><div class="kpi"><b>${Math.round(sh.a*100)} %</b><small>les autres</small></div></div>
+  <div class="share" aria-hidden="true"><i style="width:${sh.t*100}%;background:${TEAL}"></i><i style="width:${sh.a*100}%;background:${OCRE}"></i><i style="width:${sh.u*100}%;background:var(--ardoise);opacity:.5"></i></div>
+  <p class="sharel"><span><b>Toi</b> ${sh.tw} mots</span><span><b>Les autres</b> ${sh.aw} mots</span>${sh.uw?`<span><b>Incertain</b> ${sh.uw} mots</span>`:""}</p>
+  <div class="row"><button class="btn" id="bCopy">Copier pour Sourdine</button><a class="btn ghost" href="${SOURDINE}" target="_blank" rel="noopener">Ouvrir Sourdine</a>${navigator.share?`<button class="btn line" id="bShare">Partager</button>`:""}</div>
+  <p class="note">Dans Sourdine : Réglages, puis Coller un texte. Touche une étiquette pour la corriger avant de copier.</p>
+  ${r.lines.length?`<div class="lines">${r.lines.map((l,i)=>`<div class="ln"><div class="meta"><button class="tag t-${l.k}" data-i="${i}" aria-label="Changer qui parle, actuellement ${K[l.k]}">${K[l.k]}</button><small>${mmss(l.at)}${l.s!=null?" · "+Math.round(l.s*100)+" %":""}</small></div><p>${esc(l.x)}</p></div>`).join("")}</div>`:`<p class="empty">Aucune parole n'a été reconnue pendant cette écoute.</p>`}
+  <div class="row"><button class="btn line" id="bClear">Effacer cette écoute</button></div></section>`}
+ if(S.profile){const d=new Date(S.profile.date);const q=S.profile.coh;
+  h+=`<section class="card" aria-labelledby="pT"><h3 id="pT">Ton empreinte vocale</h3><div class="prof">${PRINT.replace("<svg",`<svg style="color:${TEAL}"`)}<p>Créée le <b>${d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</b>. Netteté <b>${Math.round(q*100)} %</b>${q<.9?`, <span class="warn">il y avait du bruit, refais-la au calme</span>`:""}. Elle reste sur cet appareil.</p></div>
+  <div class="row"><button class="btn ghost" id="bRedo">Refaire l'empreinte</button></div></section>`}
+ h+=`<section class="card" aria-labelledby="hT"><h3 id="hT">Comment ça marche</h3><div class="how">
+  <div><span>1</span><p><b>Empreinte.</b> Tu lis un texte une fois. Un modèle calcule la signature de ta voix et la garde sur l'appareil.</p></div>
+  <div><span>2</span><p><b>Écoute.</b> À chaque phrase captée, le français est transcrit et la voix comparée à ton empreinte. Le son est effacé aussitôt.</p></div>
+  <div><span>3</span><p><b>Sourdine.</b> Tu copies le texte étiqueté, Sourdine en tire le récap, les actions et les solutions avec qui a dit quoi.</p></div></div>
+  <p class="note">Les phrases très courtes, le bruit ou deux personnes qui parlent en même temps donnent des étiquettes incertaines. Tu peux les corriger d'un geste.</p></section>`;
+ c.innerHTML=h}
+
+function bind(){const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on("bPrep",prepare);on("bEnroll",enrollStart);on("bEnX",enrollCancel);on("bGo",listenStart);on("bPause",listenPause);on("bStop",listenStop);
+ on("bRedo",()=>{if(confirm("Refaire l'empreinte ? L'ancienne sera remplacée.")){delete S.profile;save();render();window.scrollTo({top:0,behavior:RM?"auto":"smooth"})}});
+ on("bClear",()=>{if(confirm("Effacer cette écoute de l'appareil ?")){delete S.last;save();render()}});
+ on("bCopy",async()=>{toast(await copy(exportText(S.last))?"Copié. Colle-le dans Sourdine.":"La copie a échoué, essaie Partager.")});
+ on("bShare",()=>navigator.share({text:exportText(S.last)}).catch(()=>{}));
+ document.querySelectorAll(".dur").forEach(b=>b.onclick=()=>{S.set.min=+b.dataset.m;save();render()});
+ document.querySelectorAll(".ln .tag").forEach(b=>b.onclick=()=>{const l=S.last.lines[+b.dataset.i];l.k={T:"A",A:"U",U:"T"}[l.k];save();renderContent();bind()});}
+
+// ---------- réglages ----------
+function openSet(){const q=S.set.qual;
+ $("sheetIn").innerHTML=`<h3 id="shT">Réglages</h3>
+ <div class="field"><label for="ex">Exigence pour dire « Toi »</label><input type="range" id="ex" min="0.76" max="0.94" step="0.01" value="${S.set.exig}"><p class="note" id="exN"></p></div>
+ <div class="field"><label>Qualité de transcription</label><div class="seg" role="group">${Object.keys(QUAL).map(k=>`<button data-q="${k}" aria-pressed="${q===k}">${QUAL[k].label}</button>`).join("")}</div><p class="note" id="qN">${QUAL[q].help}</p></div>
+ <div class="facts"><p><b>Ce qui reste sur l'appareil.</b> L'empreinte (une suite de nombres, pas un enregistrement), tes réglages et la dernière écoute en texte.</p>
+ <p><b>Ce qui n'est jamais gardé.</b> Le son. Chaque passage est transcrit puis effacé de la mémoire.</p>
+ <p><b>Sur iPhone.</b> L'écoute s'arrête si l'écran s'éteint ou si tu changes d'appli. La page garde l'écran allumé tant qu'elle écoute.</p></div>
+ <div class="row"><button class="btn ghost" id="sX">Fermer</button><button class="btn line" id="sWipe">Tout effacer</button></div>
+ <p class="ver">Sourdine Micro ${VERSION} · modèles WavLM et Whisper, sur l'appareil</p>`;
+ const exN=()=>{$("exN").textContent=`Seuil ${Math.round(S.set.exig*100)} %. Plus haut, Micro dit « Toi » seulement quand il est sûr. Plus bas, il te reconnaît plus souvent mais se trompe plus.`};exN();
+ $("ex").oninput=e=>{S.set.exig=+e.target.value;exN();save()};
+ $("ex").onchange=()=>{if(S.last){S.last.lines.forEach(l=>{if(l.s!=null)l.k=label(l.s)});save();renderContent();bind()}};
+ document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{if(L.on||E.on)return toast("Termine l'écoute d'abord.");if(loading)return toast("Attends la fin du chargement.");const k=b.dataset.q;if(k===S.set.qual)return;S.set.qual=k;save();
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.q===k));$("qN").textContent=QUAL[k].help;
+  if(ready){ready=false;render();toast("Touche Préparer pour charger ce modèle.")}});
+ $("sX").onclick=closeSet;
+ $("sWipe").onclick=async()=>{if(!confirm("Effacer l'empreinte, les réglages, la dernière écoute et les modèles téléchargés ?"))return;
+  try{localStorage.removeItem(KEY)}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.filter(k=>/transformers/i.test(k)).map(k=>caches.delete(k)))}catch(e){}location.reload()};
+ $("veil").classList.add("on");$("sheet").classList.add("on");setTimeout(()=>$("ex").focus(),50)}
+function closeSet(){$("veil").classList.remove("on");$("sheet").classList.remove("on");$("opSet").focus()}
+$("opSet").onclick=openSet;$("veil").onclick=closeSet;document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSet()});
+
+let tt=0;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3200)}
+
+// démarrage
+render();
+if(prepped())prepare();
+</script>
+</body>
+</html>
