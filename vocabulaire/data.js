@@ -167,7 +167,13 @@ const DICO=[
 ["ostensible","adj.","Fait de façon à être vu de tous, sans chercher à se cacher.","Il a manifesté un désintérêt ostensible pendant toute la présentation.","visible, manifeste, affiché","soutenu","Caractère"],
 ["novation","n. f.","Opération qui éteint une obligation en la remplaçant par une nouvelle (nouvelle dette, nouveau débiteur ou nouveau créancier).","Le rééchelonnement n'emporte pas novation : les garanties d'origine restent valables.","substitution, renouvellement","juridique","Juridique"],
 ["prolixe","adj.","Qui s'exprime trop longuement, avec des détails inutiles.","Son rapport, trop prolixe, noie l'essentiel dans des pages de chiffres.","bavard, verbeux, diffus","soutenu","Communication"],
-["spécieux","adj.","Qui a l'apparence de la vérité ou de la justesse, mais qui est en réalité trompeur.","L'emprunteur a avancé un argument spécieux pour justifier ses retards.","fallacieux, trompeur, captieux","soutenu","Communication"]
+["spécieux","adj.","Qui a l'apparence de la vérité ou de la justesse, mais qui est en réalité trompeur.","L'emprunteur a avancé un argument spécieux pour justifier ses retards.","fallacieux, trompeur, captieux","soutenu","Communication"],
+/* Ajout du 12 déc. 2026 */
+["exigible","adj.","Se dit d'une somme ou d'une obligation dont le paiement ou l'exécution peut être réclamé immédiatement, le terme étant arrivé.","Après la déchéance du terme, la totalité du prêt devient exigible.","dû, échu","juridique","Finance"],
+["imputer","v. tr.","Attribuer une faute ou un fait à quelqu'un ; en comptabilité, porter une somme au compte ou à la dette à laquelle elle se rapporte.","Le versement du client sera imputé d'abord sur les intérêts de retard.","attribuer, affecter, porter au compte","administratif","Finance"],
+["défaillance","n. f.","Fait de ne pas remplir une obligation à la date prévue, en particulier de ne pas payer une échéance.","La défaillance de l'emprunteur entraîne l'appel de la caution.","manquement, carence, défaut","juridique","Juridique"],
+["abscons","adj.","Si obscur ou si compliqué qu'on a beaucoup de mal à le comprendre.","Le contrat, rédigé dans un jargon abscons, a dérouté le client.","obscur, hermétique, incompréhensible","soutenu","Communication"],
+["connivence","n. f.","Entente discrète entre des personnes qui se comprennent sans le dire, parfois pour couvrir quelque chose de répréhensible.","Un sourire de connivence a suffi entre les deux associés.","complicité, entente","soutenu","Général"]
 ];
 
 /* Orthographe : [bonne graphie, [variantes fautives], astuce, [graphies aussi admises (facultatif)]] */
@@ -235,7 +241,8 @@ const ORTHO=[
 ["succursale",["succursalle","sucursale"],"Deux c, puis un seul r et un seul l : suc-cur-sale."],
 ["ascenseur",["ascenceur","assenseur"],"Sc puis s : il vient du latin ascendere (monter), comme « ascension »."],
 ["intérêt",["intéret","interêt"],"Un accent aigu sur le premier e, un accent circonflexe sur le second."],
-["dorénavant",["dorénavent","dorrénavant"],"Un seul r et la finale -ant : le mot vient de l'ancien français « d'ore en avant », où « ore » signifiait « maintenant »."]
+["dorénavant",["dorénavent","dorrénavant"],"Un seul r et la finale -ant : le mot vient de l'ancien français « d'ore en avant », où « ore » signifiait « maintenant »."],
+["exigence",["exigeance","éxigence"],"Le nom s'écrit -ence, sans e après le g, alors que l'adjectif garde le e : exigeant."]
 ];
 
 /* Paronymes : [phrase avec …, [choix], bonne, explication] */
