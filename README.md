@@ -57,7 +57,9 @@ Appli de formation au métier de compliance officer (Côte d'Ivoire, UEMOA, inte
 - Veille : `tools/compliance_news.py` + `.github/workflows/veritas-news.yml` (chaque matin).
 - Emplois : `tools/compliance_jobs.py` → `compliance/data/jobs.json` (LinkedIn, Africarrières, Educarriere, Go Africa Online), dans le même workflow quotidien.
 
-## Sourdine Micro (dossier `sourdine-micro/`) — version 1.0.0
+## Sourdine Micro (dossier `sourdine-micro/`) — version 1.0.1
+
+Nouveautés 1.0.1 : jauge du niveau du micro, et message clair avec un bouton Relancer quand le micro ne transmet rien, ne capte que du silence, est refusé ou coupé par un appel, ou quand la transcription échoue.
 
 Module d'écoute de Sourdine qui reconnaît la voix de Charles. Il crée une empreinte vocale une fois (lecture d'un court texte), puis pendant une écoute il transcrit chaque phrase en français et la compare à l'empreinte pour l'étiqueter Toi, Autre ou incertain. Le texte étiqueté se copie dans Sourdine (Réglages, Coller un texte), qui en tire le récap avec qui a dit quoi.
 

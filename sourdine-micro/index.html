@@ -68,6 +68,13 @@ button:disabled{opacity:.4;cursor:default}
 .read{margin-top:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:18px 18px 16px;position:relative}
 .read p.txt{font-family:var(--serif);font-size:clamp(19px,5vw,22px);line-height:1.5}
 .read .hint{font-size:14px;opacity:.75;margin-top:10px}
+.diag{margin-top:14px;border-radius:20px;padding:16px;background:rgba(255,178,63,.14);border:1px solid rgba(255,178,63,.45);position:relative}
+.diag b{display:block;font-size:16px;margin-bottom:4px}
+.diag p{font-size:15px;line-height:1.45;opacity:.92}
+.diag .ctl{margin-top:12px}
+.meter{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px;font-size:13px;opacity:.8;position:relative}
+.meter span{width:140px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#19c3b1;border-radius:3px;transition:width .08s}
 .legend{display:flex;justify-content:center;gap:16px;font-size:13px;opacity:.8;margin-top:8px;position:relative}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;vertical-align:0}
 [hidden]{display:none!important}
@@ -142,6 +149,7 @@ input[type=range]{width:100%;margin-top:10px;accent-color:var(--klein);min-heigh
   </div>
   <div class="stage"><canvas id="wave" aria-hidden="true"></canvas><div class="core" id="core"></div></div>
   <div id="below"></div>
+  <div id="diag" role="alert" aria-live="assertive"></div>
  </div>
 </header>
 
@@ -153,7 +161,7 @@ input[type=range]{width:100%;margin-top:10px;accent-color:var(--klein);min-heigh
 
 <script>
 "use strict";
-const VERSION="1.0.0";
+const VERSION="1.0.1";
 const SOURDINE="https://claude.ai/artifact/DMZK1xwDCi3hdrRLdfock3";
 const KEY="sourdine-micro.v1";
 const TEAL="#19c3b1",OCRE="#ffb23f";
@@ -189,7 +197,7 @@ function progressPct(){const v=Object.values(prog);if(!v.length)return 0;const l
 function paintProgress(){const el=$("pgTxt");if(!el)return;const v=Object.values(prog);const l=v.reduce((a,b)=>a+b.l,0)/1e6;el.textContent=l<1?"Démarrage…":Math.round(l)+" Mo sur "+QUAL[S.set.qual].mo}
 
 // ---------- micro ----------
-const M={ctx:null,stream:null,node:null,src:null,ratio:3,acc:0,cnt:0,pos:0,buf:new Float32Array(480),bi:0,onFrame:null};
+const M={ctx:null,stream:null,node:null,src:null,ratio:3,acc:0,cnt:0,pos:0,buf:new Float32Array(480),bi:0,onFrame:null,frames:0,t0:0,loud:0,dog:0};
 const WORKLET=`class C extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.i=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.i++]=c[k];if(this.i===2048){this.port.postMessage(this.b.slice(0));this.i=0}}}return true}}registerProcessor("cap",C)`;
 async function micOn(onFrame){
  M.onFrame=onFrame;
@@ -198,13 +206,42 @@ async function micOn(onFrame){
  try{M.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){try{M.ctx.close()}catch(x){}M.ctx=null;throw e}
  await rs;if(M.ctx.state!=="running")await M.ctx.resume();
  M.ratio=M.ctx.sampleRate/16000;M.acc=M.cnt=M.pos=0;M.bi=0;
+ M.frames=0;M.t0=Date.now();M.loud=0;
+ M.stream.getTracks().forEach(t=>{t.onmute=()=>diag("muted");t.onunmute=()=>clearDiag("muted");t.onended=()=>diag("ended")});
+ clearInterval(M.dog);M.dog=setInterval(health,1000);
  M.src=M.ctx.createMediaStreamSource(M.stream);
- const feed=ch=>{for(let k=0;k<ch.length;k++){M.acc+=ch[k];M.cnt++;M.pos+=1;if(M.pos>=M.ratio){M.buf[M.bi++]=M.acc/M.cnt;M.acc=0;M.cnt=0;M.pos-=M.ratio;if(M.bi===480){M.onFrame&&M.onFrame(M.buf.slice(0));M.bi=0}}}};
+ const feed=ch=>{for(let k=0;k<ch.length;k++){M.acc+=ch[k];M.cnt++;M.pos+=1;if(M.pos>=M.ratio){M.buf[M.bi++]=M.acc/M.cnt;M.acc=0;M.cnt=0;M.pos-=M.ratio;if(M.bi===480){const f=M.buf.slice(0);M.bi=0;M.frames++;let q=0;for(let j=0;j<480;j+=4)q+=f[j]*f[j];if(Math.sqrt(q/120)>.0008)M.loud=Date.now();meter(f);M.onFrame&&M.onFrame(f)}}}};
  try{const url=URL.createObjectURL(new Blob([WORKLET],{type:"application/javascript"}));await M.ctx.audioWorklet.addModule(url);
   M.node=new AudioWorkletNode(M.ctx,"cap");M.node.port.onmessage=e=>feed(e.data);M.src.connect(M.node);
   const g=M.ctx.createGain();g.gain.value=0;M.node.connect(g).connect(M.ctx.destination)}
  catch(e){M.node=M.ctx.createScriptProcessor(4096,1,1);M.node.onaudioprocess=e=>feed(e.inputBuffer.getChannelData(0));M.src.connect(M.node);M.node.connect(M.ctx.destination)}}
-function micOff(){try{M.stream&&M.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{M.node&&M.node.disconnect();M.src&&M.src.disconnect()}catch(e){}try{M.ctx&&M.ctx.close()}catch(e){}M.ctx=M.stream=M.node=M.src=null;M.onFrame=null}
+function micOff(){clearInterval(M.dog);M.dog=0;try{M.stream&&M.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{M.node&&M.node.disconnect();M.src&&M.src.disconnect()}catch(e){}try{M.ctx&&M.ctx.close()}catch(e){}M.ctx=M.stream=M.node=M.src=null;M.onFrame=null}
+// santé du micro : rien ne passe, ou seulement du silence
+function health(){if(!M.ctx)return;const el=Date.now()-M.t0;
+ if(M.ctx.state==="suspended"&&document.visibilityState==="visible")M.ctx.resume().catch(()=>{});
+ if(el>3000&&M.frames===0)diag("noframes");
+ else if(el>6000&&Date.now()-M.loud>6000)diag("silence");
+ else if(E.on&&el>10000&&E.voiced<1)diag("quiet");
+ else if(M.frames>0&&Date.now()-M.loud<1500)clearDiag("noframes","silence")}
+function meter(f){const m=$("mtr");if(!m)return;let q=0;for(let j=0;j<f.length;j+=2)q+=f[j]*f[j];m.style.width=Math.round(lvl(Math.sqrt(q/(f.length/2)))*100)+"%"}
+const DIAG={
+ noframes:["Le micro ne transmet rien","Touche Relancer. Si rien ne change, ferme les autres applis qui utilisent le micro, puis recharge la page.",true],
+ silence:["Le micro ne capte que du silence","Vérifie que la page a le droit d'utiliser le micro (sur iPhone : Réglages, Safari, Micro, Autoriser) et qu'aucun appel n'est en cours. Puis touche Relancer.",true],
+ muted:["Le téléphone a coupé le micro","C'est souvent un appel ou une autre appli qui l'a pris. Quand c'est fini, touche Relancer.",true],
+ ended:["Le micro s'est arrêté","Touche Relancer pour le rouvrir.",true],
+ nomic:["Ce navigateur ne donne pas accès au micro","Ouvre ce lien dans Safari sur iPhone, ou dans Chrome ou Edge sur ordinateur.",false],
+ denied:["Le micro est refusé","Sur iPhone : Réglages, Safari, Micro, choisis Autoriser, puis recharge la page. Sur ordinateur : touche le cadenas à gauche de l'adresse et autorise le micro.",false],
+ asr:["La transcription a échoué","",false],
+ quiet:["Ta voix arrive trop faible","Approche le téléphone à 30 cm de ta bouche et lis à voix normale, sans chuchoter.",false],
+ notext:["J'entends du son mais aucun mot","Parle plus près du téléphone ou baisse le bruit autour. Si ça continue, passe en qualité Précise dans les Réglages.",false]};
+let DG=null;
+function diag(k,extra){if(DG&&DG.k===k&&!extra)return;DG={k,extra};paintDiag()}
+function clearDiag(...ks){if(DG&&(!ks.length||ks.includes(DG.k))){DG=null;paintDiag()}}
+function paintDiag(){const d=$("diag");if(!d)return;if(!DG){d.innerHTML="";return}const [t,p,re]=DIAG[DG.k];
+ d.innerHTML=`<div class="diag"><b>${esc(t)}</b><p>${esc(DG.extra||p)}</p><div class="ctl">${re&&(L.on||E.on)?`<button class="b-white" id="dRe">Relancer</button>`:""}<button class="b-soft" id="dX">Fermer</button></div></div>`;
+ const r=$("dRe");if(r)r.onclick=micRestart;$("dX").onclick=()=>clearDiag()}
+async function micRestart(){const cb=M.onFrame;clearDiag();micOff();try{await micOn(cb)}catch(e){micFail(e)}}
+function micFail(e){const n=e&&e.name;if(n==="NotAllowedError")diag("denied");else if(n==="NotSupported")diag("nomic");else diag("ended",micErr(e)+" Recharge la page puis réessaie.")}
 let lock=null;async function wake(on){try{if(on&&"wakeLock"in navigator){lock=await navigator.wakeLock.request("screen")}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(M.ctx&&M.ctx.state!=="running"&&M.ctx.state!=="closed")M.ctx.resume().catch(()=>{});if(L.on)wake(true)}});
 
@@ -227,18 +264,18 @@ const E={on:false,cancel:false,voiced:0,chunk:[],chunkLen:0,embs:[],pending:0};
 const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
 const normv=v=>{let n=0;for(const x of v)n+=x*x;n=Math.sqrt(n)||1;return v.map(x=>x/n)};
 async function enrollStart(){if(!ready)return;
- Object.assign(E,{on:true,cancel:false,voiced:0,chunk:[],chunkLen:0,embs:[],pending:0});L.level=0;
+ clearDiag();Object.assign(E,{on:true,cancel:false,voiced:0,chunk:[],chunkLen:0,embs:[],pending:0});L.level=0;
  try{const vad=makeVAD(()=>{});
   await micOn(f=>{const r=vad.feed(f);L.level=lvl(r);if(!E.on)return;
    let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];const rr=Math.sqrt(s/f.length);
    if(rr>.006&&L.level>.25){E.chunk.push(f);E.chunkLen+=f.length;E.voiced+=f.length/16000;
     if(E.chunkLen>=CHUNK_SEC*16000){const a=new Float32Array(E.chunkLen);let o=0;E.chunk.forEach(x=>{a.set(x,o);o+=x.length});E.chunk=[];E.chunkLen=0;E.pending++;
-     job("embed",a).then(m=>{E.embs.push(m.embedding)}).catch(()=>{}).finally(()=>{E.pending--;if(!E.on&&!E.cancel&&E.pending===0)enrollFinish();else if(E.cancel&&E.pending===0)render()})}
-    if(E.voiced>=ENROLL_SEC){E.on=false;micOff();if(E.pending===0)enrollFinish();render()}
-    else paintEnroll()}})}
- catch(e){E.on=false;micOff();toast(micErr(e));}
+     job("embed",a).then(m=>{E.embs.push(m.embedding)}).catch(err=>diag("asr","L'empreinte n'a pas pu être calculée : "+String(err&&err.message||err).slice(0,120)+". Recharge la page.")).finally(()=>{E.pending--;if(!E.on&&!E.cancel&&E.pending===0)enrollFinish();else if(E.cancel&&E.pending===0)render()})}
+    if(E.voiced>=ENROLL_SEC){E.on=false;clearDiag();micOff();if(E.pending===0)enrollFinish();render()}
+    else{paintEnroll();if(DG&&DG.k==="quiet")clearDiag("quiet")}}})}
+ catch(e){E.on=false;micOff();micFail(e);}
  render();startWave()}
-function enrollCancel(){E.on=false;E.cancel=true;E.embs=[];E.voiced=0;micOff();render()}
+function enrollCancel(){clearDiag();E.on=false;E.cancel=true;E.embs=[];E.voiced=0;micOff();render()}
 function enrollFinish(){if(E.embs.length<4){toast("Pas assez de voix captée. Recommence dans un endroit calme.");E.embs=[];render();return}
  const n=E.embs[0].length,m=new Array(n).fill(0);E.embs.forEach(v=>v.forEach((x,i)=>m[i]+=x));const p=normv(m);
  const coh=E.embs.reduce((a,v)=>a+dot(v,p),0)/E.embs.length;
@@ -249,18 +286,19 @@ function enrollFinish(){if(E.embs.length<4){toast("Pas assez de voix captée. Re
 const L={on:false,paused:false,total:0,t:0,level:0,lines:[],pending:0,vad:null,lastWho:"",finishing:false,start:null};
 function label(sim){if(sim==null)return"U";const T=S.set.exig;return sim>=T?"T":sim<T-.07?"A":"U"}
 async function listenStart(){if(!ready||!S.profile)return;
- Object.assign(L,{on:true,paused:false,total:S.set.min*60,t:0,lines:[],pending:0,lastWho:"",finishing:false,start:new Date()});
+ clearDiag();Object.assign(L,{on:true,paused:false,empty:0,total:S.set.min*60,t:0,lines:[],pending:0,lastWho:"",finishing:false,start:new Date()});
  const prof=S.profile.v;
  L.vad=makeVAD(a=>{const at=Math.max(0,L.t-a.length/16000);L.pending++;paintLive();
-  job("segment",a).then(m=>{if(m.text){const sim=m.embedding?dot(m.embedding,prof):null;const k=label(sim);
+  job("segment",a).then(m=>{if(!m.text){L.empty=(L.empty||0)+1;if(L.empty>=3&&!L.lines.length)diag("notext")}
+   if(m.text){L.empty=0;clearDiag("notext");const sim=m.embedding?dot(m.embedding,prof):null;const k=label(sim);
     L.lines.push({at,x:m.text,k,s:sim==null?null:+sim.toFixed(3)});L.lines.sort((p,q)=>p.at-q.at);L.lastWho=k;paintLive()}})
-  .catch(()=>{}).finally(()=>{L.pending--;paintLive();if(L.finishing&&L.pending===0)listenDone()})});
+  .catch(err=>{diag("asr","Le moteur a renvoyé : "+String(err&&err.message||err).slice(0,120)+". Recharge la page. Si ça revient, passe en qualité Rapide.")}).finally(()=>{L.pending--;paintLive();if(L.finishing&&L.pending===0)listenDone()})});
  try{await micOn(f=>{if(!L.on||L.paused){L.level=0;return}const r=L.vad.feed(f);L.level=lvl(r);L.t+=f.length/16000;if(L.t>=L.total)listenStop();else tick()})}
- catch(e){L.on=false;micOff();toast(micErr(e));render();return}
+ catch(e){L.on=false;micOff();micFail(e);render();return}
  wake(true);render();startWave()}
 let lastTick=0;function tick(){const s=Math.floor(L.t);if(s!==lastTick){lastTick=s;const c=$("cnt");if(c)c.textContent=mmss(Math.max(0,L.total-L.t))}}
 function listenPause(){L.paused=!L.paused;if(L.paused&&L.vad)L.vad.close();render()}
-function listenStop(){if(!L.on||L.finishing)return;L.finishing=true;L.vad&&L.vad.close();micOff();wake(false);
+function listenStop(){if(!L.on||L.finishing)return;clearDiag("noframes","silence","muted","ended");L.finishing=true;L.vad&&L.vad.close();micOff();wake(false);
  if(L.pending===0)listenDone();else render()}
 function listenDone(){L.on=false;L.finishing=false;
  S.last={date:L.start.toISOString(),dur:Math.max(1,Math.round(L.t/60)),lines:L.lines.map(l=>({at:+l.at.toFixed(1),x:l.x,k:l.k,s:l.s}))};save();
@@ -302,6 +340,7 @@ const PRINT=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const prepped=()=>S.prepared===S.set.qual;
 function phase(){if(L.on)return"live";if(E.on||(E.pending&&!E.cancel))return"enroll";if(!ready)return"setup";if(!S.profile)return"noprof";return"ready"}
 function render(){const ph=phase(),core=$("core"),below=$("below");
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!DG)DG={k:"nomic"};paintDiag();
  if(ph==="setup"){
   core.innerHTML=loading?`<div class="livecore"><div class="count" style="font-size:clamp(30px,9vw,44px)" id="pgPct">…</div><p id="pgTxt">Démarrage…</p></div>`
    :`<button class="main" id="bPrep">${DL}<b>${prepped()?"Ouvrir le moteur":"Préparer"}</b><small>${prepped()?"déjà sur l'appareil":"environ "+QUAL[S.set.qual].mo+" Mo"}</small></button>`;
@@ -312,7 +351,7 @@ function render(){const ph=phase(),core=$("core"),below=$("below");
   below.innerHTML=`<p class="under">Une fois, environ 30 secondes. Lis à voix haute, au calme, avec ton ton habituel.</p>`}
  else if(ph==="enroll"){
   core.innerHTML=`<div class="livecore"><div class="count" id="enPct">${Math.round(Math.min(1,E.voiced/ENROLL_SEC)*100)} %</div><p>${E.on?"je t'écoute":"je calcule"}</p></div>`;
-  below.innerHTML=`<div class="read"><p class="txt">${esc(READ_TEXT)}</p><p class="hint">Continue jusqu'à 100 %. Si tu arrives au bout, recommence le texte.</p></div><div class="ctl"><button class="b-soft" id="bEnX">Annuler</button></div>`}
+  below.innerHTML=`<div class="read"><p class="txt">${esc(READ_TEXT)}</p><p class="hint">Continue jusqu'à 100 %. Si tu arrives au bout, recommence le texte.</p></div><div class="meter"><span><i id="mtr"></i></span>niveau du micro</div><div class="ctl"><button class="b-soft" id="bEnX">Annuler</button></div>`}
  else if(ph==="ready"){
   core.innerHTML=`<button class="main" id="bGo">${MIC}<b>Écouter</b><small>${S.set.min} min</small></button>`;
   below.innerHTML=`<div class="durs" role="group" aria-label="Durée">${[5,10,20,30].map(m=>`<button class="dur" data-m="${m}" aria-pressed="${S.set.min===m}">${m} min</button>`).join("")}</div>
@@ -321,7 +360,7 @@ function render(){const ph=phase(),core=$("core"),below=$("below");
  else if(ph==="live"){
   core.innerHTML=L.finishing?`<div class="livecore"><div class="count" style="font-size:clamp(28px,8vw,40px)">${L.pending}</div><p>passage${L.pending>1?"s":""} à finir</p></div>`
    :`<div class="livecore"><div class="count" id="cnt">${mmss(Math.max(0,L.total-L.t))}</div><p>${L.paused?"en pause":"restant"}</p><span class="who" id="who"></span></div>`;
-  below.innerHTML=`${L.finishing?"":`<div class="ctl"><button class="b-soft" id="bPause">${L.paused?"Reprendre":"Pause"}</button><button class="b-white" id="bStop">Terminer</button></div>`}<div class="flow" id="flow" aria-live="polite"></div>`;
+  below.innerHTML=`${L.finishing?"":`<div class="ctl"><button class="b-soft" id="bPause">${L.paused?"Reprendre":"Pause"}</button><button class="b-white" id="bStop">Terminer</button></div>`}${L.finishing?"":`<div class="meter"><span><i id="mtr"></i></span>niveau du micro</div>`}<div class="flow" id="flow" aria-live="polite"></div>`;
   paintLive()}
  renderContent();bind();if(!raf)startWave()}
 function paintEnroll(){const el=$("enPct");if(el)el.textContent=Math.round(Math.min(1,E.voiced/ENROLL_SEC)*100)+" %"}
