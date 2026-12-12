@@ -57,7 +57,9 @@ Appli de formation au métier de compliance officer (Côte d'Ivoire, UEMOA, inte
 - Veille : `tools/compliance_news.py` + `.github/workflows/veritas-news.yml` (chaque matin).
 - Emplois : `tools/compliance_jobs.py` → `compliance/data/jobs.json` (LinkedIn, Africarrières, Educarriere, Go Africa Online), dans le même workflow quotidien.
 
-## Sourdine Micro (dossier `sourdine-micro/`) — version 1.0.1
+## Sourdine Micro (dossier `sourdine-micro/`) — version 1.1.0
+
+Nouveautés 1.1.0 : bouton Écouter disponible sans empreinte (tout est alors marqué « ? »), sauvegarde continue pendant l'écoute et reprise d'une écoute interrompue, repérage sur l'appareil des problèmes, rappels et questions, envoi vers Sourdine en un geste, transcription Précise (Whisper small) par défaut, passages de parole plus longs et moins coupés.
 
 Nouveautés 1.0.1 : jauge du niveau du micro, et message clair avec un bouton Relancer quand le micro ne transmet rien, ne capte que du silence, est refusé ou coupé par un appel, ou quand la transcription échoue.
 

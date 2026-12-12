@@ -108,6 +108,15 @@ main{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .prof svg{flex:none;width:64px;height:64px}
 .prof p{font-size:15px;color:var(--mut)}
 .prof p b{color:var(--ink)}
+.cta{margin:14px auto 0;max-width:420px;padding:14px 16px;border-radius:16px;background:var(--soft);text-align:left}
+.cta p{font-size:14.5px;color:var(--mut);margin-bottom:10px}.cta p b{color:var(--ink)}
+.notes{margin-top:16px;display:grid;gap:12px}
+.notes h4{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.notes h4 i{width:8px;height:8px;border-radius:4px;display:inline-block}
+.notes ul{list-style:none;display:grid;gap:6px}
+.notes li{font-size:15px;line-height:1.45;padding-left:12px;border-left:2px solid var(--soft)}
+.notes li small{color:var(--mut);font-size:12px;margin-left:6px}
+.btn.wide{flex:1 1 100%}
 .how{margin-top:12px;display:grid;gap:12px}
 .how div{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
 .how span{width:34px;height:34px;border-radius:17px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:15px}
@@ -161,7 +170,7 @@ input[type=range]{width:100%;margin-top:10px;accent-color:var(--klein);min-heigh
 
 <script>
 "use strict";
-const VERSION="1.0.1";
+const VERSION="1.1.0";
 const SOURDINE="https://claude.ai/artifact/DMZK1xwDCi3hdrRLdfock3";
 const KEY="sourdine-micro.v1";
 const TEAL="#19c3b1",OCRE="#ffb23f";
@@ -173,12 +182,14 @@ const mmss=s=>pad(Math.floor(s/60))+":"+pad(Math.floor(s%60));
 const words=s=>(String(s||"").match(/[\p{L}\p{N}']+/gu)||[]).length;
 const READ_TEXT="Ce matin, le soleil s'est levé doucement sur la lagune. Les premiers bateaux sont partis, les marchés se sont remplis de couleurs et de voix. Je prends le temps de lire ces lignes à voix haute, à mon rythme, sans forcer. Chaque phrase aide l'application à reconnaître le timbre de ma voix, sa hauteur et sa manière de porter les mots. Plus tard, quand je parlerai avec d'autres personnes, elle saura distinguer ce que je dis de ce que disent les autres. Je continue encore un peu, en gardant un ton naturel, comme dans une conversation ordinaire.";
 const ENROLL_SEC=24,CHUNK_SEC=3;
-const QUAL={rapide:{label:"Rapide",mo:180,help:"Whisper base. Plus léger, conseillé sur iPhone."},precise:{label:"Précise",mo:350,help:"Whisper small. Meilleure transcription, plus lourd, plutôt pour l'ordinateur."}};
+const QUAL={rapide:{label:"Rapide",mo:180,help:"Whisper base. Plus léger, mais il se trompe nettement plus en français. À garder pour un vieux téléphone."},precise:{label:"Précise",mo:350,help:"Whisper small. Le meilleur modèle français qui tient sur un iPhone. Conseillé."}};
 
 // ---------- état sauvegardé ----------
 let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})();
-S.set=Object.assign({exig:.84,qual:"rapide",min:10},S.set||{});
+S.set=Object.assign({exig:.84,qual:"precise",min:10},S.set||{});let MIG=false;if((S.set.v||0)<2){S.set.qual="precise";S.set.v=2;MIG=true}
+if(S.live){S.last=S.live;delete S.live;S.recovered=1;setTimeout(()=>{save();toast("Ton écoute interrompue a été gardée.")},300)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Le téléphone n'a pas pu enregistrer.")}};
+if(MIG)save();
 
 // ---------- moteur ----------
 let W=null,ready=false,loading=false,loadErr="",prog={},jobId=0;const jobs=new Map();
@@ -250,10 +261,10 @@ function makeVAD(onSeg){const V={floor:.003,on:false,frames:[],pre:[],voiced:0,q
  return{feed(f){let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i];const r=Math.sqrt(s/f.length);
    V.floor=r<V.floor?V.floor*.9+r*.1:V.floor+(r-V.floor)*.0015;const sp=r>Math.max(V.floor*3,.004);
    if(V.on){V.frames.push(f);if(sp){V.voiced++;V.quiet=0}else V.quiet++;
-    if(V.quiet>=20||V.frames.length>=400)this.close()}
+    if(V.quiet>=27||V.frames.length>=600)this.close()}
    else{V.pre.push(f);if(V.pre.length>10)V.pre.shift();if(sp){V.on=true;V.frames=V.pre.slice();V.pre=[];V.voiced=1;V.quiet=0}}
    return r},
-  close(){if(!V.on)return;V.on=false;const fr=V.quiet>0?V.frames.slice(0,V.frames.length-Math.max(0,V.quiet-8)):V.frames;
+  close(){if(!V.on)return;V.on=false;const fr=V.quiet>0?V.frames.slice(0,V.frames.length-Math.max(0,V.quiet-10)):V.frames;
    const ok=V.voiced>=20;const n=fr.length;V.frames=[];V.voiced=0;V.quiet=0;
    if(ok&&n){const a=new Float32Array(n*480);fr.forEach((x,i)=>a.set(x,i*480));onSeg(a)}},
   reset(){V.on=false;V.frames=[];V.pre=[];V.voiced=0;V.quiet=0}}}
@@ -285,13 +296,13 @@ function enrollFinish(){if(E.embs.length<4){toast("Pas assez de voix captée. Re
 // ---------- écoute ----------
 const L={on:false,paused:false,total:0,t:0,level:0,lines:[],pending:0,vad:null,lastWho:"",finishing:false,start:null};
 function label(sim){if(sim==null)return"U";const T=S.set.exig;return sim>=T?"T":sim<T-.07?"A":"U"}
-async function listenStart(){if(!ready||!S.profile)return;
+async function listenStart(){if(!ready)return;
  clearDiag();Object.assign(L,{on:true,paused:false,empty:0,total:S.set.min*60,t:0,lines:[],pending:0,lastWho:"",finishing:false,start:new Date()});
- const prof=S.profile.v;
+ const prof=S.profile?S.profile.v:null;
  L.vad=makeVAD(a=>{const at=Math.max(0,L.t-a.length/16000);L.pending++;paintLive();
   job("segment",a).then(m=>{if(!m.text){L.empty=(L.empty||0)+1;if(L.empty>=3&&!L.lines.length)diag("notext")}
-   if(m.text){L.empty=0;clearDiag("notext");const sim=m.embedding?dot(m.embedding,prof):null;const k=label(sim);
-    L.lines.push({at,x:m.text,k,s:sim==null?null:+sim.toFixed(3)});L.lines.sort((p,q)=>p.at-q.at);L.lastWho=k;paintLive()}})
+   if(m.text){L.empty=0;clearDiag("notext");const sim=m.embedding&&prof?dot(m.embedding,prof):null;const k=label(sim);
+    L.lines.push({at,x:m.text,k,s:sim==null?null:+sim.toFixed(3)});L.lines.sort((p,q)=>p.at-q.at);L.lastWho=k;liveSave();paintLive()}})
   .catch(err=>{diag("asr","Le moteur a renvoyé : "+String(err&&err.message||err).slice(0,120)+". Recharge la page. Si ça revient, passe en qualité Rapide.")}).finally(()=>{L.pending--;paintLive();if(L.finishing&&L.pending===0)listenDone()})});
  try{await micOn(f=>{if(!L.on||L.paused){L.level=0;return}const r=L.vad.feed(f);L.level=lvl(r);L.t+=f.length/16000;if(L.t>=L.total)listenStop();else tick()})}
  catch(e){L.on=false;micOff();micFail(e);render();return}
@@ -300,15 +311,28 @@ let lastTick=0;function tick(){const s=Math.floor(L.t);if(s!==lastTick){lastTick
 function listenPause(){L.paused=!L.paused;if(L.paused&&L.vad)L.vad.close();render()}
 function listenStop(){if(!L.on||L.finishing)return;clearDiag("noframes","silence","muted","ended");L.finishing=true;L.vad&&L.vad.close();micOff();wake(false);
  if(L.pending===0)listenDone();else render()}
-function listenDone(){L.on=false;L.finishing=false;
- S.last={date:L.start.toISOString(),dur:Math.max(1,Math.round(L.t/60)),lines:L.lines.map(l=>({at:+l.at.toFixed(1),x:l.x,k:l.k,s:l.s}))};save();
+function snap(){return{date:L.start.toISOString(),dur:Math.max(1,Math.round(L.t/60)),lines:L.lines.map(l=>({at:+l.at.toFixed(1),x:l.x,k:l.k,s:l.s}))}}
+function liveSave(){if(!L.start)return;S.live=snap();save()}
+addEventListener("pagehide",()=>{if(L.on&&L.lines.length)liveSave()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&L.on&&L.lines.length)liveSave()});
+function listenDone(){L.on=false;L.finishing=false;delete S.live;
+ S.last=snap();delete S.recovered;save();
  render();setTimeout(()=>{const r=$("result");r&&r.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})},80)}
 function micErr(e){const n=e&&e.name;return n==="NotAllowedError"?"Le micro est refusé. Autorise-le dans les réglages du navigateur.":n==="NotFoundError"?"Aucun micro trouvé.":n==="NotSupported"?"Ce navigateur ne donne pas accès au micro. Ouvre la page dans Safari ou Chrome.":"Le micro n'a pas pu démarrer."}
+
+// ---------- repérage sur l'appareil ----------
+const RX={pb:/\b(probl[eè]mes?|soucis?|pannes?|bloqu[ée]e?s?|bloque|retards?|en retard|erreurs?|marche pas|fonctionne pas|impay[ée]s?|manque|urgent|urgence|plaintes?|inqui[eè]te?)\b/i,
+ todo:/(\bil faut\b|\bfaut que\b|\bfaudra\b|\bje vais\b|\bon va\b|\btu vas\b|\bvous allez\b|\bon doit\b|\bje dois\b|\btu dois\b|\bvous devez\b|n'oublie[zs]? pas|\bpense[zs]? à\b|\brappelle[rz]?\b|\benvoie[rz]?\b|\benvoyer\b|\bappelle[rz]?\b|\bdemain\b|\blundi\b|\bmardi\b|\bmercredi\b|\bjeudi\b|\bvendredi\b|\bsamedi\b|\bavant (le|la|ce|lundi|mardi|mercredi|jeudi|vendredi|samedi|midi|ce soir)\b|\bd'ici\b)/i,
+ q:/(\?\s*$|^(est-ce que|pourquoi|comment|combien|quand|qui|quoi|où)\b)/i};
+function notesOf(lines){const o={pb:[],todo:[],q:[]};
+ lines.forEach(l=>String(l.x).split(/(?<=[.!?…])\s+/).forEach(f=>{f=f.trim();if(words(f)<3)return;
+  const k=RX.pb.test(f)?"pb":RX.todo.test(f)?"todo":RX.q.test(f)?"q":"";if(k&&o[k].length<6&&!o[k].some(x=>x.x===f))o[k].push({x:f,k:l.k,at:l.at})}));return o}
 
 // ---------- export ----------
 function exportText(r){const d=new Date(r.date);const K={T:"Toi",A:"Autre",U:"?"};
  return ["SOURDINE-MICRO v1",`Date: ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`,`Durée: ${r.dur}`,""]
   .concat(r.lines.map(l=>`[${mmss(l.at)}] ${K[l.k]} : ${l.x}`)).join("\n")}
+function copyNow(t){const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(a);a.focus();a.select();try{a.setSelectionRange(0,t.length)}catch(e){}let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();return ok}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();return ok}}
 function shareOf(lines){let t=0,a=0,u=0;lines.forEach(l=>{const w=words(l.x);l.k==="T"?t+=w:l.k==="A"?a+=w:u+=w});const s=t+a+u||1;return{t:t/s,a:a/s,u:u/s,tw:t,aw:a,uw:u}}
 
@@ -338,7 +362,7 @@ const MIC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const DL=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>`;
 const PRINT=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4a7 7 0 0 0-7 7v2M19 13v-2a7 7 0 0 0-11-5.7M8.5 20a10 10 0 0 0 1.5-6v-3a2 2 0 0 1 4 0v3a14 14 0 0 1-1 5M12 11v3a17 17 0 0 1-1.5 7M16 11.5V14a20 20 0 0 1-.6 4.5"/></svg>`;
 const prepped=()=>S.prepared===S.set.qual;
-function phase(){if(L.on)return"live";if(E.on||(E.pending&&!E.cancel))return"enroll";if(!ready)return"setup";if(!S.profile)return"noprof";return"ready"}
+function phase(){if(L.on)return"live";if(E.on||(E.pending&&!E.cancel))return"enroll";if(!ready)return"setup";return"ready"}
 function render(){const ph=phase(),core=$("core"),below=$("below");
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&!DG)DG={k:"nomic"};paintDiag();
  if(ph==="setup"){
@@ -346,9 +370,6 @@ function render(){const ph=phase(),core=$("core"),below=$("below");
    :`<button class="main" id="bPrep">${DL}<b>${prepped()?"Ouvrir le moteur":"Préparer"}</b><small>${prepped()?"déjà sur l'appareil":"environ "+QUAL[S.set.qual].mo+" Mo"}</small></button>`;
   below.innerHTML=`<p class="under">${loadErr?`<span class="warn">Le moteur n'a pas pu démarrer. ${esc(loadErr.slice(0,140))}</span>`:loading?(prepped()?"Chargement depuis l'appareil.":"Téléchargement unique des modèles. Le Wi-Fi est conseillé, garde la page ouverte."):prepped()?"Les modèles sont déjà là, aucun téléchargement.":"Les modèles vocaux tournent sur ton appareil. Ils se téléchargent une seule fois."}</p>`;
   if(loading)startWave()}
- else if(ph==="noprof"){
-  core.innerHTML=`<button class="main" id="bEnroll">${MIC}<b>Créer mon empreinte</b><small>lis un court texte</small></button>`;
-  below.innerHTML=`<p class="under">Une fois, environ 30 secondes. Lis à voix haute, au calme, avec ton ton habituel.</p>`}
  else if(ph==="enroll"){
   core.innerHTML=`<div class="livecore"><div class="count" id="enPct">${Math.round(Math.min(1,E.voiced/ENROLL_SEC)*100)} %</div><p>${E.on?"je t'écoute":"je calcule"}</p></div>`;
   below.innerHTML=`<div class="read"><p class="txt">${esc(READ_TEXT)}</p><p class="hint">Continue jusqu'à 100 %. Si tu arrives au bout, recommence le texte.</p></div><div class="meter"><span><i id="mtr"></i></span>niveau du micro</div><div class="ctl"><button class="b-soft" id="bEnX">Annuler</button></div>`}
@@ -356,7 +377,8 @@ function render(){const ph=phase(),core=$("core"),below=$("below");
   core.innerHTML=`<button class="main" id="bGo">${MIC}<b>Écouter</b><small>${S.set.min} min</small></button>`;
   below.innerHTML=`<div class="durs" role="group" aria-label="Durée">${[5,10,20,30].map(m=>`<button class="dur" data-m="${m}" aria-pressed="${S.set.min===m}">${m} min</button>`).join("")}</div>
   <div class="legend"><span><i style="background:${TEAL}"></i>Toi</span><span><i style="background:${OCRE}"></i>Les autres</span></div>
-  <p class="under">Garde l'écran allumé et la page ouverte pendant l'écoute.</p>`}
+  <p class="under">Garde l'écran allumé et la page ouverte. Si tu arrêtes avant la fin, tout ce qui a été capté est gardé.</p>
+  ${S.profile?"":`<div class="cta"><p><b>Pas encore d'empreinte.</b> J'écoute et je transcris quand même, mais je ne sais pas qui parle : tout sera marqué « ? ».</p><button class="btn ghost" id="bEnroll">Créer mon empreinte, 30 s</button></div>`}`}
  else if(ph==="live"){
   core.innerHTML=L.finishing?`<div class="livecore"><div class="count" style="font-size:clamp(28px,8vw,40px)">${L.pending}</div><p>passage${L.pending>1?"s":""} à finir</p></div>`
    :`<div class="livecore"><div class="count" id="cnt">${mmss(Math.max(0,L.total-L.t))}</div><p>${L.paused?"en pause":"restant"}</p><span class="who" id="who"></span></div>`;
@@ -370,31 +392,38 @@ function paintLive(){const f=$("flow");if(f){const K={T:"Toi",A:"Autre",U:"?"};f
  const p=$("pgPct");if(p)p.textContent=Math.round(progressPct()*100)+" %"}
 setInterval(()=>{if(loading){const p=$("pgPct");if(p)p.textContent=Math.round(progressPct()*100)+" %"}},400);
 
+function notesHTML(lines){const n=notesOf(lines);const K={T:"toi",A:"autre",U:"?"};
+ const g=(k,t,c)=>n[k].length?`<div><h4><i style="background:${c}"></i>${t}</h4><ul>${n[k].map(x=>`<li>${esc(x.x)}<small>${K[x.k]} · ${mmss(x.at)}</small></li>`).join("")}</ul></div>`:"";
+ const h=g("pb","Problèmes évoqués",OCRE)+g("todo","À faire, rappels",TEAL)+g("q","Questions restées ouvertes","var(--ardoise)");
+ return h?`<div class="notes">${h}<p class="note">Repérage automatique sur le téléphone, à partir des mots employés. Le récap complet et les solutions viennent de Sourdine.</p></div>`:""}
 function renderContent(){const c=$("content");let h="";
  const r=S.last;
  if(r&&!L.on){const sh=shareOf(r.lines);const d=new Date(r.date);const K={T:"Toi",A:"Autre",U:"?"};
-  h+=`<section class="card" id="result" aria-labelledby="rT"><h3 id="rT">Dernière écoute</h3><p class="sub">${d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} à ${pad(d.getHours())}h${pad(d.getMinutes())}, ${r.dur} min</p>
+  h+=`<section class="card" id="result" aria-labelledby="rT"><h3 id="rT">Dernière écoute</h3><p class="sub">${d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} à ${pad(d.getHours())}h${pad(d.getMinutes())}, ${r.dur} min${S.recovered?". Écoute interrompue, gardée jusqu'au dernier passage":""}</p>
   <div class="kpis"><div class="kpi"><b>${r.lines.length}</b><small>passages</small></div><div class="kpi"><b>${Math.round(sh.t*100)} %</b><small>toi</small></div><div class="kpi"><b>${Math.round(sh.a*100)} %</b><small>les autres</small></div></div>
   <div class="share" aria-hidden="true"><i style="width:${sh.t*100}%;background:${TEAL}"></i><i style="width:${sh.a*100}%;background:${OCRE}"></i><i style="width:${sh.u*100}%;background:var(--ardoise);opacity:.5"></i></div>
   <p class="sharel"><span><b>Toi</b> ${sh.tw} mots</span><span><b>Les autres</b> ${sh.aw} mots</span>${sh.uw?`<span><b>Incertain</b> ${sh.uw} mots</span>`:""}</p>
-  <div class="row"><button class="btn" id="bCopy">Copier pour Sourdine</button><a class="btn ghost" href="${SOURDINE}" target="_blank" rel="noopener">Ouvrir Sourdine</a>${navigator.share?`<button class="btn line" id="bShare">Partager</button>`:""}</div>
-  <p class="note">Dans Sourdine : Réglages, puis Coller un texte. Touche une étiquette pour la corriger avant de copier.</p>
+  ${notesHTML(r.lines)}
+  <div class="row"><button class="btn wide" id="bSend">Récap et solutions dans Sourdine</button><button class="btn ghost" id="bCopy">Copier</button>${navigator.share?`<button class="btn line" id="bShare">Partager</button>`:""}</div>
+  <p class="note">Un geste : le texte est copié et Sourdine s'ouvre. Là, touche Coller depuis Micro. Touche une étiquette ci-dessous pour la corriger avant.</p>
   ${r.lines.length?`<div class="lines">${r.lines.map((l,i)=>`<div class="ln"><div class="meta"><button class="tag t-${l.k}" data-i="${i}" aria-label="Changer qui parle, actuellement ${K[l.k]}">${K[l.k]}</button><small>${mmss(l.at)}${l.s!=null?" · "+Math.round(l.s*100)+" %":""}</small></div><p>${esc(l.x)}</p></div>`).join("")}</div>`:`<p class="empty">Aucune parole n'a été reconnue pendant cette écoute.</p>`}
   <div class="row"><button class="btn line" id="bClear">Effacer cette écoute</button></div></section>`}
  if(S.profile){const d=new Date(S.profile.date);const q=S.profile.coh;
   h+=`<section class="card" aria-labelledby="pT"><h3 id="pT">Ton empreinte vocale</h3><div class="prof">${PRINT.replace("<svg",`<svg style="color:${TEAL}"`)}<p>Créée le <b>${d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</b>. Netteté <b>${Math.round(q*100)} %</b>${q<.9?`, <span class="warn">il y avait du bruit, refais-la au calme</span>`:""}. Elle reste sur cet appareil.</p></div>
   <div class="row"><button class="btn ghost" id="bRedo">Refaire l'empreinte</button></div></section>`}
  h+=`<section class="card" aria-labelledby="hT"><h3 id="hT">Comment ça marche</h3><div class="how">
-  <div><span>1</span><p><b>Empreinte.</b> Tu lis un texte une fois. Un modèle calcule la signature de ta voix et la garde sur l'appareil.</p></div>
+  <div><span>1</span><p><b>Empreinte, conseillée.</b> Tu lis un texte une fois. Un modèle calcule la signature de ta voix et la garde sur l'appareil. Sans elle, l'écoute marche mais personne n'est reconnu.</p></div>
   <div><span>2</span><p><b>Écoute.</b> À chaque phrase captée, le français est transcrit et la voix comparée à ton empreinte. Le son est effacé aussitôt.</p></div>
-  <div><span>3</span><p><b>Sourdine.</b> Tu copies le texte étiqueté, Sourdine en tire le récap, les actions et les solutions avec qui a dit quoi.</p></div></div>
+  <div><span>3</span><p><b>Récap.</b> Micro repère déjà problèmes, rappels et questions. Un geste envoie tout à Sourdine, qui fait le récap, les actions et les solutions avec qui a dit quoi.</p></div></div>
   <p class="note">Les phrases très courtes, le bruit ou deux personnes qui parlent en même temps donnent des étiquettes incertaines. Tu peux les corriger d'un geste.</p></section>`;
  c.innerHTML=h}
 
 function bind(){const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on("bPrep",prepare);on("bEnroll",enrollStart);on("bEnX",enrollCancel);on("bGo",listenStart);on("bPause",listenPause);on("bStop",listenStop);
  on("bRedo",()=>{if(confirm("Refaire l'empreinte ? L'ancienne sera remplacée.")){delete S.profile;save();render();window.scrollTo({top:0,behavior:RM?"auto":"smooth"})}});
- on("bClear",()=>{if(confirm("Effacer cette écoute de l'appareil ?")){delete S.last;save();render()}});
+ on("bClear",()=>{if(confirm("Effacer cette écoute de l'appareil ?")){delete S.last;delete S.recovered;save();render()}});
+ on("bSend",()=>{const t=exportText(S.last);const ok=copyNow(t);try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}
+  const w=window.open(SOURDINE,"_blank");toast(w?(ok?"Copié. Dans Sourdine, touche Coller depuis Micro.":"Sourdine s'ouvre. Si le collage est vide, reviens et touche Copier."):"Ouvre Sourdine, le texte est copié.")});
  on("bCopy",async()=>{toast(await copy(exportText(S.last))?"Copié. Colle-le dans Sourdine.":"La copie a échoué, essaie Partager.")});
  on("bShare",()=>navigator.share({text:exportText(S.last)}).catch(()=>{}));
  document.querySelectorAll(".dur").forEach(b=>b.onclick=()=>{S.set.min=+b.dataset.m;save();render()});
