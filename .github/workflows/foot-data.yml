@@ -11,16 +11,30 @@ concurrency:
 jobs:
   data:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # GitHub espace fortement les déclenchements « */5 » (parfois 1 ou 2 par jour) :
+    # chaque exécution tourne donc en boucle ~5 h 30 et republie foot.json toutes les 5 min.
+    # La suivante prend le relais (cancel-in-progress) ; 3 échecs d'affilée = échec du workflow (alerte).
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: Récupérer les données ESPN
-        run: python3 tools/foot_data.py
-      - name: Publier sur la branche foot-data (un seul commit, écrasé à chaque fois)
+      - name: Récupérer les données ESPN et publier sur foot-data toutes les 5 min
+        env:
+          DUREE: ${{ github.event_name == 'workflow_dispatch' && '60' || '19800' }}
         run: |
-          python3 tools/valider_donnees.py foot.json
-          mkdir -p /tmp/out && cp foot.json /tmp/out/
-          cd /tmp/out && git init -q -b foot-data
-          git config user.name "clb-bot" && git config user.email "clb-bot@users.noreply.github.com"
-          git add foot.json && git commit -qm "données foot $(date -u +%FT%TZ)"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" foot-data
+          git config --global user.name "clb-bot" && git config --global user.email "clb-bot@users.noreply.github.com"
+          debut=$(date +%s); echecs=0
+          while :; do
+            t0=$(date +%s)
+            if python3 tools/foot_data.py && python3 tools/valider_donnees.py foot.json; then
+              rm -rf /tmp/out && mkdir -p /tmp/out && cp foot.json /tmp/out/
+              if (cd /tmp/out && git init -q -b foot-data && git add foot.json \
+                  && git commit -qm "données foot $(date -u +%FT%TZ)" \
+                  && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" foot-data); then
+                echecs=0; echo "publié $(date -u +%T)"
+              else echecs=$((echecs+1)); echo "::warning::échec de publication"; fi
+            else echecs=$((echecs+1)); echo "::warning::échec de récupération ou de validation"; fi
+            [ $echecs -ge 3 ] && { echo "::error::3 échecs d'affilée"; exit 1; }
+            maintenant=$(date +%s)
+            [ $((maintenant-debut)) -ge $DUREE ] && break
+            attente=$((300-(maintenant-t0))); [ $attente -gt 0 ] && sleep $attente
+          done
