@@ -173,7 +173,13 @@ const DICO=[
 ["imputer","v. tr.","Attribuer une faute ou un fait à quelqu'un ; en comptabilité, porter une somme au compte ou à la dette à laquelle elle se rapporte.","Le versement du client sera imputé d'abord sur les intérêts de retard.","attribuer, affecter, porter au compte","administratif","Finance"],
 ["défaillance","n. f.","Fait de ne pas remplir une obligation à la date prévue, en particulier de ne pas payer une échéance.","La défaillance de l'emprunteur entraîne l'appel de la caution.","manquement, carence, défaut","juridique","Juridique"],
 ["abscons","adj.","Si obscur ou si compliqué qu'on a beaucoup de mal à le comprendre.","Le contrat, rédigé dans un jargon abscons, a dérouté le client.","obscur, hermétique, incompréhensible","soutenu","Communication"],
-["connivence","n. f.","Entente discrète entre des personnes qui se comprennent sans le dire, parfois pour couvrir quelque chose de répréhensible.","Un sourire de connivence a suffi entre les deux associés.","complicité, entente","soutenu","Général"]
+["connivence","n. f.","Entente discrète entre des personnes qui se comprennent sans le dire, parfois pour couvrir quelque chose de répréhensible.","Un sourire de connivence a suffi entre les deux associés.","complicité, entente","soutenu","Général"],
+/* Ajout du 14 déc. 2026 */
+["surseoir","v. tr. ind.","Remettre à plus tard une décision ou l'exécution d'un acte ; se construit avec « à ». Il garde son e intérieur, même au futur (je surseoirai).","Le comité a décidé de surseoir à la mise en jeu de la caution jusqu'à la fin des négociations.","différer, suspendre, ajourner","juridique","Juridique"],
+["atermoiement","n. m.","Le fait de repousser sans cesse une décision ou une action, de chercher des délais (s'emploie surtout au pluriel).","Après des mois d'atermoiements, le client a enfin signé le protocole d'accord.","tergiversation, faux-fuyant, temporisation","soutenu","Caractère"],
+["irrécouvrable","adj.","Se dit d'une créance que l'on n'a plus aucune chance de se faire payer, en général parce que le débiteur est insolvable.","Après l'échec des poursuites, la créance a été passée en perte comme irrécouvrable.","perdu, non recouvrable","technique","Finance"],
+["émoluments","n. m. pl.","Somme perçue par un notaire, un huissier ou un autre officier public pour les actes qu'il accomplit, selon un tarif ; par extension, rémunération d'un emploi.","Les émoluments du notaire sont dus à la signature de l'acte de vente.","honoraires, rétribution, traitement","administratif","Finance"],
+["pallier","v. tr.","Atténuer un problème ou compenser un manque, sans le faire disparaître. Il est transitif direct : on pallie un manque, plutôt que « pallier à » un manque.","Une ligne de découvert permet de pallier les décalages de trésorerie.","compenser, remédier à, atténuer","soutenu","Général"]
 ];
 
 /* Orthographe : [bonne graphie, [variantes fautives], astuce, [graphies aussi admises (facultatif)]] */
@@ -242,7 +248,8 @@ const ORTHO=[
 ["ascenseur",["ascenceur","assenseur"],"Sc puis s : il vient du latin ascendere (monter), comme « ascension »."],
 ["intérêt",["intéret","interêt"],"Un accent aigu sur le premier e, un accent circonflexe sur le second."],
 ["dorénavant",["dorénavent","dorrénavant"],"Un seul r et la finale -ant : le mot vient de l'ancien français « d'ore en avant », où « ore » signifiait « maintenant »."],
-["exigence",["exigeance","éxigence"],"Le nom s'écrit -ence, sans e après le g, alors que l'adjectif garde le e : exigeant."]
+["exigence",["exigeance","éxigence"],"Le nom s'écrit -ence, sans e après le g, alors que l'adjectif garde le e : exigeant."],
+["surseoir",["sursoir","surseoire"],"Comme asseoir, il garde le e après le s et ne prend pas de e final ; il le conserve même au futur : je surseoirai."]
 ];
 
 /* Paronymes : [phrase avec …, [choix], bonne, explication] */
