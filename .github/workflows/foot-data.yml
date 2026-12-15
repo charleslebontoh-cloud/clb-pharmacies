@@ -3,8 +3,13 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      relais:
+        description: "Numéro du relais (0 = simple essai d'une minute)"
+        default: "0"
 permissions:
   contents: write
+  actions: write # pour lancer le relais suivant
 concurrency:
   group: foot-data
   cancel-in-progress: true
@@ -13,13 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     # GitHub espace fortement les déclenchements « */5 » (parfois 1 ou 2 par jour) :
     # chaque exécution tourne donc en boucle ~5 h 30 et republie foot.json toutes les 5 min.
-    # La suivante prend le relais (cancel-in-progress) ; 3 échecs d'affilée = échec du workflow (alerte).
+    # À la fin, elle lance elle-même le relais suivant, 4 relais au plus après un déclenchement :
+    # les données restent fraîches ~24 h même si GitHub saute des déclenchements, sans boucle infinie.
+    # 3 échecs d'affilée = échec du workflow (alerte), sans relais.
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - name: Récupérer les données ESPN et publier sur foot-data toutes les 5 min
         env:
-          DUREE: ${{ github.event_name == 'workflow_dispatch' && '60' || '19800' }}
+          DUREE: ${{ github.event_name == 'workflow_dispatch' && inputs.relais == '0' && '60' || '19800' }}
         run: |
           git config --global user.name "clb-bot" && git config --global user.email "clb-bot@users.noreply.github.com"
           debut=$(date +%s); echecs=0
@@ -38,3 +45,14 @@ jobs:
             [ $((maintenant-debut)) -ge $DUREE ] && break
             attente=$((300-(maintenant-t0))); [ $attente -gt 0 ] && sleep $attente
           done
+      - name: Lancer le relais suivant
+        if: github.event_name == 'schedule' || inputs.relais != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELAIS: ${{ inputs.relais || '0' }}
+        run: |
+          case "$RELAIS" in ''|*[!0-9]*) echo "relais invalide"; exit 1;; esac
+          n=$((RELAIS+1))
+          if [ $n -gt 4 ]; then echo "dernier relais : on attend le prochain déclenchement"; exit 0; fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/foot-data.yml/dispatches" -f ref=main -f "inputs[relais]=$n"
+          echo "relais $n lancé"
