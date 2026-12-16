@@ -232,7 +232,7 @@ nav button.on{color:#fff}nav button.on svg.i{transform:translateY(-1px) scale(1.
 
 <div id="splash" role="button" tabindex="0">
  <img class="bgp" id="spImg" alt=""><div class="shade"></div>
- <div class="c"><img src="icon-512.png" alt=""><div class="t">CLB World</div><div class="q">Culture, voyages, football. Le monde entier, chaque jour.</div><span class="tap">Embarquer <svg class="i"><use href="#i-arrow"/></svg></span><small style="display:block;margin-top:24px;opacity:.85;font-size:11px;font-weight:600">version 7.37.0 · 15 déc. 2026</small></div>
+ <div class="c"><img src="icon-512.png" alt=""><div class="t">CLB World</div><div class="q">Culture, voyages, football. Le monde entier, chaque jour.</div><span class="tap">Embarquer <svg class="i"><use href="#i-arrow"/></svg></span><small style="display:block;margin-top:24px;opacity:.85;font-size:11px;font-weight:600">version 7.38.0 · 16 déc. 2026</small></div>
  <div class="credit" id="spCred"></div>
 <div style="display:none"></div>
 </div>
@@ -374,7 +374,12 @@ const NAVG={home:"var(--g-sunset)",cult:"var(--g-violet)",trip:"var(--g-lagoon)"
 function pill(){const b=document.querySelector("nav button.on"),p=$("pill");if(!b)return;p.style.left=b.offsetLeft+"px";p.style.width=b.offsetWidth+"px";p.style.background=NAVG[b.dataset.v];}
 const loaded={};
 function go(v){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));pill();scrollTo({top:0,behavior:"smooth"});
- if(!loaded[v]){loaded[v]=1;if(v==="foot"){renderMatches();renderTable();}if(v==="cult")loadOTD();if(v==="bet")renderBets();}if(v==="foot")liveBox();obs();if(navigator.vibrate)navigator.vibrate(8);}
+ if(!loaded[v]){loaded[v]=1;if(v==="foot"){renderMatches();renderTable();}if(v==="cult")loadOTD();if(v==="bet")renderBets();}else refresh(v);if(v==="foot")liveBox();obs();if(navigator.vibrate)navigator.vibrate(8);}
+/* retour dans l'appli ou sur un onglet : les minuteries s'arrêtent écran éteint, on relance donc les scores ; un nouveau jour recharge la page */
+const dayChanged=()=>YMD(new Date())!==YMD(NOW);
+function refresh(v){if(v==="home"){homeTicker();nextBarca();}if(v==="foot"){renderMatches(true);renderTable();}if(v==="bet"&&Date.now()-betAt>18e5)renderBets();}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(dayChanged()&&!(G&&!G.over)){location.reload();return;}
+ const b=document.querySelector("nav button.on"),v=b&&b.dataset.v;if(v){if(v==="foot")liveBox();refresh(v);}});
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));addEventListener("resize",pill);
 
 /* Wikipédia */
@@ -513,7 +518,7 @@ function nextQ(){clearInterval(qTimer);if(G.qi>=Math.min(G.M.n,G.pool.length)||(
   if(G.mode==="flash"){setTimeout(()=>{if(G&&!G.over){G.qi++;nextQ();}},good?650:1600);}}
  $("j50").onclick=()=>{if(!G.j50||done)return;G.j50=0;let rm=shuffle([...o.querySelectorAll(".opt")].filter(x=>+x.dataset.k!==q[3])).slice(0,Math.max(0,q[2].length-2));rm.forEach(x=>{x.style.opacity=".25";x.disabled=true;});$("j50").disabled=true;};
  if($("jt"))$("jt").onclick=()=>{if(!G.jt||done)return;G.jt=0;lim+=10000;$("jt").disabled=true;};
- $("jskip").onclick=()=>{if(done)return;done=true;clearInterval(qTimer);G.qi++;G.pool.push(G.pool[G.qi-1]);nextQ();};
+ $("jskip").onclick=()=>{if(done)return;done=true;clearInterval(qTimer);G.pool.push(G.pool.splice(G.qi,1)[0]);nextQ();};
  if(lim){const arc=$("tArc"),C=2*Math.PI*17;arc.style.strokeDasharray=C;qTimer=setInterval(()=>{const r=Math.max(0,lim-(Date.now()-t0));$("tNum").textContent=Math.ceil(r/1000);arc.style.strokeDashoffset=C*(1-r/lim);$("tRing").classList.toggle("hot",r<5000);if(r<=0){ans(-1,null);}},100);}}
 function float(t,el){if(!el)return;const r=el.getBoundingClientRect(),f=document.createElement("div");f.className="floatpts";f.textContent=t;f.style.left=(r.left+r.width-70)+"px";f.style.top=(r.top+scrollY)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1100);}
 function finish(quit){if(!G||G.over)return;G.over=true;clearInterval(qTimer);clearInterval(G.tick);
@@ -528,7 +533,7 @@ function finish(quit){if(!G||G.over)return;G.over=true;clearInterval(qTimer);cle
  ${rec&&G.score?`<span class="glass" style="margin-bottom:8px">🏅 Nouveau record !</span>`:""} <span class="glass">✨ +${xp} XP</span>${up?`<div class="lvup">🎊 Niveau ${L.n} atteint : ${L.t} !</div>`:""}
  <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" id="gAgain">${I("refresh")} Rejouer</button><button class="btn ghost" id="gHome">Menu</button><button class="btn" id="gShare">${I("share")} Partager mon score</button></div></div>`;
  $("gShare").onclick=()=>share("Mon score · CLB World",`${p>=90?"🏆":p>=70?"🥇":"🧠"} ${G.M.t}${G.mode==="dom"?" "+DOM[G.dom]:""} sur CLB World : ${G.score} pts, ${G.ok}/${G.n} bonnes réponses (combo x${G.maxc}). Tu fais mieux ?`);
- $("gAgain").onclick=()=>play(G.mode,G.dom);$("gHome").onclick=()=>{$("cGame").style.display="none";$("cHome").style.display="block";stats();scrollTo({top:0,behavior:"smooth"});};}
+ $("gAgain").onclick=()=>play(G.mode,G.dom);$("gHome").onclick=()=>{if(dayChanged()){location.reload();return;}$("cGame").style.display="none";$("cHome").style.display="block";stats();scrollTo({top:0,behavior:"smooth"});};}
 function cultInit(){stats();document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>play(b.dataset.mode));$("sndB").onclick=()=>{st.snd=!st.snd;save();stats();};}
 async function loadOTD(){try{const f=await featured(),L=(f.onthisday||[]).slice(0,8);if(!L.length)throw 0;
  $("otd").innerHTML=L.map(e=>`<div class="otd"><b>${e.year}</b><div>${esc(e.text)}</div></div>`).join("");}catch(e){$("otd").innerHTML=`<p class="sub" style="margin:0">Éphéméride indisponible pour le moment.</p>`;}}
@@ -596,6 +601,8 @@ async function isBreak(){const f=await foot();if(!f||!f.events)return false;cons
 async function secWith(a,b){const f=await foot();if(!f||!f.events)return[];const d1=new Date(),d2=new Date();d1.setDate(d1.getDate()+a);d1.setHours(0,0,0,0);d2.setDate(d2.getDate()+b);d2.setHours(23,59,59,999);
  return SEC_LG.filter(([c])=>(f.events[c]||[]).some(e=>{const t=new Date(e.date);return t>=d1&&t<=d2;}));}
 let BREAK=false;
+/* nom de la pause selon la date : fêtes, été ou trêve internationale */
+const breakName=()=>{const d=new Date(),k=(d.getMonth()+1)*100+d.getDate();return k>=1215||k<=115?"Pause de fin d'année":k>=525&&k<=820?"Pause estivale":"Trêve internationale";};
 async function allToday(fresh){BREAK=await isBreak();const sec=BREAK?await secWith(0,0):[];
  const ls=await Promise.all((BREAK&&sec.length?sec:LIVE_LG).map(([c])=>events(c,0,0,fresh)));if(ls.every(x=>x===null))return null;return ls.filter(Boolean).flat();}
 async function liveBox(){const box=$("liveBox");if(!box.dataset.init){box.dataset.init=1;box.innerHTML=`<div class="skel"></div><div class="skel"></div>`;}
@@ -605,13 +612,14 @@ async function liveBox(){const box=$("liveBox");if(!box.dataset.init){box.datase
  if(L===null){box.innerHTML=head("hors ligne")+`<p class="sub" style="margin:6px 0 0">Données indisponibles pour le moment.</p><p class="note">Détail : ${esc(lastErr)}</p>`;}
  else{live=L.filter(e=>ST(e)==="in");const today=L.filter(e=>ST(e)!=="in").sort((a,b)=>new Date(a.date)-new Date(b.date));
   const by=arr=>{const g={};arr.forEach(e=>(g[e._lg]=g[e._lg]||[]).push(e));return Object.entries(g).map(([k,v])=>`<div class="comp">${k}</div>`+v.map(mRow).join("")).join("");};
-  box.innerHTML=head(live.length?`${live.length} match${live.length>1?"s":""} en cours`:"aucun match en cours")+(live.length?by(live):"")+(today.length?`<div class="comp" style="color:var(--mu)">📅 Aujourd'hui</div>`+by(today):(live.length?"":`<p class="sub" style="margin:6px 0 0">Pas de match aujourd'hui dans les ${BREAK?"championnats secondaires":"grands championnats"}.</p>`))+(BREAK?`<p class="note" style="margin-top:8px">⏸️ Trêve internationale : les amicaux et les championnats secondaires (Liga 2, Championship, Colombie…) sont affichés en attendant la reprise.</p>`:"");}
+  box.innerHTML=head(live.length?`${live.length} match${live.length>1?"s":""} en cours`:"aucun match en cours")+(live.length?by(live):"")+(today.length?`<div class="comp" style="color:var(--mu)">📅 Aujourd'hui</div>`+by(today):(live.length?"":`<p class="sub" style="margin:6px 0 0">Pas de match aujourd'hui dans les ${BREAK?"championnats secondaires":"grands championnats"}.</p>`))+(BREAK?`<p class="note" style="margin-top:8px">⏸️ ${breakName()} : les amicaux et les championnats secondaires (Liga 2, Championship, Colombie…) sont affichés en attendant la reprise.</p>`:"");}
  const r=$("lvR");if(r)r.onclick=()=>{toast("Actualisation…");liveBox();renderMatches(true);};
  clearTimeout(liveTimer);liveTimer=setTimeout(()=>{if($("v-foot").classList.contains("on")&&!document.hidden)liveBox();},live.length?15000:45000);}
-async function homeTicker(){const L=await allToday(true),box=$("homeTick");if(!L){box.innerHTML="";return;}
+let homeTimer=null;
+async function homeTicker(){clearTimeout(homeTimer);const L=await allToday(true),box=$("homeTick");if(!L){box.innerHTML="";return;}
  const live=L.filter(e=>ST(e)==="in"),rest=L.filter(e=>ST(e)!=="in").sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,8);
  box.innerHTML=[...live,...rest].map(e=>{const[h,a]=sides(e),s=e.competitions[0].status.type;return `<button class="tk" onclick="go('foot')">${s.state==="in"?'<span class="dot"></span>':""}${logo(h)?`<img src="${logo(h)}" alt="">`:""}<span class="sc">${s.state==="pre"?new Date(e.date).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):OFF(e)?offLab(e):`${SC(h)}-${SC(a)}`}</span>${logo(a)?`<img src="${logo(a)}" alt="">`:""}${s.state==="in"?`<span class="mn">${esc(s.displayClock||"")}</span>`:""}</button>`;}).join("");
- setTimeout(()=>{if($("v-home").classList.contains("on")&&!document.hidden)homeTicker();},live.length?20000:60000);}
+ clearTimeout(homeTimer);homeTimer=setTimeout(()=>{if($("v-home").classList.contains("on")&&!document.hidden)homeTicker();},live.length?20000:60000);}
 async function nextBarca(){const L=await teamEvents("barca"),h=$("homeMatch");
  const hd=t=>`<div class="row" style="align-items:center;gap:10px;margin-bottom:4px">${T("ball","palm")}<b style="font:800 16px var(--disp)">${t}</b></div>`;
  if(!L){h.innerHTML=hd("Barça")+`<p class="sub" style="margin:6px 0 0">Calendrier indisponible pour le moment.</p>`;return;}
@@ -666,8 +674,8 @@ function renderBudget(){$("budget").innerHTML=`<div class="row" style="align-ite
  <div class="row">${[500,1000,2000,5000].map(v=>`<button class="chip ${v===budgetV?"on":""}" data-b="${v}">${v.toLocaleString("fr-FR")} F</button>`).join("")}</div>`;
  $("budget").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{budgetV=+b.dataset.b;LS.set("budget",budgetV);renderBudget();renderBets();});}
 const MK={"1":"Victoire domicile","2":"Victoire extérieur","1N":"Domicile ou nul","N2":"Extérieur ou nul","+2,5":"Plus de 2,5 buts","-2,5":"Moins de 2,5 buts","BTTS":"Les deux marquent"};
-let CUR=[];
-async function renderBets(){renderBudget();const box=$("coupons");const{f,W}=calib();
+let CUR=[],betAt=0;
+async function renderBets(){betAt=Date.now();renderBudget();const box=$("coupons");const{f,W}=calib();
  const lgs=[["esp.1","Liga"],["eng.1","Premier League"],["uefa.champions","Ligue des champions"],["fra.1","Ligue 1"],["ita.1","Serie A"],["ger.1","Bundesliga"],["uefa.europa","Ligue Europa"]];
  const res=await Promise.all(lgs.map(async([c,n])=>{const[ev,tb]=await Promise.all([events(c,0,14),table(c.startsWith("uefa")?null:c)]);return{c,n,ev:ev||[],tb};}));
  const big={};res.forEach(r=>{if(r.tb)Object.assign(big,r.tb);});big._avg=1.4;
@@ -702,7 +710,7 @@ async function renderBets(){renderBudget();const box=$("coupons");const{f,W}=cal
  CUR=[["Spécial Barça / Real","⭐","sunset",starL],["Prudent","🛡️","palm",build(3,.72,["1N","N2","-2,5","+2,5"],.12)],["Équilibré","⚖️","lagoon",build(3,.55,["1","2","1N","N2","+2,5","BTTS"],.15)],["Audacieux","🚀","berry",build(5,.42,["1","2","+2,5","BTTS"])]].filter(x=>x[3].length>=2);
  saveToday();
  const f5=sec?await (async()=>{const f=await foot(),B5=["esp.1","eng.1","fra.1","ita.1","ger.1"],t=[];B5.forEach(c=>(f.events[c]||[]).forEach(e=>{if(new Date(e.date)>now)t.push(+new Date(e.date));}));return t.length?Math.min(...t):null;})():null;
- box.innerHTML=(sec?`<div class="card" style="background:linear-gradient(135deg,#FFF4E0,#FDECF2)"><b style="font:800 15px var(--disp)">⏸️ Trêve internationale</b><p class="sub" style="margin:6px 0 0">Les grands championnats sont à l'arrêt${f5?` jusqu'au ${new Date(f5).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}`:""}. Voici des combinés sur les championnats secondaires qui jouent cette semaine (${[...new Set(picks.map(p=>p.n))].map(esc).join(", ")}).</p></div>`:"")+(far?`<div class="card" style="background:linear-gradient(135deg,#FFF4E0,#FDECF2)"><b style="font:800 15px var(--disp)">⏸️ Trêve internationale</b><p class="sub" style="margin:6px 0 0">Aucun match de championnat dans les 3 prochains jours. Voici des combinés pour la prochaine journée, à partir du ${new Date(far).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}. Les compositions peuvent encore changer : vérifie avant de jouer.</p></div>`:"")+CUR.map(([nm,em,g,L],ci)=>{const p=L.reduce((s,x)=>s*x.o[2],1),odd=1/p;
+ box.innerHTML=(sec?`<div class="card" style="background:linear-gradient(135deg,#FFF4E0,#FDECF2)"><b style="font:800 15px var(--disp)">⏸️ ${breakName()}</b><p class="sub" style="margin:6px 0 0">Les grands championnats sont à l'arrêt${f5?` jusqu'au ${new Date(f5).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}`:""}. Voici des combinés sur les championnats secondaires qui jouent cette semaine (${[...new Set(picks.map(p=>p.n))].map(esc).join(", ")}).</p></div>`:"")+(far?`<div class="card" style="background:linear-gradient(135deg,#FFF4E0,#FDECF2)"><b style="font:800 15px var(--disp)">⏸️ ${breakName()}</b><p class="sub" style="margin:6px 0 0">Aucun match de championnat dans les 3 prochains jours. Voici des combinés pour la prochaine journée, à partir du ${new Date(far).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}. Les compositions peuvent encore changer : vérifie avant de jouer.</p></div>`:"")+(picks.some(p=>p.e._elo)?"":`<p class="note" style="margin:0 4px 12px">📈 Classement Elo indisponible en ce moment : les coupons croisent ${picks.some(p=>p.e._mk)?"les stats de la saison et les cotes des bookmakers":"les seules stats de la saison"}.</p>`)+CUR.map(([nm,em,g,L],ci)=>{const p=L.reduce((s,x)=>s*x.o[2],1),odd=1/p;
   return `<div class="card coupon reveal"><div class="hd t-${g}"><div><b>${em} Combiné ${nm}</b><small>${L.length} matchs différents</small></div><div style="text-align:right"><small>Chance estimée</small><b>${Math.round(p*100)} %</b></div></div><div class="bd">`+
   L.map(({p:x,o})=>{const d=new Date(x.e.date);return `<div class="pick" data-team="${esc(x.hn)}" style="cursor:pointer"><div class="mt">${esc(x.hn)} – ${esc(x.an)}<small>${esc(x.n)} · ${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric"})} ${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</small></div><div class="sel"><b>${esc(o[1])}</b><small>${Math.round(o[2]*100)} % · cote juste ${(1/o[2]).toFixed(2)}</small></div>
    <div style="font-size:11.5px;color:var(--mu);margin-top:3px">${Object.entries(o[3].src).map(([s,q])=>`${SRC_N[s]} ${Math.round(q*100)} %`).join(" · ")}${o[3].n>1?(o[3].sp<=.08?' · <b style="color:#1E9E63">✔ sources d\'accord</b>':o[3].sp>.15?' · <b style="color:#C46A00">⚠ avis partagés</b>':""):""}</div>
@@ -720,12 +728,19 @@ async function renderBets(){renderBudget();const box=$("coupons");const{f,W}=cal
  box.querySelectorAll("[data-played]").forEach(b=>b.onclick=()=>{const nm=CUR[+b.dataset.played][0];setPlayed(nm,!playedOf(nm),true);b.innerHTML=playedOf(nm)?"✅ Joué":"☐ Je l'ai joué";toast(playedOf(nm)?"Noté : retrouve-le dans « Mes coupons joués »":"Retiré");renderReport();});
  obs(box);renderReport();}
 /* sauvegarde des coupons du jour pour le bilan */
+const pickOf=({p:x,o})=>({code:x.c,lg:x.n,date:x.e.date,h:x.h.team.displayName,a:x.a.team.displayName,hn:x.hn,an:x.an,mk:o[0],lab:o[1],p:+o[2].toFixed(3),src:o[3].src,res:null,sc:""});
 function saveToday(){const d=HIST[DAY]=HIST[DAY]||{day:DAY,date:new Date().toISOString(),coupons:[]};
- CUR.forEach(([nm,,,L])=>{if(d.coupons.some(c=>c.nm===nm))return;d.coupons.push({nm,played:false,picks:L.map(({p:x,o})=>({code:x.c,lg:x.n,date:x.e.date,h:x.h.team.displayName,a:x.a.team.displayName,hn:x.hn,an:x.an,mk:o[0],lab:o[1],p:+o[2].toFixed(3),src:o[3].src,res:null,sc:""}))});});
+ CUR.forEach(([nm,,,L])=>{if(d.coupons.some(c=>c.nm===nm))return;d.coupons.push({nm,played:false,picks:L.map(pickOf)});});
  const keys=Object.keys(HIST).map(Number).sort((a,b)=>a-b);while(keys.length>30){const k=keys.shift(),pl=HIST[k].coupons.filter(c=>c.played);if(pl.length)HIST[k].coupons=pl;else delete HIST[k];}/* un coupon joué reste au bilan sans limite de durée */LS.set("hist",HIST);}
-const playedOf=nm=>{const d=HIST[DAY];const c=d&&d.coupons.find(c=>c.nm===nm);return !!(c&&c.played);};
-function setPlayed(nm,v,ask){const d=HIST[DAY];const c=d&&d.coupons.find(c=>c.nm===nm);if(!c)return;c.played=v;
- if(v){const fair=c.picks.reduce((s,p)=>s/p.p,1);if(ask){const m=prompt("Combien as-tu misé sur ce coupon (F CFA) ?",String(c.mise||budgetV));if(m===null){c.played=false;LS.set("hist",HIST);return;}c.mise=Math.max(0,parseInt(String(m).replace(/\D/g,""))||budgetV);
+/* les coupons sont recalculés au fil de la journée : on suit toujours celui qui est affiché, pas celui du matin */
+const sig=L=>L.map(p=>p.date+p.h+p.mk).sort().join("|"),curPicks=nm=>{const x=CUR.find(c=>c[0]===nm);return x?x[3].map(pickOf):null;};
+const sameNm=(c,nm)=>c.nm===nm||c.nm.startsWith(nm+" · "),findC=nm=>{const d=HIST[DAY],P=curPicks(nm);return d&&P?d.coupons.find(c=>sameNm(c,nm)&&sig(c.picks)===sig(P)):null;};
+const playedOf=nm=>{const c=findC(nm);return !!(c&&c.played);};
+function setPlayed(nm,v,ask){const d=HIST[DAY];let c=findC(nm),extra=false;if(!c){const P=curPicks(nm);if(!v||!d||!P)return;
+  c=d.coupons.find(x=>sameNm(x,nm)&&!x.played&&x.picks.every(p=>p.res==null&&!p.nul));
+  if(c){c.picks=P;delete c.cote;delete c.mise;}else{extra=true;c={nm:nm+" · "+(d.coupons.filter(x=>sameNm(x,nm)).length+1),played:false,picks:P};d.coupons.push(c);}}
+ c.played=v;
+ if(v){const fair=c.picks.reduce((s,p)=>s/p.p,1);if(ask){const m=prompt("Combien as-tu misé sur ce coupon (F CFA) ?",String(c.mise||budgetV));if(m===null){c.played=false;if(extra)d.coupons.pop();LS.set("hist",HIST);return;}c.mise=Math.max(0,parseInt(String(m).replace(/\D/g,""))||budgetV);
   const k=prompt("Cote totale affichée par Betclic ? (laisse vide si tu ne sais pas)",c.cote?String(c.cote):"");const kv=parseFloat(String(k||"").replace(",","."));c.cote=kv>1?kv:null;}
   else{c.mise=c.mise||budgetV;}c.coteJ=+fair.toFixed(2);c.at=c.at||new Date().toISOString();}
  LS.set("hist",HIST);playedBadge();}
@@ -740,25 +755,27 @@ async function settle(){const todo=[];Object.values(HIST).forEach(d=>d.coupons.f
  LS.set("hist",HIST);}
 async function renderReport(){const box=$("report");await settle();const days=Object.values(HIST).sort((a,b)=>b.day-a.day);
  let n=0,hit=0,sp=0,cw=0,cd=0,pw=0,pd=0;days.forEach(d=>d.coupons.forEach(c=>{const done=c.picks.every(p=>p.res!=null||p.nul)||c.picks.some(p=>p.res===false);c.picks.forEach(p=>{if(p.res!=null){n++;hit+=p.res?1:0;sp+=p.p;}});if(done&&!c.picks.every(p=>p.nul)){cd++;const w=c.picks.every(pOK);if(w)cw++;if(c.played){pd++;if(w)pw++;}}}));
- const{c:CB,f,W:CW,B:CBr,b:CBn}=calib();const wT=Object.values(CW).reduce((a,x)=>a+x,0);
+ const{c:CB,f,W:CW,B:CBr,b:CBn}=calib();/* une source jamais reçue (ex. Elo en panne) ne compte pas dans la répartition affichée */
+ const some=Object.values(CBn).some(x=>x.n),used=s=>!some||CBn[s].n>0,wT=Object.keys(CW).reduce((a,s)=>a+(used(s)?CW[s]:0),0);
  const PL=[];days.forEach(d=>d.coupons.forEach(c=>{if(c.played)PL.push({d,c});}));let mT=0,gT=0,pW=0,pL=0,pE=0;
- const plHTML=PL.map(({d,c})=>{const lost=c.picks.some(p=>p.res===false),won=c.picks.every(pOK),rb=c.picks.every(p=>p.nul),nn=c.picks.filter(p=>p.nul).length;const cote=rb?1:Math.max(1,c.picks.reduce((s,p)=>p.nul?s*p.p:s,c.cote||c.coteJ||c.picks.reduce((s,p)=>s/p.p,1)));const mise=c.mise||budgetV;const gain=Math.round(mise*cote);
+ const plHTML=PL.map(({d,c},pi)=>{const lost=c.picks.some(p=>p.res===false),won=c.picks.every(pOK),rb=c.picks.every(p=>p.nul),nn=c.picks.filter(p=>p.nul).length;const cote=rb?1:Math.max(1,c.picks.reduce((s,p)=>p.nul?s*p.p:s,c.cote||c.coteJ||c.picks.reduce((s,p)=>s/p.p,1)));const mise=c.mise||budgetV;const gain=Math.round(mise*cote);
   mT+=mise;if(rb)gT+=gain;else if(won){gT+=gain;pW++;}else if(lost)pL++;else pE++;const ok=c.picks.filter(p=>p.res===true).length;
   return `<div style="padding:12px;border-radius:16px;margin-bottom:10px;background:${won?"rgba(30,170,110,.08)":lost?"rgba(230,80,70,.07)":"rgba(0,150,200,.06)"};border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>🎟️ ${esc(c.nm)}</b><b>${rb?"↩️ Remboursé":won?"✅ Gagné":lost?"❌ Perdu":"⏳ En cours"}</b></div>
    <div style="font-size:12.5px;color:var(--mu);margin:2px 0 6px">${new Date(d.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} ${rb?"":` · ${ok}/${c.picks.length-nn} sélections validées`}${nn?` · ${nn} neutralisée${nn>1?"s":""} (match reporté)`:""}</div>
    <div style="display:flex;gap:12px;font-size:13px;margin-bottom:6px"><span>Mise <b>${mise.toLocaleString("fr-FR")} F</b></span><span>Cote <b>${(+cote).toFixed(2)}</b>${c.cote&&!nn?"":" <small>(estimée)</small>"}</span><span>${rb?`Mise rendue`:won?`Gain <b style="color:#1E9E63">+${gain.toLocaleString("fr-FR")} F</b>`:lost?`<b style="color:#D9483B">−${mise.toLocaleString("fr-FR")} F</b>`:`Gain possible <b>${gain.toLocaleString("fr-FR")} F</b>`}</span></div>`+
-   c.picks.map(p=>`<div style="font-size:12.5px;margin-top:3px">${pIco(p)} ${esc(p.hn)} – ${esc(p.an)} ${p.sc?`<b>(${p.sc})</b>`:""} · ${esc(p.lab)}</div>`).join("")+`</div>`;}).join("");
+   c.picks.map(p=>`<div style="font-size:12.5px;margin-top:3px">${pIco(p)} ${esc(p.hn)} – ${esc(p.an)} ${p.sc?`<b>(${p.sc})</b>`:""} · ${esc(p.lab)}</div>`).join("")+`<button class="btn ghost sm" style="margin-top:8px" data-unp="${pi}" aria-label="Retirer le coupon ${esc(c.nm)} du suivi">✕ Je ne l'ai pas joué</button></div>`;}).join("");
  const net=gT-PL.filter(x=>!x.c.picks.some(p=>p.res==null&&!p.nul)||x.c.picks.some(p=>p.res===false)).reduce((a,x)=>a+(x.c.mise||budgetV),0);
  const plBox=`<div class="row" style="align-items:center;gap:10px;margin-bottom:10px">${T("ticket","sunset")}<div><b style="font:800 17px var(--disp)">Mes coupons joués</b><br><small style="color:var(--mu);font-weight:600">Touche « Je l'ai joué » sous un coupon pour le suivre ici</small></div></div>`+
   (PL.length?`<div class="stat" style="margin-bottom:12px"><div><b>${pW}/${pW+pL}</b><small>gagnés (terminés)</small></div><div><b>${mT.toLocaleString("fr-FR")} F</b><small>misés</small></div><div><b>${net>0?"▲ +":net<0?"▼ ":""}${net.toLocaleString("fr-FR")} F</b><small>bilan net</small></div></div>${pE?`<p class="note" style="margin:0 0 10px">⏳ ${pE} coupon(s) en cours : le bilan se met à jour après chaque match.</p>`:""}`+plHTML
   :`<p class="sub" style="margin:0 0 6px">Aucun coupon joué pour l'instant. Dans « Coupons du jour », touche <b>☐ Je l'ai joué</b> : je te demande ta mise et la cote Betclic, puis je suis chaque match jusqu'au résultat.</p>`)+`<div style="height:14px"></div>`;
+ const bindUnp=()=>box.querySelectorAll("[data-unp]").forEach(b=>b.onclick=()=>{const{c}=PL[+b.dataset.unp];if(!confirm(`Retirer « ${c.nm} » de tes coupons joués ?`))return;c.played=false;LS.set("hist",HIST);playedBadge();toast("Retiré du suivi");renderReport();document.querySelectorAll("#coupons [data-played]").forEach(x=>{x.innerHTML=playedOf(CUR[+x.dataset.played][0])?"✅ Joué":"☐ Je l'ai joué";});});
  const head=plBox+`<div class="row" style="align-items:center;gap:10px;margin-bottom:10px">${T("chart","violet")}<div><b style="font:800 17px var(--disp)">Bilan de mes coupons</b><br><small style="color:var(--mu);font-weight:600">Mis à jour après chaque match</small></div></div>`;
- if(!n){box.innerHTML=head+`<div class="comp">🧠 Fiabilité du modèle</div><p class="sub" style="margin:0">Le premier bilan apparaîtra ici dès la fin des matchs des coupons du jour : sélection par sélection, ✅ ou ❌, avec le score final.</p>`;return;}
+ if(!n){box.innerHTML=head+`<div class="comp">🧠 Fiabilité du modèle</div><p class="sub" style="margin:0">Le premier bilan apparaîtra ici dès la fin des matchs des coupons du jour : sélection par sélection, ✅ ou ❌, avec le score final.</p>`;bindUnp();return;}
  box.innerHTML=head+`<div class="comp">🧠 Fiabilité du modèle (tous les coupons proposés)</div><div class="stat" style="margin-bottom:12px"><div><b>${Math.round(hit*100/n)}%</b><small>paris gagnés (${hit}/${n})</small></div><div><b>${Math.round(sp*100/n)}%</b><small>prévu par le modèle</small></div><div><b>${cw}/${cd}</b><small>combinés gagnés</small></div></div>`+
  (pd?`<p style="margin:0 0 10px;font-weight:700">🎟️ Coupons que tu as joués : ${pw} gagné${pw>1?"s":""} sur ${pd}.</p>`:"")+
- `<div class="comp">🧠 Poids des sources (appris sur les résultats)</div><div style="font-size:13px;margin-bottom:8px">`+Object.keys(SRC_N).map(s=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>${SRC_N[s]}</span><span>${Math.round(CW[s]*100/wT)} % du calcul · ${CBn[s].n?`erreur ${CBr[s].toFixed(3)} sur ${CBn[s].n} paris`:"pas encore de recul"}</span></div>`).join("")+`</div><div class="comp">🧠 Ce que l'appli a appris</div><div style="font-size:13px">`+Object.entries(CB).map(([k,x])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>${MK[k]}</span><span>${x.hit}/${x.n} · ${f[k]>1.02?"confiance ↑":f[k]<.98?"confiance ↓":"stable"}</span></div>`).join("")+`</div>`+
+ `<div class="comp">🧠 Poids des sources (appris sur les résultats)</div><div style="font-size:13px;margin-bottom:8px">`+Object.keys(SRC_N).map(s=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>${SRC_N[s]}</span><span>${used(s)?`${Math.round(CW[s]*100/wT)} % du calcul · ${CBn[s].n?`erreur ${CBr[s].toFixed(3)} sur ${CBn[s].n} paris`:"pas encore de recul"}`:"non reçue pour l'instant"}</span></div>`).join("")+`</div><div class="comp">🧠 Ce que l'appli a appris</div><div style="font-size:13px">`+Object.entries(CB).map(([k,x])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)"><span>${MK[k]}</span><span>${x.hit}/${x.n} · ${f[k]>1.02?"confiance ↑":f[k]<.98?"confiance ↓":"stable"}</span></div>`).join("")+`</div>`+
  days.slice(0,10).map(d=>`<div class="comp">📅 ${new Date(d.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</div>`+d.coupons.map(c=>{const st=c.picks.some(p=>p.res===false)?"❌ Perdu":c.picks.every(p=>p.nul)?"↩️ Annulé":c.picks.every(pOK)?"✅ Gagné":"⏳ En cours";
-  return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(c.nm)}</b> ${c.played?"🎟️":""} <span style="float:right;font-weight:800">${st}</span>`+c.picks.map(p=>`<div style="font-size:12.5px;color:var(--ink2);margin-top:3px">${pIco(p)} ${esc(p.hn)} – ${esc(p.an)} ${p.sc?`<b>(${p.sc})</b>`:""} · ${esc(p.lab)} <span style="color:var(--mu)">${Math.round(p.p*100)}%</span></div>`).join("")+`</div>`;}).join("")).join("");}
+  return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(c.nm)}</b> ${c.played?"🎟️":""} <span style="float:right;font-weight:800">${st}</span>`+c.picks.map(p=>`<div style="font-size:12.5px;color:var(--ink2);margin-top:3px">${pIco(p)} ${esc(p.hn)} – ${esc(p.an)} ${p.sc?`<b>(${p.sc})</b>`:""} · ${esc(p.lab)} <span style="color:var(--mu)">${Math.round(p.p*100)}%</span></div>`).join("")+`</div>`;}).join("")).join("");bindUnp();}
 
 /* onglets coupons / bilan */
 document.querySelectorAll("#betTabs [data-bt]").forEach(b=>b.onclick=()=>{const rep=b.dataset.bt==="rep";document.querySelectorAll("#betTabs .chip").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("#v-bet .betday").forEach(x=>x.style.display=rep?"none":"");$("report").style.display=rep?"block":"none";if(rep){$("report").innerHTML=`<div class="skel"></div><div class="skel"></div>`;renderReport();}});
