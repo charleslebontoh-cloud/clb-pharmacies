@@ -9,6 +9,8 @@ B2 = "https://site.api.espn.com/apis/v2/sports/soccer/"
 LG = ["esp.1", "eng.1", "uefa.champions", "fra.1", "ita.1", "ger.1", "uefa.europa", "esp.copa_del_rey"]
 TB = ["esp.1", "eng.1", "fra.1", "ita.1", "ger.1"]
 TEAMS = {"barca": 83, "real": 86}
+# Coupes courtes (2 à 3 matchs par an) : même fenêtre réduite que les championnats secondaires, sans classement
+CUPS = ["esp.super_cup"]
 # Championnats secondaires : affichés par CLB World pendant les trêves internationales (scores et coupons)
 SEC = ["fifa.friendly", "club.friendly", "uefa.nations", "caf.nations_qual", "concacaf.nations.league", "fra.2", "esp.2", "eng.2", "eng.3", "eng.4", "ita.2", "ger.2", "ned.1", "por.1", "bel.1", "sco.1", "tur.1", "ksa.1", "bra.1", "arg.1", "usa.1", "mex.1", "col.1", "chi.1", "per.1", "ecu.1", "uru.1", "par.1", "jpn.1", "chn.1", "aus.1"]
 T0 = time.monotonic()
@@ -90,7 +92,7 @@ for code in LG:
         for e in r.get("events", []): evs[e.get("id")] = slim_ev(e, code)
     out["events"][code] = list(evs.values())
 out["sec_errors"] = []
-for code in SEC:  # fenêtre courte (-2 à +3 jours) pour limiter le nombre d'appels
+for code in SEC + CUPS:  # fenêtre courte (-2 à +3 jours) pour limiter le nombre d'appels
     evs = {}
     for d in range(-2, 4):
         day = (now + D.timedelta(days=d)).strftime("%Y%m%d")
@@ -114,7 +116,7 @@ for code in TB + [c for c in SEC if "." in c and c.split(".")[0] not in ("fifa",
     out["standings"][code] = rows
 for k, tid in TEAMS.items():
     evs = {}
-    for code in ["esp.1", "uefa.champions", "esp.copa_del_rey"]:
+    for code in ["esp.1", "uefa.champions", "esp.copa_del_rey", "esp.super_cup"]:
         for q in ["", "?fixture=true"]:
             r = get(f"{B}{code}/teams/{tid}/schedule{q}")
             if "_error" in r: continue

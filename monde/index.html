@@ -232,7 +232,7 @@ nav button.on{color:#fff}nav button.on svg.i{transform:translateY(-1px) scale(1.
 
 <div id="splash" role="button" tabindex="0">
  <img class="bgp" id="spImg" alt=""><div class="shade"></div>
- <div class="c"><img src="icon-512.png" alt=""><div class="t">CLB World</div><div class="q">Culture, voyages, football. Le monde entier, chaque jour.</div><span class="tap">Embarquer <svg class="i"><use href="#i-arrow"/></svg></span><small style="display:block;margin-top:24px;opacity:.85;font-size:11px;font-weight:600">version 7.38.0 · 16 déc. 2026</small></div>
+ <div class="c"><img src="icon-512.png" alt=""><div class="t">CLB World</div><div class="q">Culture, voyages, football. Le monde entier, chaque jour.</div><span class="tap">Embarquer <svg class="i"><use href="#i-arrow"/></svg></span><small style="display:block;margin-top:24px;opacity:.85;font-size:11px;font-weight:600">version 7.39.0 · 17 déc. 2026</small></div>
  <div class="credit" id="spCred"></div>
 <div style="display:none"></div>
 </div>
@@ -470,7 +470,7 @@ function lvl(){let i=0;while(i+1<LV.length&&st.xp>=LV[i+1][0])i++;const cur=LV[i
 const BADGES={first:["🎉","Premier quiz"],combo5:["🔥","Combo x5"],perfect:["💯","Sans faute"],flash10:["⚡","Éclair 10+"],surv15:["🛡️","Survivant 15"],allDom:["🌐","Touche-à-tout"],week:["📅","7 jours d'affilée"]};
 function badge(k){if(st.badges.includes(k))return;st.badges.push(k);save();setTimeout(()=>toast(`${BADGES[k][0]} Badge débloqué : ${BADGES[k][1]}`),900);}
 function stats(){const L=lvl();$("cHero").innerHTML=`<div class="lvbox"><div class="lvring" style="--p:${Math.round(L.p*100)}"><b>${L.n}</b><small>niv.</small></div><div style="flex:1"><div class="lvt">${L.t}</div><div class="bar" style="height:10px;background:rgba(255,255,255,.25)"><i style="width:${Math.round(L.p*100)}%;background:#fff"></i></div><small style="opacity:.9;font-weight:600">${st.xp} XP · encore ${L.left} XP pour le niveau ${L.n+1}</small></div></div>
- <div class="hstats"><div><b>🔥 ${st.streak}</b><small>jours d'affilée</small></div><div><b>🎯 ${st.n?Math.round(st.ok*100/st.n)+"%":"–"}</b><small>réussite</small></div><div><b>🏅 ${st.badges.length}/${Object.keys(BADGES).length}</b><small>badges</small></div></div>`;
+ <div class="hstats"><div><b>🔥 ${st.last>=DAY-1?st.streak:0}</b><small>jours d'affilée</small></div><div><b>🎯 ${st.n?Math.round(st.ok*100/st.n)+"%":"–"}</b><small>réussite</small></div><div><b>🏅 ${st.badges.length}/${Object.keys(BADGES).length}</b><small>badges</small></div></div>`;
  $("cDoms").innerHTML=Object.entries(DOM).map(([k,l])=>{const d=st.dom[k]||{n:0,ok:0},tot=QZ.filter(q=>q[0]===k).length,pct=Math.min(100,Math.round((d.ok||0)*100/tot));
   return `<button class="dom t-${DOMG[k]}" data-dom="${k}"><span class="em">${DOMI[k]}</span><b>${l}</b><small>${pct}% maîtrisé</small><i style="width:${pct}%"></i></button>`;}).join("");
  $("cDoms").querySelectorAll("[data-dom]").forEach(b=>b.onclick=()=>play("dom",b.dataset.dom));
@@ -515,7 +515,7 @@ function nextQ(){clearInterval(qTimer);if(G.qi>=Math.min(G.M.n,G.pool.length)||(
   const e=document.createElement("div");e.className="exp";e.innerHTML=`<b>${good?"✅ Exact !":b?"❌ Raté.":"⏰ Temps écoulé."}</b> ${esc(q[4])}`;o.appendChild(e);
   $("jokers").style.display="none";
   const n=document.createElement("button");n.className="btn";n.style.cssText="margin-top:12px;width:100%";n.innerHTML="Continuer "+I("arrow");n.onclick=()=>{G.qi++;nextQ();};o.appendChild(n);
-  if(G.mode==="flash"){setTimeout(()=>{if(G&&!G.over){G.qi++;nextQ();}},good?650:1600);}}
+  if(G.mode==="flash"){const g=G,k=g.qi;setTimeout(()=>{if(G===g&&!g.over&&g.qi===k){g.qi++;nextQ();}},good?650:1600);}/* rien si « Continuer » a déjà été touché */}
  $("j50").onclick=()=>{if(!G.j50||done)return;G.j50=0;let rm=shuffle([...o.querySelectorAll(".opt")].filter(x=>+x.dataset.k!==q[3])).slice(0,Math.max(0,q[2].length-2));rm.forEach(x=>{x.style.opacity=".25";x.disabled=true;});$("j50").disabled=true;};
  if($("jt"))$("jt").onclick=()=>{if(!G.jt||done)return;G.jt=0;lim+=10000;$("jt").disabled=true;};
  $("jskip").onclick=()=>{if(done)return;done=true;clearInterval(qTimer);G.pool.push(G.pool.splice(G.qi,1)[0]);nextQ();};
@@ -540,7 +540,7 @@ async function loadOTD(){try{const f=await featured(),L=(f.onthisday||[]).slice(
 
 /* Football — données publiques ESPN (secours TheSportsDB) */
 const ESPN="https://site.api.espn.com/apis/site/v2/sports/soccer/",ESPN2="https://site.api.espn.com/apis/v2/sports/soccer/";
-const LIVE_LG=[["esp.1","Liga"],["eng.1","Premier League"],["uefa.champions","Ligue des champions"],["fra.1","Ligue 1"],["ita.1","Serie A"],["ger.1","Bundesliga"],["uefa.europa","Ligue Europa"],["esp.copa_del_rey","Coupe du Roi"]];
+const LIVE_LG=[["esp.1","Liga"],["eng.1","Premier League"],["uefa.champions","Ligue des champions"],["fra.1","Ligue 1"],["ita.1","Serie A"],["ger.1","Bundesliga"],["uefa.europa","Ligue Europa"],["esp.copa_del_rey","Coupe du Roi"],["esp.super_cup","Supercoupe d'Espagne"]];
 /* championnats secondaires : affichés seulement pendant les trêves internationales */
 const SEC_LG=[["fifa.friendly","🌍 Amicaux internationaux"],["uefa.nations","🇪🇺 Ligue des nations"],["caf.nations_qual","🌍 Éliminatoires CAN"],["concacaf.nations.league","🌎 Ligue des nations CONCACAF"],["club.friendly","🤝 Amicaux de clubs"],["esp.2","🇪🇸 Liga 2"],["fra.2","🇫🇷 Ligue 2"],["eng.2","🏴󠁧󠁢󠁥󠁮󠁧󠁿 Championship"],["eng.3","🏴󠁧󠁢󠁥󠁮󠁧󠁿 League One"],["eng.4","🏴󠁧󠁢󠁥󠁮󠁧󠁿 League Two"],["ita.2","🇮🇹 Serie B"],["ger.2","🇩🇪 2. Bundesliga"],["ned.1","🇳🇱 Eredivisie"],["por.1","🇵🇹 Liga Portugal"],["bel.1","🇧🇪 Pro League"],["sco.1","🏴󠁧󠁢󠁳󠁣󠁴󠁿 Premiership"],["tur.1","🇹🇷 Süper Lig"],["ksa.1","🇸🇦 Saudi Pro League"],["bra.1","🇧🇷 Brasileirão"],["arg.1","🇦🇷 Liga argentine"],["usa.1","🇺🇸 MLS"],["mex.1","🇲🇽 Liga MX"],["col.1","🇨🇴 Colombie"],["chi.1","🇨🇱 Chili"],["per.1","🇵🇪 Pérou"],["ecu.1","🇪🇨 Équateur"],["uru.1","🇺🇾 Uruguay"],["par.1","🇵🇾 Paraguay"],["jpn.1","🇯🇵 J1 League"],["chn.1","🇨🇳 Super League (Chine)"],["aus.1","🇦🇺 A-League"]];
 const LGS=[["barca","🔵🔴 Barça"],["real","⚪ Real"],["esp.1","🇪🇸 Liga"],["eng.1","🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League"],["uefa.champions","⭐ C1"],["fra.1","🇫🇷 Ligue 1"],["ita.1","🇮🇹 Serie A"],["ger.1","🇩🇪 Bundesliga"]];
@@ -570,7 +570,7 @@ async function evOn(code,ymd){const f=await foot();const L=f&&f.events&&f.events
 const dedupe=L=>{const seen=new Set();return L.filter(e=>{const[h]=sides(e),k=(e.date||"").slice(0,10)+(h?h.team.displayName:"")+(e.id||"");if(seen.has(k))return false;seen.add(k);return true;});};
 async function teamEvents(key){const T=TEAMS[key],isT=e=>(e.competitions[0].competitors||[]).some(c=>c.team&&T.re.test(c.team.displayName||c.team.name||"")&&!T.not.test(c.team.displayName||""));
  const f=await foot();let L=f&&f.teams&&f.teams[key]?f.teams[key].map(e=>({...e,_lg:lgName(e._code)})):[];
- const today=(await Promise.all(["esp.1","uefa.champions","esp.copa_del_rey"].map(c=>events(c,-1,1,true)))).filter(Boolean).flat().filter(isT);
+ const today=(await Promise.all(["esp.1","uefa.champions","esp.copa_del_rey","esp.super_cup"].map(c=>events(c,-1,1,true)))).filter(Boolean).flat().filter(isT);
  const m=new Map(today.map(e=>[e.id,e]));L=L.map(e=>m.get(e.id)||e);today.forEach(e=>{if(!L.some(x=>x.id===e.id))L.push(e);});
  if(!L.length&&!f)return null;return dedupe(L);}
 const logo=t=>t.team.logo||(t.team.logos&&t.team.logos[0]&&t.team.logos[0].href)||"";
@@ -578,10 +578,11 @@ const sides=e=>{const c=e.competitions[0];return[c.competitors.find(x=>x.homeAwa
 /* ESPN classe un match reporté ou annulé comme « terminé 0-0 » : on le repère pour ne pas afficher ni juger un faux score */
 const OFF=e=>ST(e)==="post"&&/postp|cancel|aband/i.test(e.competitions[0].status.type.shortDetail||"");
 const offLab=e=>/cancel/i.test(e.competitions[0].status.type.shortDetail)?"Annulé":/aband/i.test(e.competitions[0].status.type.shortDetail)?"Interrompu":"Reporté";
+const endLab=s=>/pen/i.test(s.shortDetail||"")?"Tirs au but":/aet/i.test(s.shortDetail||"")?"Après prol.":"Terminé";
 function mRow(e){const[h,a]=sides(e),s=e.competitions[0].status.type,d=new Date(e.date);
  const mid=s.state==="pre"?`<b style="font-size:16px">${d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</b><small>${d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})}</small>`
   :OFF(e)?`<b style="font-size:15px">–</b><small>${offLab(e)}</small>`
-  :`<b>${SC(h)} – ${SC(a)}</b><small class="${s.state==="in"?"live":""}">${s.state==="in"?"● "+esc(s.shortDetail||"en direct"):"Terminé"}</small>`;
+  :`<b>${SC(h)} – ${SC(a)}</b><small class="${s.state==="in"?"live":""}">${s.state==="in"?"● "+esc(s.shortDetail||"en direct"):endLab(s)}</small>`;
  return `<div class="m"><div class="t">${logo(h)?`<img src="${logo(h)}" alt="">`:""}${esc(tname(h))}</div><div class="c">${mid}</div><div class="t r">${esc(tname(a))}${logo(a)?`<img src="${logo(a)}" alt="">`:""}</div></div>`;}
 function block(title,ic,L,showLg){return L.length?`<div class="comp">${ic} ${title}</div>`+L.map(e=>(showLg?`<div class="note" style="margin:8px 0 -6px;font-weight:700">${esc(e._lg||"")}</div>`:"")+mRow(e)).join(""):"";}
 let matchTimer=null;
@@ -724,7 +725,7 @@ async function renderBets(){betAt=Date.now();renderBudget();const box=$("coupons
  box.querySelectorAll("[data-team]").forEach(p=>p.onclick=async()=>{const t=p.dataset.team;toast(await copy(t)?`📋 « ${t} » copié : colle-le dans la loupe de Betclic`:"Copie impossible");p.style.background="rgba(0,180,198,.08)";});
  box.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>share("Coupon · CLB World","🎟️ "+txt(+b.dataset.share)+"\nÀ jouer avec modération."));
  box.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{toast(await copy(txt(+b.dataset.copy))?"📋 Coupon copié":"Copie impossible");});
- box.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{copy(txt(+b.dataset.open));setPlayed(CUR[+b.dataset.open][0],true);}));
+ box.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{copy(txt(+b.dataset.open));setPlayed(CUR[+b.dataset.open][0],true);syncPlayed();renderReport();}));
  box.querySelectorAll("[data-played]").forEach(b=>b.onclick=()=>{const nm=CUR[+b.dataset.played][0];setPlayed(nm,!playedOf(nm),true);b.innerHTML=playedOf(nm)?"✅ Joué":"☐ Je l'ai joué";toast(playedOf(nm)?"Noté : retrouve-le dans « Mes coupons joués »":"Retiré");renderReport();});
  obs(box);renderReport();}
 /* sauvegarde des coupons du jour pour le bilan */
@@ -736,12 +737,15 @@ function saveToday(){const d=HIST[DAY]=HIST[DAY]||{day:DAY,date:new Date().toISO
 const sig=L=>L.map(p=>p.date+p.h+p.mk).sort().join("|"),curPicks=nm=>{const x=CUR.find(c=>c[0]===nm);return x?x[3].map(pickOf):null;};
 const sameNm=(c,nm)=>c.nm===nm||c.nm.startsWith(nm+" · "),findC=nm=>{const d=HIST[DAY],P=curPicks(nm);return d&&P?d.coupons.find(c=>sameNm(c,nm)&&sig(c.picks)===sig(P)):null;};
 const playedOf=nm=>{const c=findC(nm);return !!(c&&c.played);};
+const syncPlayed=()=>document.querySelectorAll("#coupons [data-played]").forEach(x=>{x.innerHTML=playedOf(CUR[+x.dataset.played][0])?"✅ Joué":"☐ Je l'ai joué";});
+/* mise et cote réelles d'un coupon joué ; renvoie false si la saisie de la mise est annulée */
+function askStake(c){const m=prompt("Combien as-tu misé sur ce coupon (F CFA) ?",String(c.mise||budgetV));if(m===null)return false;c.mise=parseInt(String(m).replace(/\D/g,""))||c.mise||budgetV;
+ const k=prompt("Cote totale affichée par Betclic ? (laisse vide si tu ne sais pas)",c.cote?String(c.cote).replace(".",","):"");if(k!==null){const kv=parseFloat(k.replace(/\s/g,"").replace(",","."));c.cote=kv>1?kv:null;}return true;}
 function setPlayed(nm,v,ask){const d=HIST[DAY];let c=findC(nm),extra=false;if(!c){const P=curPicks(nm);if(!v||!d||!P)return;
   c=d.coupons.find(x=>sameNm(x,nm)&&!x.played&&x.picks.every(p=>p.res==null&&!p.nul));
   if(c){c.picks=P;delete c.cote;delete c.mise;}else{extra=true;c={nm:nm+" · "+(d.coupons.filter(x=>sameNm(x,nm)).length+1),played:false,picks:P};d.coupons.push(c);}}
  c.played=v;
- if(v){const fair=c.picks.reduce((s,p)=>s/p.p,1);if(ask){const m=prompt("Combien as-tu misé sur ce coupon (F CFA) ?",String(c.mise||budgetV));if(m===null){c.played=false;if(extra)d.coupons.pop();LS.set("hist",HIST);return;}c.mise=Math.max(0,parseInt(String(m).replace(/\D/g,""))||budgetV);
-  const k=prompt("Cote totale affichée par Betclic ? (laisse vide si tu ne sais pas)",c.cote?String(c.cote):"");const kv=parseFloat(String(k||"").replace(",","."));c.cote=kv>1?kv:null;}
+ if(v){const fair=c.picks.reduce((s,p)=>s/p.p,1);if(ask){if(!askStake(c)){c.played=false;if(extra)d.coupons.pop();LS.set("hist",HIST);return;}}
   else{c.mise=c.mise||budgetV;}c.coteJ=+fair.toFixed(2);c.at=c.at||new Date().toISOString();}
  LS.set("hist",HIST);playedBadge();}
 function playedBadge(){const n=Object.values(HIST).reduce((a,d)=>a+d.coupons.filter(c=>c.played).length,0);const b=$("playedN");if(b){b.textContent=n;b.style.display=n?"inline":"none";}}
@@ -763,12 +767,13 @@ async function renderReport(){const box=$("report");await settle();const days=Ob
   return `<div style="padding:12px;border-radius:16px;margin-bottom:10px;background:${won?"rgba(30,170,110,.08)":lost?"rgba(230,80,70,.07)":"rgba(0,150,200,.06)"};border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b>🎟️ ${esc(c.nm)}</b><b>${rb?"↩️ Remboursé":won?"✅ Gagné":lost?"❌ Perdu":"⏳ En cours"}</b></div>
    <div style="font-size:12.5px;color:var(--mu);margin:2px 0 6px">${new Date(d.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} ${rb?"":` · ${ok}/${c.picks.length-nn} sélections validées`}${nn?` · ${nn} neutralisée${nn>1?"s":""} (match reporté)`:""}</div>
    <div style="display:flex;gap:12px;font-size:13px;margin-bottom:6px"><span>Mise <b>${mise.toLocaleString("fr-FR")} F</b></span><span>Cote <b>${(+cote).toFixed(2)}</b>${c.cote&&!nn?"":" <small>(estimée)</small>"}</span><span>${rb?`Mise rendue`:won?`Gain <b style="color:#1E9E63">+${gain.toLocaleString("fr-FR")} F</b>`:lost?`<b style="color:#D9483B">−${mise.toLocaleString("fr-FR")} F</b>`:`Gain possible <b>${gain.toLocaleString("fr-FR")} F</b>`}</span></div>`+
-   c.picks.map(p=>`<div style="font-size:12.5px;margin-top:3px">${pIco(p)} ${esc(p.hn)} – ${esc(p.an)} ${p.sc?`<b>(${p.sc})</b>`:""} · ${esc(p.lab)}</div>`).join("")+`<button class="btn ghost sm" style="margin-top:8px" data-unp="${pi}" aria-label="Retirer le coupon ${esc(c.nm)} du suivi">✕ Je ne l'ai pas joué</button></div>`;}).join("");
+   c.picks.map(p=>`<div style="font-size:12.5px;margin-top:3px">${pIco(p)} ${esc(p.hn)} – ${esc(p.an)} ${p.sc?`<b>(${p.sc})</b>`:""} · ${esc(p.lab)}</div>`).join("")+`<div class="row" style="margin-top:8px"><button class="btn ghost sm" data-edp="${pi}" aria-label="Modifier la mise et la cote du coupon ${esc(c.nm)}">✏️ Mise et cote</button><button class="btn ghost sm" data-unp="${pi}" aria-label="Retirer le coupon ${esc(c.nm)} du suivi">✕ Je ne l'ai pas joué</button></div></div>`;}).join("");
  const net=gT-PL.filter(x=>!x.c.picks.some(p=>p.res==null&&!p.nul)||x.c.picks.some(p=>p.res===false)).reduce((a,x)=>a+(x.c.mise||budgetV),0);
  const plBox=`<div class="row" style="align-items:center;gap:10px;margin-bottom:10px">${T("ticket","sunset")}<div><b style="font:800 17px var(--disp)">Mes coupons joués</b><br><small style="color:var(--mu);font-weight:600">Touche « Je l'ai joué » sous un coupon pour le suivre ici</small></div></div>`+
   (PL.length?`<div class="stat" style="margin-bottom:12px"><div><b>${pW}/${pW+pL}</b><small>gagnés (terminés)</small></div><div><b>${mT.toLocaleString("fr-FR")} F</b><small>misés</small></div><div><b>${net>0?"▲ +":net<0?"▼ ":""}${net.toLocaleString("fr-FR")} F</b><small>bilan net</small></div></div>${pE?`<p class="note" style="margin:0 0 10px">⏳ ${pE} coupon(s) en cours : le bilan se met à jour après chaque match.</p>`:""}`+plHTML
   :`<p class="sub" style="margin:0 0 6px">Aucun coupon joué pour l'instant. Dans « Coupons du jour », touche <b>☐ Je l'ai joué</b> : je te demande ta mise et la cote Betclic, puis je suis chaque match jusqu'au résultat.</p>`)+`<div style="height:14px"></div>`;
- const bindUnp=()=>box.querySelectorAll("[data-unp]").forEach(b=>b.onclick=()=>{const{c}=PL[+b.dataset.unp];if(!confirm(`Retirer « ${c.nm} » de tes coupons joués ?`))return;c.played=false;LS.set("hist",HIST);playedBadge();toast("Retiré du suivi");renderReport();document.querySelectorAll("#coupons [data-played]").forEach(x=>{x.innerHTML=playedOf(CUR[+x.dataset.played][0])?"✅ Joué":"☐ Je l'ai joué";});});
+ const bindUnp=()=>{box.querySelectorAll("[data-unp]").forEach(b=>b.onclick=()=>{const{c}=PL[+b.dataset.unp];if(!confirm(`Retirer « ${c.nm} » de tes coupons joués ?`))return;c.played=false;LS.set("hist",HIST);playedBadge();toast("Retiré du suivi");renderReport();syncPlayed();});
+  box.querySelectorAll("[data-edp]").forEach(b=>b.onclick=()=>{const{c}=PL[+b.dataset.edp];if(askStake(c)){LS.set("hist",HIST);toast("Mise et cote mises à jour");renderReport();}});};
  const head=plBox+`<div class="row" style="align-items:center;gap:10px;margin-bottom:10px">${T("chart","violet")}<div><b style="font:800 17px var(--disp)">Bilan de mes coupons</b><br><small style="color:var(--mu);font-weight:600">Mis à jour après chaque match</small></div></div>`;
  if(!n){box.innerHTML=head+`<div class="comp">🧠 Fiabilité du modèle</div><p class="sub" style="margin:0">Le premier bilan apparaîtra ici dès la fin des matchs des coupons du jour : sélection par sélection, ✅ ou ❌, avec le score final.</p>`;bindUnp();return;}
  box.innerHTML=head+`<div class="comp">🧠 Fiabilité du modèle (tous les coupons proposés)</div><div class="stat" style="margin-bottom:12px"><div><b>${Math.round(hit*100/n)}%</b><small>paris gagnés (${hit}/${n})</small></div><div><b>${Math.round(sp*100/n)}%</b><small>prévu par le modèle</small></div><div><b>${cw}/${cd}</b><small>combinés gagnés</small></div></div>`+

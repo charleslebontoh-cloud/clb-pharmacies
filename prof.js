@@ -160,7 +160,7 @@ function wander(){const x=8+Math.random()*(W_()-PW-16),y=clampY(80+Math.random()
 function endPoint(){PF.el=null;spot(null);if(PF.mode==="point"||PF.mode==="run"){const h=home();runTo(h[0],h[1])}}
 let PT=null,QUEUE=[],QI=0;
 function setIcon(n){const g=$("hp-icon");if(g)g.innerHTML=ICONS[n]||ICONS.heart}
-function gauge(S){const w=S.water?Math.round(S.water.wr*100):null,m=S.meds&&S.meds.due?Math.round(S.meds.mr*100):null;const bar=(l,v,c)=>v==null?"":`<span style="flex:1">${l} ${v} %<i><em style="width:${v}%;background:${c}"></em></i></span>`;
+function gauge(S){const w=S.water&&(S.water.exp>0||S.water.t>0)?Math.round(S.water.wr*100):null/* avant la première heure prévue, rien à mesurer : pas de faux « 100 % » */,m=S.meds&&S.meds.due?Math.round(S.meds.mr*100):null;const bar=(l,v,c)=>v==null?"":`<span style="flex:1">${l} ${v} %<i><em style="width:${v}%;background:${c}"></em></i></span>`;
  return(w!=null||m!=null)?`<div class="hp-mood">${bar("💧 Eau",w,"linear-gradient(90deg,#38BDF8,#0284C7)")}${bar("💊 Prises",m,"linear-gradient(90deg,#FBBF24,#D97706)")}</div>`:""}
 function say(it,ms){const b=$("hprof-b");clearTimeout(PT);setIcon(it.icon);
  const lab=it.k==="urg"?"🚨 URGENT":it.k==="warn"?"⚠️ À FAIRE":"✅ BIEN JOUÉ";
@@ -183,7 +183,7 @@ function show(){const ok=allowed();$("hprof").classList.toggle("off",!ok);PF.on=
  // les points les plus urgents d'abord : ceux de l'onglet ouvert, puis le plus urgent des autres onglets
  const mine=S.issues.filter(i=>i.tab===tab||(tab==="moi"&&i.p>=6));const other=S.issues.find(i=>i.tab!==tab&&i.p>=6&&!mine.includes(i));
  QUEUE=mine.slice(0,3);if(other&&QUEUE.length<3)QUEUE.push(other);
- if(!QUEUE.length){const g=S.g;QUEUE=[{p:0,k:"good",tab,icon:"heart",el:tab==="moi"?()=>$("day"):null,h:g>=.85?`Tout va bien aujourd'hui : objectifs d'eau et de médicaments en bonne voie. Continue comme ça !`:`Remplis tes objectifs au fil de la journée, je retrouverai toute mon énergie avec toi !`}]}
+ if(!QUEUE.length){const g=S.g;QUEUE=[{p:0,k:"good",tab,icon:"heart",el:tab==="moi"?()=>$("day"):null,h:S.water&&!S.water.t&&!(S.water.exp>0)&&!(S.meds&&S.meds.due)?`La journée commence tout juste : pense à ton premier verre d'eau${G.W().from?` vers ${G.W().from} h`:""}.`:g>=.85?`Tout va bien aujourd'hui : objectifs d'eau et de médicaments en bonne voie. Continue comme ça !`:`Remplis tes objectifs au fil de la journée, je retrouverai toute mon énergie avec toi !`}]}
  if(PF.x<-50||PF.mode==="hide"){PF.x=-110;PF.y=clampY(H_()*.55)}PF.last=performance.now();QI=0;present(QUEUE[0])}
 $("hprof-s").onclick=()=>{const was=PF.mode;PF.mode="joy";setTimeout(()=>{if(PF.mode==="joy")PF.mode="idle";if(QUEUE.length){QI=(QI+1)%QUEUE.length;present(QUEUE[QI])}},700)};
 $("hprof-b").onclick=()=>{$("hprof-b").classList.remove("hp-on");clearTimeout(PT);endPoint();next()};

@@ -149,7 +149,7 @@ body.quiz nav{transform:translateY(160%)}
 .gmsg{color:#B9CBC2;text-align:center;font-size:13px;margin-top:10px;min-height:1.2em}
 .invite{background:transparent;color:var(--gold2);border:1px solid rgba(201,162,39,.6);box-shadow:none;font-size:15px}
 </style></head><body>
-<div id="splash" role="button" tabindex="0"><div><img src="icon-512.png" alt=""><div class="t">CLB <em>Lexicon</em></div><div class="q">« Le mot juste, au bon moment. »</div><span class="tap">Ouvrir le lexique</span><small style="display:block;margin-top:26px;color:#6f8b7f;font-size:11px">version 5.13.0 · 14 déc. 2026</small></div></div>
+<div id="splash" role="button" tabindex="0"><div><img src="icon-512.png" alt=""><div class="t">CLB <em>Lexicon</em></div><div class="q">« Le mot juste, au bon moment. »</div><span class="tap">Ouvrir le lexique</span><small style="display:block;margin-top:26px;color:#6f8b7f;font-size:11px">version 5.14.0 · 17 déc. 2026</small></div></div>
 <div class="wrap">
 
 <section class="view" id="v-home">
@@ -168,7 +168,7 @@ body.quiz nav{transform:translateY(160%)}
 
 <section class="view" id="v-dico">
  <div class="eyebrow">Dictionnaire</div><h1>Enrichis ton <em>vocabulaire</em></h1><div class="sub" id="d-count"></div>
- <div class="search"><span class="ico">🔎</span><input id="d-q" type="search" placeholder="Chercher un mot, un sens, un synonyme…" autocomplete="off"><div class="chips" id="d-chips"></div></div>
+ <div class="search"><span class="ico">🔎</span><input id="d-q" type="search" aria-label="Chercher dans le dictionnaire" placeholder="Chercher un mot, un sens, un synonyme…" autocomplete="off"><div class="chips" id="d-chips"></div></div>
  <div id="d-list"></div>
 </section>
 
@@ -205,7 +205,7 @@ body.quiz nav{transform:translateY(160%)}
 </section>
 
 <section class="view" id="v-quiz">
- <div class="qtop"><button class="x" id="q-x">✕</button><div class="track"><i id="q-bar" style="width:0"></i></div><button class="x" id="q-snd">🔊</button></div>
+ <div class="qtop"><button class="x" id="q-x" aria-label="Quitter l'exercice">✕</button><div class="track"><i id="q-bar" style="width:0"></i></div><button class="x" id="q-snd" aria-label="Activer ou couper le son">🔊</button></div>
  <div class="eyebrow qkind" id="q-kind"></div>
  <div class="qcard"><div class="qface" id="q-face"></div></div>
  <div id="q-ans"></div>
@@ -215,6 +215,8 @@ body.quiz nav{transform:translateY(160%)}
 
 <section class="view" id="v-res">
  <div class="res"><div class="laurel" id="r-l">🏛️</div><div class="big" id="r-s"></div><div class="sub" id="r-t"></div></div>
+ <div id="r-miss"></div>
+ <button class="cta" id="r-redo" style="display:none"></button>
  <button class="cta" data-go="home">Retour à l'accueil</button>
  <button class="cta" style="background:transparent;color:var(--gold2);border:1px solid rgba(201,162,39,.6);box-shadow:none" id="r-again">Recommencer</button>
 </section>
@@ -302,19 +304,20 @@ let Q=null;
 const KIND={dictee:"Dictée",graphie:"Bonne graphie",def:"Définition → mot",sens:"Mot → sens",syn:"Synonymes",paro:"Mots confondus",fc:"Révision"};
 const SL=x=>x.s?x.s.split(",").map(t=>N(t.trim())):[];
 const near=(x,y)=>{const a=SL(x),b=SL(y);return a.includes(N(y.w))||b.includes(N(x.w))||a.some(t=>b.includes(t));};
+const DDUP=new Set(ORTHO.map(o=>o[0]));
 const DSKIP=["pallier","quelquefois","trafic","quatre-vingts"];/* homophones : impossibles à distinguer à l'oral */
 function build(k){const n=10;
  if(k==="graphie")return shuffle(ORTHO).slice(0,n).map(o=>({k:"o:"+o[0],p:`<div class="qprompt">Quelle est la bonne orthographe ?</div><div class="qhint">Un seul choix est juste.</div>`,o:shuffle([o[0],...o[1]]),a:o[0],x:o[2],serif:1}));
- if(k==="dictee")return shuffle([...ORTHO.filter(o=>!DSKIP.includes(o[0])).map(o=>({w:o[0],x:o[2],alt:o[3]})),...W.filter(w=>!w.w.includes(" ")).map(w=>({w:w.w,x:w.d}))]).slice(0,n).map(o=>({k:"d:"+o.w,dict:o.w,alt:o.alt||[],x:o.x}));
+ if(k==="dictee")return shuffle([...ORTHO.filter(o=>!DSKIP.includes(o[0])).map(o=>({w:o[0],x:o[2],alt:o[3]})),...W.filter(w=>!w.w.includes(" ")&&!DDUP.has(w.w)).map(w=>({w:w.w,x:w.d}))]).slice(0,n).map(o=>({k:"d:"+o.w,dict:o.w,alt:o.alt||[],x:o.x}));
  if(k==="def")return shuffle(W).slice(0,n).map(x=>({k:"w:"+x.w,p:`<div class="qprompt">${esc(x.d)}</div><div class="qhint">${esc(x.n)} · ${esc(x.t)}</div>`,o:shuffle([x.w,...shuffle(W.filter(y=>y.w!==x.w&&y.n===x.n&&!near(x,y))).concat(shuffle(W.filter(y=>y.w!==x.w&&y.n!==x.n&&!near(x,y)))).slice(0,3).map(y=>y.w)]),a:x.w,x:x.e,serif:1}));
  if(k==="sens")return shuffle(W).slice(0,n).map(x=>({k:"w:"+x.w,p:`<div class="qprompt">Que signifie <span class="gap">${esc(x.w)}</span> ?</div>`,o:shuffle([x.d,...shuffle(W.filter(y=>y.w!==x.w&&!near(x,y))).slice(0,3).map(y=>y.d)]),a:x.d,x:x.e}));
  if(k==="syn")return shuffle(W.filter(x=>x.s)).slice(0,n).map(x=>{const s=x.s.split(",")[0].trim();const xs=SL(x),ds=[];shuffle(W.filter(y=>y.w!==x.w&&y.s&&!near(x,y))).forEach(y=>{const d=y.s.split(",")[0].trim();if(ds.length<3&&!xs.includes(N(d))&&!ds.includes(d)&&d!==s)ds.push(d);});return {k:"w:"+x.w,p:`<div class="qprompt">Quel est le synonyme de <span class="gap">${esc(x.w)}</span> ?</div>`,o:shuffle([s,...ds]),a:s,x:x.d};});
  if(k==="paro")return shuffle(PARO).slice(0,n).map(p=>({k:"p:"+p[0],p:`<div class="qprompt">${esc(p[0]).replace("…",'<span class="gap">…</span>')}</div>`,o:shuffle(p[1]),a:p[1][p[2]],x:p[3],serif:1}));
  return [];}
-function start(k,items){Q={k,items:items||build(k),i:0,ok:0};stopQ=false;$("q-snd").textContent=S.snd?"🔊":"🔇";go("quiz");show();}
+function start(k,items){Q={k,items:items||build(k),i:0,ok:0,miss:[]};stopQ=false;$("q-snd").textContent=S.snd?"🔊":"🔇";go("quiz");show();}
 function show(){const it=Q.items[Q.i];$("q-bar").style.width=(Q.i/Q.items.length*100)+"%";$("q-kind").textContent=KIND[Q.k]+" · "+(Q.i+1)+" / "+Q.items.length;
  const f=$("q-face");f.classList.remove("in");void f.offsetWidth;f.classList.add("in");$("q-fb").className="fb";$("q-next").classList.remove("on");
- if(it.dict){f.innerHTML=`<div class="qprompt" style="text-align:center">Écoute puis écris le mot</div><button class="speak" id="q-play">🔈</button><div class="qhint" style="text-align:center">Touche le bouton pour réécouter. Accents compris.</div>`;
+ if(it.dict){f.innerHTML=`<div class="qprompt" style="text-align:center">Écoute puis écris le mot</div><button class="speak" id="q-play" aria-label="Réécouter le mot">🔈</button><div class="qhint" style="text-align:center">Touche le bouton pour réécouter. Accents compris.</div>`;
   $("q-ans").innerHTML=`<div class="dict"><div id="q-in" class="din" role="textbox" aria-label="Ta réponse"><span id="q-txt"></span><i class="caret"></i></div><button class="x" style="width:auto;padding:0 16px;background:var(--gold);color:var(--ink);font-weight:800" id="q-ok">OK</button></div><div class="note-k">Clavier sans correction automatique : c'est toi qui écris.</div>${kbd()}`;
   $("q-play").onclick=()=>say(it.dict,.85);say(it.dict,.85);TYPED="";upd();$("q-ok").onclick=()=>check(TYPED);return;}
  f.innerHTML=it.p;$("q-ans").innerHTML=`<div class="opts">${it.o.map((o,i)=>`<button class="opt ${it.serif?"serif":""}" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;}
@@ -325,13 +328,20 @@ function check(v){const it=Q.items[Q.i],inp=$("q-in");if(!inp||inp.dataset.done)
  if(good)msg="Parfait, sans faute !";else if((it.alt||[]).includes(u)){good=true;msg="Juste (orthographe rectifiée). Graphie traditionnelle : "+a;}else if(u.toLowerCase()===a.toLowerCase()){good=true;msg="Juste (attention aux majuscules).";}else if(N(u)===N(a))msg="Presque ! Attention aux accents : "+a;else msg="Il fallait écrire : "+a;
  inp.dataset.done=1;inp.classList.add(good?"good":"bad");if(!good)$("q-txt").innerHTML=`<s style="opacity:.6">${esc(v)}</s> → ${esc(a)}`;const k=document.querySelector(".kbd");if(k)k.classList.add("off");result(good,msg,it.x,inp);}
 function result(good,title,x,el){const it=Q.items[Q.i];const c=S.cards[it.k]||{b:0};c.b=good?Math.min(5,c.b+1):0;c.t=Date.now();S.cards[it.k]=c;tick();
- if(good){Q.ok++;S.xp+=10;SFX.ok();const r=el.getBoundingClientRect();sparkle(r.left+r.width/2,r.top+r.height/2);}else SFX.ko();save();
+ if(good){Q.ok++;S.xp+=10;SFX.ok();const r=el.getBoundingClientRect();sparkle(r.left+r.width/2,r.top+r.height/2);}else{SFX.ko();Q.miss.push(it);}save();
  $("q-fb").className="fb "+(good?"ok":"ko");$("q-fb").innerHTML=`<b>${good?"✅ ":"❌ "}${esc(title)}</b>${x?esc(x):""}`;$("q-next").classList.add("on");setTimeout(()=>$("q-next").scrollIntoView({behavior:"smooth",block:"nearest"}),100);}
 $("q-next").onclick=()=>{SFX.tap();Q.i++;if(Q.i<Q.items.length)show();else fin();};
 $("q-x").onclick=()=>{if(confirm("Quitter l'exercice ?"))go("home");};
 function fin(){const n=Q.items.length,p=Q.ok/n;$("r-s").textContent=Q.ok+" / "+n;$("r-l").textContent=p===1?"🏆":p>=.7?"🏛️":p>=.4?"📚":"🌱";
- $("r-t").textContent=p===1?"Un sans-faute, magnifique.":p>=.7?"Très beau travail, ton vocabulaire s'enrichit.":p>=.4?"Bien. Ajoute les mots ratés à ta collection.":"Chaque erreur est un mot de plus appris. Recommence !";go("res");if(p>=.7)SFX.win();}
+ $("r-t").textContent=p===1?"Un sans-faute, magnifique.":p>=.7?"Très beau travail, ton vocabulaire s'enrichit.":p>=.4?"Bien. Ajoute les mots ratés à ta collection.":"Chaque erreur est un mot de plus appris. Recommence !";missed();go("res");if(p>=.7)SFX.win();}
 $("r-again").onclick=()=>start(Q.k);
+/* écran de résultat : mots ratés, avec la règle ou le sens, à reprendre tout de suite ou à garder dans « Mes mots » */
+const unHtml=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent.trim();};
+function missed(){const M=Q.miss;$("r-redo").style.display=M.length?"":"none";$("r-redo").textContent=`🔁 Reprendre ${M.length>1?`mes ${M.length} erreurs`:"mon erreur"}`;
+ $("r-miss").innerHTML=M.length?`<div class="paper"><h3>À retenir</h3>${M.map(it=>{const w=it.k.slice(2),x=it.k[0]==="p"?null:byW[w],para=it.k[0]==="p";
+  return `<div style="padding:10px 0;border-bottom:1px solid rgba(30,42,36,.08)"><b style="font:700 18px var(--serif);color:var(--bg)">${esc(para?it.a:w)}</b><div style="font-size:13.5px;color:var(--muted);margin-top:2px">${para?esc(w.replace("…",it.a))+"<br>":""}${esc(x?x.d:it.x)}</div>${x?`<button class="ib ${S.fav[w]?"on":""}" style="margin-top:8px" data-mf="${esc(w)}">${S.fav[w]?"★ Dans mes mots":"☆ Ajouter à mes mots"}</button>`:""}</div>`;}).join("")}</div>`:"";}
+$("r-miss").addEventListener("click",e=>{const b=e.target.closest("[data-mf]");if(b)fav(b.dataset.mf,b);});
+$("r-redo").onclick=()=>start(Q.k,shuffle(Q.miss).map(it=>it.o?{...it,o:shuffle(it.o)}:it));
 
 /* ---------- mes mots (cartes) ---------- */
 let FC=null;
@@ -392,7 +402,7 @@ function onMsg(o){if(!G)return;
  if(o.t==="end"&&!G.host){showEnd(o.scores);return;}
  if(o.t==="bye"){if(!G.host&&o.from===G.hostId){leave();go("game");$("g-msg")&&($("g-msg").textContent="L’hôte a quitté la partie.");return;}
   if(G.players[o.from]&&o.from!==MYID){delete G.players[o.from];G.order=G.order.filter(x=>x!==o.from);delete G.ans[o.from];if(G.host){if(G.state==="lobby")broadcastLobby();else if(G.state==="play"&&G.order.length&&Object.keys(G.ans).length>=G.order.length)setTimeout(reveal,400);}renderG();}return;}}
-function leave(){if(G&&G.c){try{send({t:"bye"});G.c.end(true);}catch(e){}}if(G&&G.helloTimer)clearInterval(G.helloTimer);clearInterval(G&&G.tm);G=null;}
+function leave(){if(G&&G.c){try{send({t:"bye"});G.c.end(true);}catch(e){}}if(G&&G.helloTimer)clearInterval(G.helloTimer);clearInterval(G&&G.tm);clearTimeout(G&&G.rt);G=null;}
 function renderG(){if(!G)return game();if(G.state!=="lobby")return;const url=location.origin+location.pathname+"?room="+G.room;
  $("g-area").innerHTML=`<div class="paper" style="text-align:center"><h3>Code du salon</h3><div class="code">${G.room}</div><div class="nat">Tes amis ouvrent CLB Lexicon › Duel › Rejoindre, et tapent ce code.</div>
  <div class="row c"><button class="ib" id="g-share">📤 Inviter</button></div></div>
@@ -402,7 +412,9 @@ function renderG(){if(!G)return game();if(G.state!=="lobby")return;const url=loc
  $("g-share").onclick=async()=>{const txt=`Viens jouer au Duel du Lexique ! Code : ${G.room}`;try{if(navigator.share)await navigator.share({title:"CLB Lexicon",text:txt,url});else{await navigator.clipboard.writeText(txt+" "+url);$("g-share").textContent="✅ Lien copié";}}catch(e){}};
  $("g-quit").onclick=()=>{leave();game();};if($("g-go"))$("g-go").onclick=()=>{if(G.order.length<2)return;hostStart();};}
 function mkQs(){const pool=[...build("def"),...build("sens"),...build("syn"),...build("paro"),...build("graphie")];return shuffle(pool).slice(0,10).map(q=>({p:q.p,o:q.o,a:q.o.indexOf(q.a),x:q.x||"",serif:q.serif||0}));}
-function hostStart(){G.qs=mkQs();G.scores={};G.order.forEach(id=>G.scores[id]=0);G.state="play";send({t:"start",qs:G.qs});SFX.win();setTimeout(()=>hostNext(),1200);}
+/* une minuterie ne doit plus agir si la partie a été quittée entre-temps */
+const later=(f,ms)=>{const g=G;setTimeout(()=>{if(G&&G===g)f();},ms);};
+function hostStart(){G.qs=mkQs();G.scores={};G.order.forEach(id=>G.scores[id]=0);G.state="play";send({t:"start",qs:G.qs});SFX.win();later(hostNext,1200);}
 function hostNext(){G.qi++;if(G.qi>=G.qs.length){send({t:"end",scores:G.scores,names:G.players});showEnd(G.scores);return;}G.ans={};send({t:"q",i:G.qi});askQ(G.qi);clearTimeout(G.rt);G.rt=setTimeout(reveal,QTIME+800);}
 function askQ(i){if(!G)return;G.state="play";G.qi=i;G.picked=null;G.t0=performance.now();const q=G.qs[i];if(!q)return;go("game");document.body.classList.add("quiz");
  $("g-area").innerHTML=`<div class="eyebrow qkind">Question ${i+1} / ${G.qs.length}</div><div class="timer"><i id="g-tm" style="width:100%"></i></div>
@@ -416,7 +428,7 @@ function askQ(i){if(!G)return;G.state="play";G.qi=i;G.picked=null;G.t0=performan
 function markAnswered(id){const s=$("gs-"+id);if(s){s.textContent="✔ répondu";const p=$("gp-"+id);p&&p.classList.add("ans");}if(G.host)send({t:"ansmark",who:id});}
 function reveal(){if(!G||!G.host||G.revealed===G.qi)return;G.revealed=G.qi;clearTimeout(G.rt);const q=G.qs[G.qi],gain={};
  G.order.forEach(id=>{const a=G.ans[id];let pts=0;if(a&&a.c===q.a)pts=500+Math.round(500*Math.max(0,1-a.ms/QTIME));gain[id]=pts;G.scores[id]=(G.scores[id]||0)+pts;});
- const o={t:"reveal",i:G.qi,a:q.a,gain,scores:G.scores,picks:Object.fromEntries(Object.entries(G.ans).map(([k,v])=>[k,v.c]))};send(o);showReveal(o);setTimeout(hostNext,3800);}
+ const o={t:"reveal",i:G.qi,a:q.a,gain,scores:G.scores,picks:Object.fromEntries(Object.entries(G.ans).map(([k,v])=>[k,v.c]))};send(o);showReveal(o);later(hostNext,3800);}
 function showReveal(o){if(!G)return;clearInterval(G.tm);const q=G.qs[o.i];G.scores=o.scores;
  document.querySelectorAll("[data-gk]").forEach(b=>{b.disabled=true;const k=+b.dataset.gk;if(k===o.a)b.classList.add("good");else if(k===G.picked)b.classList.add("bad");});
  const mine=o.gain[MYID]||0;if(mine>0){SFX.ok();const b=document.querySelector(`[data-gk="${o.a}"]`);if(b){const r=b.getBoundingClientRect();sparkle(r.left+r.width/2,r.top+r.height/2);}}else SFX.ko();

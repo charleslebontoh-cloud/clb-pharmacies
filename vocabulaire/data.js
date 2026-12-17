@@ -1,7 +1,7 @@
 /* CLB Lexicon — données. Définitions rédigées pour l'appli (formulations originales). */
 /* Dictionnaire : [mot, nature, définition, exemple, synonymes, registre, thème] */
 const DICO=[
-["acompte","n. m.","Somme versée d'avance, en déduction du montant total à payer.","Le client a versé un acompte de 30 % à la signature.","avance, arrhes","courant","Finance"],
+["acompte","n. m.","Premier versement sur le montant total à payer, qui engage les deux parties ; à la différence des arrhes, il ne permet pas de renoncer à l'achat en abandonnant la somme.","Le client a versé un acompte de 30 % à la signature.","avance, versement partiel","courant","Finance"],
 ["acquiescer","v. intr.","Donner son accord, approuver sans réserve.","Le directeur a acquiescé à notre proposition.","consentir, approuver","soutenu","Communication"],
 ["ad hoc","loc. adj.","Créé spécialement pour une situation précise ; adapté au but recherché.","Un comité ad hoc examinera le dossier.","approprié, idoine","soutenu","Général"],
 ["afférent","adj.","Qui se rapporte à quelque chose, qui en dépend.","Les frais afférents au prêt sont à la charge de l'emprunteur.","relatif, correspondant","juridique","Juridique"],
@@ -178,7 +178,6 @@ const DICO=[
 ["surseoir","v. tr. ind.","Remettre à plus tard une décision ou l'exécution d'un acte ; se construit avec « à ». Il garde son e intérieur, même au futur (je surseoirai).","Le comité a décidé de surseoir à la mise en jeu de la caution jusqu'à la fin des négociations.","différer, suspendre, ajourner","juridique","Juridique"],
 ["atermoiement","n. m.","Le fait de repousser sans cesse une décision ou une action, de chercher des délais (s'emploie surtout au pluriel).","Après des mois d'atermoiements, le client a enfin signé le protocole d'accord.","tergiversation, faux-fuyant, temporisation","soutenu","Caractère"],
 ["irrécouvrable","adj.","Se dit d'une créance que l'on n'a plus aucune chance de se faire payer, en général parce que le débiteur est insolvable.","Après l'échec des poursuites, la créance a été passée en perte comme irrécouvrable.","perdu, non recouvrable","technique","Finance"],
-["émoluments","n. m. pl.","Somme perçue par un notaire, un huissier ou un autre officier public pour les actes qu'il accomplit, selon un tarif ; par extension, rémunération d'un emploi.","Les émoluments du notaire sont dus à la signature de l'acte de vente.","honoraires, rétribution, traitement","administratif","Finance"],
 ["pallier","v. tr.","Atténuer un problème ou compenser un manque, sans le faire disparaître. Il est transitif direct : on pallie un manque, plutôt que « pallier à » un manque.","Une ligne de découvert permet de pallier les décalages de trésorerie.","compenser, remédier à, atténuer","soutenu","Général"]
 ];
 
