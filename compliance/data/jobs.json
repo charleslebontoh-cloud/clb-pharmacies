@@ -1,6 +1,16 @@
 {
-"u": "2026-12-17T13:31Z",
+"u": "2026-12-18T13:04Z",
 "jobs": [
+{
+"t": "Senior Consultant Risque Opérationnel F/H",
+"c": "Deloitte",
+"l": "Abidjan, Côte d’Ivoire",
+"d": "2026-12-18",
+"u": "https://ci.linkedin.com/jobs/view/senior-consultant-risque-op%C3%A9rationnel-f-h-at-deloitte-4478449940",
+"s": "LinkedIn",
+"g": "Risques & contrôle",
+"f": "2026-12-18"
+},
 {
 "t": "Directeur Groupe du Contrôle Interne & Audit f/h -FR877901",
 "c": "Morgan Philips Executive Search",
@@ -9,7 +19,9 @@
 "u": "https://ci.linkedin.com/jobs/view/directeur-groupe-du-contr%C3%B4le-interne-audit-f-h-fr877901-at-morgan-philips-executive-search-4500995701",
 "s": "LinkedIn",
 "g": "Risques & contrôle",
-"f": "2026-12-17"
+"f": "2026-12-17",
+"a": "plateforme",
+"k2": 1
 },
 {
 "t": "Auditeur Interne & Responsable Qualité (H/F)",
@@ -41,27 +53,15 @@
 "k2": 1
 },
 {
-"t": "Senior Consultant Risque Opérationnel F/H",
-"c": "Deloitte",
-"l": "Abidjan, Côte d’Ivoire",
-"d": "2026-11-27",
-"u": "https://ci.linkedin.com/jobs/view/senior-consultant-risque-op%C3%A9rationnel-f-h-at-deloitte-4478449940",
-"s": "LinkedIn",
-"g": "Risques & contrôle",
-"f": "2026-12-17",
-"a": "plateforme",
-"k2": 1
-},
-{
 "t": "Chargé(e) de Conformité – Sécurité Financière (KYC, LCB-FT et Surveillance)",
 "c": "Confidentiel",
 "l": "Abidjan",
 "k": "CDI",
-"d": "2026-11-26",
+"d": "2026-11-27",
 "u": "https://africarrieres.com/cote-divoire/fr/emplois/chargee-de-conformite-securite-financiere-kyc-lcb-ft-et-surveillance",
 "s": "Africarrières",
 "g": "Conformité",
-"f": "2026-12-17",
+"f": "2026-12-18",
 "a": "mail-cache",
 "k2": 1
 },
@@ -85,9 +85,7 @@
 "u": "https://ci.linkedin.com/jobs/view/analyste-senior-des-risques-de-cr%C3%A9dit-at-soci%C3%A9t%C3%A9-g%C3%A9n%C3%A9rale-c%C3%B4te-d-ivoire-4493625656",
 "s": "LinkedIn",
 "g": "Risques & contrôle",
-"f": "2026-12-17",
-"a": "plateforme",
-"k2": 1
+"f": "2026-12-18"
 },
 {
 "t": "Underwriter & Compliance Off. (TA)",
