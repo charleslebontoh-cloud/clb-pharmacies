@@ -119,7 +119,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
 <img class="holoimg" src="https://cdn.creativeclaw.co/u/79610596/images/b2f4796f-eed1-4739-996f-0617b00ef9b2.jpg" alt="" aria-hidden="true">
 
 <div class="app">
-  <header><h1>TITAN</h1><div class="ver">Version 2.6.1 · Djo · CLB Voix</div></header>
+  <header><h1>TITAN</h1><div class="ver">Version 2.6.2 · Djo · CLB Voix</div></header>
 
   <!-- 1 PRÉPARER -->
   <section class="view compact" id="v-prep">
@@ -428,7 +428,7 @@ try {
 
 <!-- app logic -->
 <script type="module">
-import { Conversation } from "https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm";
+import { Conversation } from "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm";
 const AGENT = "agent_1501m8gypmc0ef1rjshjw9sxfzsy";
 const $ = id => document.getElementById(id);
 const S = window.TITAN3D = window.TITAN3D || { level: 0, mode: "idle", compact: false };
@@ -921,6 +921,17 @@ const memoryContext = () => {
   return out.slice(-6000);
 };
 
+/* explique en clair pourquoi Djo ne démarre pas */
+const whyFail = raw => {
+  const m = String(raw || "").toLowerCase();
+  if (!m) return "Djo s'est coupé. Réessaie.";
+  if (/quota|credit|crédit|limit|exceed|payment|billing|subscription/.test(m)) return "Djo ne démarre pas : crédits ou abonnement ElevenLabs épuisés. Vérifie ton compte ElevenLabs.";
+  if (/not.?found|404|does not exist|agent.*(id|introuvable)/.test(m)) return "Djo ne démarre pas : agent introuvable dans ElevenLabs.";
+  if (/auth|401|403|forbidden|signed|private|permission/.test(m)) return "Djo ne démarre pas : l'agent ElevenLabs n'est plus public (authentification activée).";
+  if (/network|fetch|failed to|timeout|websocket|livekit|ice|connection/.test(m)) return "Djo ne démarre pas : connexion impossible. Vérifie ton internet et réessaie.";
+  return "Djo ne démarre pas : " + String(raw).slice(0, 160);
+};
+
 /* one Djo session, used by "En ligne" (call mode) and "Djo" (companion) */
 let conv = null, meter = null, kind = null;
 const ui = () => kind === "call" ? { btn: $("liveBtn"), st: $("liveStatus"), idle: "Démarrer Djo" } : { btn: $("tBtn"), st: $("tStatus"), idle: "Parler à Djo" };
@@ -940,7 +951,8 @@ async function start(which) {
   btn.disabled = true; setMode("idle", "Connexion…");
   if (kind === "call") { $("log").innerHTML = ""; $("copyLog").hidden = true; }
   try {
-    await navigator.mediaDevices.getUserMedia({ audio: true });
+    const testMic = await navigator.mediaDevices.getUserMedia({ audio: true });
+    testMic.getTracks().forEach(t => t.stop()); /* libère le micro pour ElevenLabs */
     if (kind === "titan") await startWatch(); else startWatch();
     if (kind === "titan") memStart();
     conv = await Conversation.startSession({
@@ -956,8 +968,8 @@ async function start(which) {
         if (kind === "titan") { contexte_depart().then(t => { try { conv?.sendContextualUpdate(t); } catch {} }); alertsOn(); }
         if (kind === "call") setTimeout(() => { try { conv?.sendUserMessage("MODE APPEL"); addLog("sys", "Mission envoyée à Djo. Lance l'appel sur ton iPhone."); } catch {} }, 2500);
       },
-      onDisconnect: () => stop(true),
-      onError: e => { st.textContent = "Erreur : " + (e?.message || e); },
+      onDisconnect: d => { const raw = d ? (d.message || d.closeReason || (d.context && d.context.reason) || "") : ""; const why = d && (d.reason === "error" || (d.reason === "agent" && raw)) ? whyFail(raw) : ""; stop(true, !!why); if (why) ui().st.textContent = why; },
+      onError: e => { st.textContent = whyFail(e?.message || e); console.error("Djo", e); },
       onModeChange: m => m.mode === "speaking" ? setMode("talk", "Djo parle") : setMode("listen", kind === "call" ? "Djo écoute la ligne" : "Djo t'écoute"),
       onMessage: m => { if (m?.message && m.message !== "MODE APPEL") { addLog(m.source === "ai" ? "ai" : "user", m.message); if (kind === "titan") memLog(m.source === "ai" ? "ai" : "user", m.message); if (m.source === "ai") react(m.message); } }
     });
@@ -965,8 +977,9 @@ async function start(which) {
     if (kind === "titan") { btn.textContent = "⏹️"; $("tLabel").textContent = "Touche pour raccrocher"; $("liveDot").classList.add("on"); $("hudMode").textContent = "En ligne"; } else btn.textContent = "Raccrocher";
     btn.classList.add("stop");
   } catch (e) {
-    st.textContent = e?.name === "NotAllowedError" ? "Autorise le micro pour parler à Djo" : "Impossible de joindre Djo";
+    console.error("Djo", e);
     stop(false, true);
+    st.textContent = e?.name === "NotAllowedError" ? "Autorise le micro pour parler à Djo" : whyFail(e?.message || e?.reason || String(e || ""));
   }
   btn.disabled = false;
 }
