@@ -822,7 +822,23 @@ def main():
         rnb = dict(x["bilan"]["passif"])["Résultat net"]
         assert rn == rnb, (x["id"], rn, rnb)
     M.insert(0, BASES)
-    GLOSS.extend(GLOSS_PLUS); GLOSS.sort(key=lambda g: g[0].lower())
+    import sys; sys.path.insert(0, os.path.dirname(__file__))
+    from credere_plus import EXT, GLOSS2, GMAP
+    for m in M:
+        ext = EXT[m["id"]]
+        assert len(ext) == len(m["lessons"]), (m["id"], len(ext), len(m["lessons"]))
+        for l, e in zip(m["lessons"], ext):
+            assert 0 <= e["c"]["a"] < len(e["c"]["o"]), (m["id"], l["t"])
+            l.update(e)
+    GLOSS.extend(GLOSS_PLUS)
+    G = [[g[0], g[1], GMAP.get(g[0], "")] for g in GLOSS] + GLOSS2
+    seen = set(); GL = []
+    for g in G:
+        if g[0].lower() in seen: continue
+        seen.add(g[0].lower()); GL.append(g)
+    ids = [m["id"] for m in M]
+    assert all((not g[2]) or g[2] in ids for g in GL)
+    GL.sort(key=lambda g: g[0].lower()); GLOSS[:] = GL
     out = {"u": UPDATED, "guide": GUIDE, "levels": LEVELS, "mods": M, "cases": CASES, "ex": EXERCISES, "gloss": GLOSS, "refs": REFS}
     d = os.path.join(os.path.dirname(__file__), "..", "credere", "data")
     os.makedirs(d, exist_ok=True)

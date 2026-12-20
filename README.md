@@ -49,10 +49,11 @@ Esquisses de maisons à partir de la surface, du terrain et des demandes (assist
 
 https://charleslebontoh-cloud.github.io/clb-pharmacies/archi/
 
-## CREDERE · Académie du chargé d'affaires (dossier `credere/`) — version 1.1.0
+## CREDERE · Académie du chargé d'affaires (dossier `credere/`) — version 1.2.0
 
 Appli de formation au métier de chargé d'affaires entreprise, à donner aux stagiaires : 12 modules (bases de la banque : compte, chèque, remise, virement, effets, carte ; métier, états financiers SYSCOHADA, dépouillement, analyse financière, types de crédit, adaptation du crédit, dossier, garanties AUS, réglementation BCEAO, suivi, recouvrement AUPSRVE 2023 et AUPCAP), 45 leçons, 128 questions sur 4 niveaux, une section « Monter un dossier » (11 étapes, check-list des pièces, modèle de note de crédit), test de niveau, examen chronométré, rattrapage ciblé sur les lacunes, leçon du jour, 5 cas pratiques fictifs corrigés, 2 dépouillements guidés, analyse de liasse et 6 calculateurs (amortissement, capacité d'emprunt, TEG et usure, BFR normatif, couverture des garanties, classement des créances).
 
+- **Version 1.2.0** : chaque leçon a un exemple chiffré, des points à retenir et une question de contrôle ; 6 simulateurs intégrés aux leçons (FR/BFR/TN, mentions du chèque, échéance, couverture des échéances, provision d'une créance douteuse, valeur d'une hypothèque) ; dictionnaire de 116 définitions avec recherche sans accents dans toutes les leçons, index alphabétique, mot du jour et cartes de révision ; mots du glossaire soulignés dans les leçons (définition au toucher) ; points d'expérience. Approfondissements dans `tools/credere_plus.py`.
 - **Arène** : compétition chronométrée en temps réel. Le formateur crée une salle (code à 5 caractères), donne le GO, voit les réponses arriver, puis récupère le classement (partage, fichier CSV) et envoie à chaque stagiaire son bilan avec ses cours de rattrapage. Transport : MQTT sur WebSocket via le serveur public HiveMQ (secours : EMQX), sans compte ni clé ; seuls les prénoms et les réponses transitent. Bibliothèque `credere/lib/mqtt.min.js` (MQTT.js 5.18.0, licence MIT).
 - Contenu : `tools/credere_content.py` → `credere/data/content.json` (textes vérifiés le 20 déc. 2026). Cas pratiques et exercices entièrement fictifs.
 - Progression stockée uniquement sur le téléphone.

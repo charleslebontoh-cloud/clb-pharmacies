@@ -96,6 +96,39 @@ nav.nav button.on{color:var(--nv)}nav.nav button.on i{filter:none;opacity:1}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .ans-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:4px}
 .ans-grid span{height:30px;border-radius:8px;display:grid;place-items:center;font:700 12px system-ui;background:#EEF2F6}
+
+.hbtn{width:40px;height:40px;border-radius:13px;border:0;background:#fff;box-shadow:var(--sh);font-size:18px;margin-left:auto}
+.hbtn+.av{margin-left:8px}
+.ex{background:linear-gradient(160deg,#FFFDF6,#FBF3DF);border:1px solid #EFDDAE}
+.ex h4{margin-top:0}
+.keep{background:#0E2A47;color:#fff}.keep h4{color:#E8D29A;margin-top:0}.keep li{font-size:14px;margin:5px 0}
+.gt{border-bottom:1.5px dotted var(--gold);cursor:pointer;color:inherit}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(14,42,71,.25);padding:18px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}.sheet .grab{width:42px;height:5px;border-radius:9px;background:#D8DEE5;margin:-6px auto 12px}
+.veil{position:fixed;inset:0;background:rgba(10,20,35,.35);z-index:65;opacity:0;pointer-events:none;transition:opacity .3s}.veil.on{opacity:1;pointer-events:auto}
+.sim{border:1.5px solid #DCE5EF;background:#F6F9FC}
+.sim h4{margin:0 0 6px;color:var(--nv)}
+.sim input[type=range]{width:100%;accent-color:#2A5C8F}
+.sim .lab{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}
+.hb{height:22px;border-radius:7px;margin:4px 0;display:flex;align-items:center;padding:0 8px;color:#fff;font:700 12px system-ui;transition:width .35s;min-width:46px;white-space:nowrap}
+.chq{position:relative;background:linear-gradient(135deg,#F3F7FB,#E6EEF6);border:1px solid #C9D6E3;border-radius:12px;height:190px;font:12px system-ui;color:#334}
+.chq .z{position:absolute;border:1.5px dashed #9FB3C8;border-radius:6px;padding:2px 5px;cursor:pointer;background:rgba(255,255,255,.6);transition:all .2s}
+.chq .z.on{border-color:var(--ok);background:#E2F3EC;color:var(--ok);font-weight:700}
+.fc{perspective:1000px;height:230px;margin:10px 0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:grid;place-items:center;padding:18px;text-align:center;box-shadow:var(--sh)}
+.fc .f{background:linear-gradient(140deg,#0B2038,#2A5C8F);color:#fff;font:700 24px "Baskerville","Georgia",serif}
+.fc .b{background:#fff;transform:rotateY(180deg);font-size:15px}
+.az{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.az button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;font:700 12px system-ui;color:var(--nv)}
+.az button.on{background:var(--nv);color:#fff}
+mark{background:#F7E7B6;border-radius:3px;padding:0 1px}
+.card .li{animation:rise .35s both}.card .li:nth-child(2){animation-delay:.03s}.card .li:nth-child(3){animation-delay:.06s}.card .li:nth-child(4){animation-delay:.09s}.card .li:nth-child(5){animation-delay:.12s}.card .li:nth-child(n+6){animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.conf{position:fixed;top:-10px;width:9px;height:14px;z-index:80;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.3}}
+.xp{display:inline-block;font:800 11px system-ui;color:#7A5A12;background:#F7EED6;border-radius:999px;padding:3px 9px}
+.prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);margin-top:6px}
 </style>
 </head>
 <body>
@@ -104,6 +137,7 @@ nav.nav button.on{color:var(--nv)}nav.nav button.on i{filter:none;opacity:1}
 <header>
  <img src="icon-192.png" alt="">
  <div class="brand">CREDERE<small>ACADÉMIE DU CHARGÉ D'AFFAIRES</small></div>
+ <button class="hbtn" id="srch" aria-label="Rechercher une définition">🔍</button>
  <button class="av" id="av" aria-label="Mon profil">?</button>
 </header>
 
@@ -115,6 +149,7 @@ nav.nav button.on{color:var(--nv)}nav.nav button.on i{filter:none;opacity:1}
 <section class="sec" id="s-tools"></section>
 <section class="sec" id="s-arena"></section>
 <section class="sec" id="s-me"></section>
+<section class="sec" id="s-dict"></section>
 </main>
 
 <nav class="nav" id="nav">
@@ -125,7 +160,9 @@ nav.nav button.on{color:var(--nv)}nav.nav button.on i{filter:none;opacity:1}
  <button data-s="arena"><i>🏆</i>Arène</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="veil" id="veil"></div><div class="sheet" id="sheet"><div class="grab"></div><div id="sheetc"></div></div>
 <script src="app.js"></script>
+<script src="dyn.js"></script>
 <script src="arene.js"></script>
 </body>
 </html>
