@@ -1,7 +1,7 @@
 /* CREDERE · Académie du chargé d'affaires — logique principale.
    Progression stockée uniquement sur le téléphone (localStorage). */
 "use strict";
-const VERSION = "1.0.1";
+const VERSION = "1.1.0";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = {get:(k,d)=>{try{const v=localStorage.getItem("cre-"+k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("cre-"+k,JSON.stringify(v))}catch(e){}}};
@@ -85,6 +85,7 @@ R.home=()=>{
   <button class="tile" onclick="show('test')"><i>📝</i><b>Tests par niveau</b><span>Débutant à expert, notés sur 20</span></button>
   <button class="tile" onclick="show('dep')"><i>🔎</i><b>Dépouiller une liasse</b><span>Exercices guidés et analyse de tes chiffres</span></button>
   <button class="tile" onclick="show('tools')"><i>🧮</i><b>Calculateurs</b><span>Amortissement, TEG, capacité, BFR</span></button>
+  <button class="tile" onclick="openGuide()"><i>🧭</i><b>Monter un dossier</b><span>Les 11 étapes, la check-list et le modèle de note</span></button>
   <button class="tile" onclick="openCases()"><i>🗂️</i><b>Cas pratiques</b><span>${C.cases.length} dossiers fictifs corrigés</span></button>
   <button class="tile" onclick="show('arena')"><i>🏆</i><b>Arène</b><span>Compétition chronométrée en groupe</span></button>
  </div>
@@ -94,9 +95,10 @@ R.home=()=>{
 /* ---------- COURS ---------- */
 let LTAB="mods";
 R.learn=()=>{
- const tabs=[["mods","Modules"],["cases","Cas pratiques"],["gloss","Glossaire"],["refs","Textes"]];
+ const tabs=[["mods","Modules"],["guide","Monter un dossier"],["cases","Cas pratiques"],["gloss","Glossaire"],["refs","Textes"]];
  let body="";
  if(LTAB==="mods") body=`<div class="card">${C.mods.map(m=>{const b=P.best[m.id];return `<div class="li" onclick="openModule('${m.id}')"><div class="ic">${m.ic}</div><div class="tx"><b>${esc(m.t)}</b><span>${m.lvl} · ${m.lessons.length} leçons · ${m.quiz.length} questions</span></div>${b!=null?`<span class="badge ${b>=14?"ok":"ko"}">${fmt(b,1)}/20</span>`:""}</div>`}).join("")}</div>`;
+ if(LTAB==="guide") body=guideHtml();
  if(LTAB==="cases") body=`<div class="card">${C.cases.map(c=>`<div class="li" onclick="openCase('${c.id}')"><div class="ic">🗂️</div><div class="tx"><b>${esc(c.t)}</b><span>${c.lvl} · ${esc(mod(c.mod).t)}</span></div></div>`).join("")}</div>`;
  if(LTAB==="gloss") body=`<input class="f" id="gq" placeholder="Rechercher un terme (BFR, gage, usure…)"><div class="card" id="glist" style="margin-top:10px"></div>`;
  if(LTAB==="refs") body=`<div class="card">${C.refs.map(r=>`<div class="li" onclick="window.open('${esc(r[1])}','_blank')"><div class="ic">📄</div><div class="tx"><b>${esc(r[0])}</b><span>Texte officiel</span></div></div>`).join("")}</div><div class="note">Contenu vérifié le ${C.u.split("-").reverse().join("/")}. Les règles évoluent : vérifie toujours la dernière version d'un texte avant une décision.</div>`;
@@ -137,6 +139,38 @@ function openCase(cid){
  $("cans").oninput=e=>LS.set("case-"+cid,e.target.value);
  $("csol").onclick=()=>{$("csolb").innerHTML=`<div class="card lesson" style="margin-top:10px"><h4>Corrigé</h4>${c.sol}</div>`;$("csol").remove()};
  CUR="learn";document.querySelectorAll(".sec").forEach(x=>x.classList.toggle("on",x.id==="s-learn"));window.scrollTo(0,0);
+}
+
+
+/* ---------- MONTER UN DOSSIER DE CRÉDIT ---------- */
+function openGuide(){LTAB="guide";show("learn")}
+function guideHtml(){const G=C.guide;return `<div class="card hero"><div class="k">◆ MONTER UN DOSSIER DE CRÉDIT</div><div class="big">${G.steps.length} étapes, du rendez-vous au suivi</div><p>${esc(G.intro)}</p>
+ <div class="row" style="margin-top:10px"><button class="btn g" onclick="openCheck()">Check-list des pièces</button><button class="btn l" onclick="openTpl()">Modèle de note</button></div></div>
+ ${G.steps.map((st,i)=>`<div class="card" onclick="tglStep(${i})" style="cursor:pointer"><div class="row" style="align-items:center"><span class="badge gd" style="flex:none">Étape ${i+1}</span><b style="font-size:15px">${esc(st.t)}</b></div>
+ <div class="mu" style="font-size:13px;margin-top:4px">${esc(st.obj)}</div><div id="gs${i}" style="display:none" class="lesson">
+ <h4>À faire</h4><ul>${st.do.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h4>Les erreurs à éviter</h4><ul>${st.trap.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+ <button class="btn l w" onclick="event.stopPropagation();guideGo('${st.go[1]}')">${esc(st.go[0])} ›</button></div></div>`).join("")}
+ <button class="btn w" onclick="startQuiz({title:'Quiz · montage du dossier',kind:'guide',qs:pickBy(q=>['dossier','adapter','garanties'].includes(q.m),10)})">Quiz sur le montage du dossier</button>`}
+function tglStep(i){const e=$("gs"+i);e.style.display=e.style.display==="none"?"block":"none"}
+function guideGo(g){const a=g.split(":");if(a[0]==="lesson")openLesson(a[1],+a[2]);else if(a[0]==="check")openCheck();else if(a[0]==="dep")show("dep");else if(a[0]==="tool"){show("tools");tool(a[1])}else if(a[0]==="tpl")openTpl()}
+function learnShell(h){CUR="learn";document.querySelectorAll(".sec").forEach(x=>x.classList.toggle("on",x.id==="s-learn"));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s==="learn"));$("s-learn").innerHTML=h;window.scrollTo(0,0)}
+function openCheck(){
+ const K=LS.get("chk",{name:"",d:{}}), all=C.guide.checklist.reduce((n,c)=>n+c[1].length,0), done=Object.values(K.d).filter(Boolean).length;
+ learnShell(`<button class="back" onclick="openGuide()">‹ Monter un dossier</button><h1 class="t">Check-list des pièces</h1>
+ <div class="card"><label class="lb">Dossier d'entraînement (nom fictif)</label><input class="f" id="ckn" value="${esc(K.name)}" placeholder="Ex. Le Bon Pain d'Adjamé">
+ <div class="row" style="align-items:center;margin-top:10px"><div class="bar" style="flex:1"><i style="width:${done/all*100}%"></i></div><b style="flex:none">${done}/${all}</b></div></div>
+ ${C.guide.checklist.map((c,ci)=>`<div class="card"><h3>${esc(c[0])}</h3>${c[1].map((it,ii)=>{const k=ci+"-"+ii;return `<label class="pl" style="cursor:pointer"><span>${esc(it)}</span><input type="checkbox" ${K.d[k]?"checked":""} onchange="ckSet('${k}',this.checked)" style="width:20px;height:20px"></label>`}).join("")}</div>`).join("")}
+ <button class="btn l w" onclick="LS.set('chk',{name:'',d:{}});openCheck()">Vider la check-list</button>
+ <div class="mu" style="font-size:12px;margin:8px 4px">Gardée sur ce téléphone. À utiliser pour s'entraîner, sans données réelles de client.</div>`);
+ $("ckn").onchange=e=>{const k=LS.get("chk",{name:"",d:{}});k.name=e.target.value;LS.set("chk",k)};
+}
+function ckSet(k,v){const K=LS.get("chk",{name:"",d:{}});K.d[k]=v;LS.set("chk",K);openCheck()}
+function openTpl(){
+ learnShell(`<button class="back" onclick="openGuide()">‹ Monter un dossier</button><h1 class="t">Modèle de note de crédit</h1>
+ <div class="mu" style="margin:0 4px 10px">Le plan type à compléter. Copie-le dans ton traitement de texte.</div>
+ <div class="card"><pre id="tplx" style="white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;margin:0">${esc(C.guide.template)}</pre></div>
+ <button class="btn g w" onclick="navigator.clipboard.writeText(C.guide.template).then(()=>toast('Modèle copié'))">Copier le modèle</button>
+ <button class="btn l w" style="margin-top:8px" onclick="openLesson('dossier',1)">Relire la leçon sur la note de crédit</button>`);
 }
 
 /* ---------- TESTS ---------- */

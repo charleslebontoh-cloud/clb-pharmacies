@@ -2,7 +2,7 @@
 """Contenu pédagogique de CREDERE · Académie du chargé d'affaires.
 Cadre : OHADA (AUS 2010, AUPSRVE 2023, AUPCAP 2015, AUDCIF/SYSCOHADA révisé), UMOA/BCEAO.
 Tous les cas pratiques sont fictifs. Génère credere/data/content.json.
-Textes vérifiés le 20 décembre 2026."""
+Textes vérifiés le 20 décembre 2026 (dont le Règlement 15/2002/CM/UEMOA pour le chèque)."""
 import json, os
 
 UPDATED = "2026-12-20"
@@ -619,10 +619,194 @@ REFS = [
  ["Rapport annuel 2025 de la Commission bancaire de l'UMOA", "https://www.cb-umoa.org/sites/default/files/2026-09/Rapport_Annuel_Commission%20Bancaire_2025_0.pdf"],
 ]
 
+
+# ---------------------------------------------------------------- 0. BASES DE LA BANQUE
+BASES = {"id": "bases", "t": "Les bases du métier de banquier", "ic": "🏛️", "lvl": "Débutant",
+ "intro": "Le compte, le chèque, la remise de chèque, le virement, les effets de commerce et la carte : ce que tout banquier doit maîtriser avant de parler crédit.",
+ "lessons": [
+  L("Le compte bancaire", """<p>Tout commence par le <b>compte</b>. Il enregistre les opérations entre la banque et son client : au crédit ce que le client dépose ou reçoit, au débit ce qu'il retire ou paie.</p>
+<ul><li><b>Compte courant</b> : compte des professionnels et des entreprises, qui fait passer leurs recettes et leurs dépenses. Il peut devenir débiteur si la banque l'autorise (facilité de caisse, découvert).</li>
+<li><b>Compte chèque</b> : compte de dépôt des particuliers.</li>
+<li><b>Compte d'épargne</b> (livret) : rémunéré, destiné à mettre de l'argent de côté.</li>
+<li><b>Dépôt à terme</b> (DAT) : somme bloquée pour une durée fixée contre un taux convenu. Un DAT peut être nanti en garantie d'un crédit.</li></ul>
+<p><b>L'ouverture d'un compte</b> obéit à des règles strictes : identification du client et, pour une entreprise, de ses représentants et de ses bénéficiaires effectifs (statuts, RCCM, pièces d'identité, justificatif d'adresse), vérification que le client n'est pas interdit de chéquier, signature d'une <b>convention de compte</b> qui fixe les conditions et les tarifs, recueil des <b>spécimens de signature</b> et des pouvoirs.</p>
+<p>Depuis le 1er octobre 2014, la BCEAO impose aux établissements de crédit de l'UMOA une liste de <b>19 services gratuits</b>, dont l'ouverture et la clôture du compte, le relevé mensuel, les dépôts et retraits d'espèces dans la banque du client, le virement de compte à compte dans la même banque et l'encaissement des chèques tirés sur une banque de l'Union.</p>""", ["compte courant", "DAT", "convention de compte"]),
+  L("Le chèque", """<p>Le chèque est un écrit par lequel une personne, le <b>tireur</b>, donne l'ordre à sa banque, le <b>tiré</b>, de payer une somme à une autre personne, le <b>bénéficiaire</b>. Dans l'UEMOA, il est régi par le <b>Règlement n°15/2002/CM/UEMOA</b> relatif aux systèmes de paiement.</p>
+<p><b>Six mentions obligatoires</b> (art. 48) : le mot « chèque » dans le texte du titre ; l'ordre pur et simple de payer une somme déterminée ; le nom du tiré ; le lieu de paiement ; la date et le lieu de création ; la signature manuscrite du tireur. Sans l'une d'elles, le titre ne vaut pas comme chèque, sauf pour les lieux, que le texte supplée (art. 49).</p>
+<ul><li>Le tiré est forcément un <b>banquier</b> qui détient une provision et a signé une convention de chèque avec le tireur (art. 50).</li>
+<li>Si le montant en lettres diffère du montant en chiffres, <b>les lettres l'emportent</b> (art. 56).</li>
+<li>Le chèque est <b>payable à vue</b> : toute mention contraire est réputée non écrite, et un chèque postdaté se paie le jour où il est présenté (art. 80).</li>
+<li><b>Délais de présentation</b>, à compter de la date d'émission (art. 81) : 8 jours si le chèque est payable au lieu d'émission, 20 jours ailleurs dans le même État, 45 jours dans un autre État de l'Union, 70 jours s'il a été émis hors de l'Union. Passé ces délais, la banque paie quand même si la provision existe (art. 84).</li>
+<li>Le tireur ne peut faire <b>opposition</b> qu'en cas de perte, de vol, d'utilisation frauduleuse ou de procédure collective du porteur, et il doit la confirmer par écrit (art. 84). Une opposition pour un litige commercial n'est pas recevable.</li>
+<li>Si la provision est insuffisante, le porteur peut exiger un <b>paiement partiel</b> (art. 87).</li>
+<li>Le tireur peut demander la <b>certification</b> d'un chèque : la provision est alors bloquée au profit du bénéficiaire (art. 60).</li>
+<li>Celui qui remet un chèque en paiement doit justifier de son identité par une pièce officielle avec photographie (art. 61).</li></ul>""", ["chèque", "mentions obligatoires", "opposition"]),
+  L("Le chèque sans provision", """<p>Émettre un chèque sans provision suffisante est un <b>incident de paiement</b>. La banque tirée doit alors :</p>
+<ol><li>rejeter le chèque et remettre au bénéficiaire une attestation de rejet ;</li>
+<li>adresser au titulaire du compte un avertissement lui laissant <b>30 jours pour régulariser</b>, en payant le chèque ou en constituant une provision bloquée à son profit ;</li>
+<li>déclarer l'incident à la BCEAO.</li></ol>
+<p>Sans régularisation dans le délai, le titulaire est <b>interdit d'émettre des chèques pendant cinq ans</b> (art. 116), sur tous ses comptes et dans toutes ses banques ; il doit restituer ses formules de chèques. Il peut retrouver ce droit plus tôt en payant le chèque et les pénalités prévues par le Règlement.</p>
+<p>La BCEAO tient la <b>Centrale des incidents de paiement</b> (CIP-UEMOA), qui recense les comptes, les incidents et les interdictions. La banque la consulte avant de délivrer un chéquier ou d'accorder un crédit.</p>
+<p>Pour le chargé d'affaires, des chèques rejetés sur le compte d'un client sont un signal d'alerte majeur : ils annoncent souvent une trésorerie à bout de souffle, bien avant le premier impayé de crédit.</p>""", ["sans provision", "CIP", "interdiction bancaire"]),
+  L("La remise de chèque", """<p>Un client qui a reçu un chèque le dépose à sa banque pour encaissement : c'est la <b>remise de chèque</b>. Il remplit un <b>bordereau de remise</b> (numéro de compte, nombre de chèques, montant total) et endosse chaque chèque à l'ordre de sa banque.</p>
+<p>Au guichet, on vérifie avant d'accepter :</p>
+<ul><li>que les mentions obligatoires sont présentes et que le chèque n'est ni raturé ni surchargé ;</li>
+<li>que le bénéficiaire du chèque est bien le titulaire du compte crédité (sinon, il faut un endossement régulier) ;</li>
+<li>que le montant en lettres et en chiffres concorde et que le total du bordereau est juste ;</li>
+<li>que le délai de présentation n'est pas dépassé et que la date n'est pas manifestement erronée ;</li>
+<li>que l'opération est cohérente avec l'activité du client (vigilance LCB-FT).</li></ul>
+<p>Le chèque part ensuite en <b>compensation</b> : dans l'UEMOA, le système <b>SICA-UEMOA</b> échange les chèques entre banques et les règle à J+1 ouvré après la présentation. Un chèque tiré sur la même banque se traite en interne.</p>
+<p>La banque crédite le compte <b>sous réserve d'encaissement</b> (« sauf bonne fin ») : si le chèque revient impayé, elle <b>contre-passe</b> l'écriture, c'est-à-dire qu'elle débite le montant qu'elle avait crédité. Laisser un client utiliser immédiatement des remises non encaissées revient à lui faire crédit.</p>
+<p>Méfie-toi de la <b>cavalerie</b> : des chèques croisés entre comptes amis, remis et tirés en boucle pour créer une trésorerie artificielle. Des remises importantes suivies de rejets répétés doivent t'alerter.</p>""", ["remise de chèque", "compensation", "sauf bonne fin", "cavalerie"]),
+  L("Le virement et le prélèvement", """<p>Le <b>virement</b> transfère des fonds d'un compte à un autre sur ordre du <b>donneur d'ordre</b>, au profit d'un <b>bénéficiaire</b> identifié par ses coordonnées bancaires (RIB). Il ne circule pas de papier entre le payeur et le bénéficiaire, ce qui le rend plus sûr que le chèque.</p>
+<ul><li><b>Virement interne</b> : entre deux comptes de la même banque. Il fait partie des services gratuits.</li>
+<li><b>Virement interbancaire de masse</b> : il passe par <b>SICA-UEMOA</b> et se règle le jour même de la compensation, jusqu'à <b>50 millions de FCFA</b>.</li>
+<li><b>Virement de gros montant</b> : au-delà de 50 millions, il passe par <b>STAR-UEMOA</b>, le système de règlement brut en temps réel de la BCEAO, en service depuis le 25 juin 2004. Le paiement est définitif dès son exécution.</li>
+<li><b>Virement international</b> : hors de l'Union, via les réseaux de banques correspondantes, avec les formalités de la réglementation des changes.</li>
+<li><b>Virement permanent</b> : ordre répété à date fixe (loyer, salaire, épargne).</li></ul>
+<p>Le <b>prélèvement</b> fonctionne dans l'autre sens : le créancier (fournisseur d'eau, d'électricité, assureur, banque prêteuse) demande lui-même le paiement, sur la base d'une autorisation que le débiteur a signée. Les avis de prélèvement se règlent à J+1 dans SICA-UEMOA.</p>
+<p>Pour un crédit, la <b>domiciliation</b> des salaires ou des recettes et le prélèvement automatique des échéances sur le compte sont des sécurités simples et efficaces.</p>""", ["virement", "SICA-UEMOA", "STAR-UEMOA", "prélèvement"]),
+  L("Les effets de commerce et la carte", """<p>Les <b>effets de commerce</b> sont des titres de paiement à échéance, très utilisés entre entreprises :</p>
+<ul><li><b>La lettre de change</b> (ou traite) : le <b>tireur</b> (le fournisseur) ordonne au <b>tiré</b> (son client) de payer une somme à une date fixée, à lui-même ou à un bénéficiaire. Quand le tiré signe son <b>acceptation</b>, il s'engage à payer à l'échéance.</li>
+<li><b>Le billet à ordre</b> : c'est le débiteur, le <b>souscripteur</b>, qui s'engage lui-même à payer à l'échéance.</li></ul>
+<p>Un effet se transmet par <b>endossement</b>. Il peut être garanti par un <b>aval</b>, la signature d'un tiers qui s'engage à payer si le débiteur ne paie pas. S'il n'est pas payé à l'échéance, le porteur fait dresser un <b>protêt</b>, acte qui constate le défaut de paiement. Les effets sont la matière première de l'<b>escompte</b> : la banque avance leur montant avant l'échéance.</p>
+<p><b>La carte bancaire</b> permet de retirer des espèces et de payer chez les commerçants. Une carte de débit est débitée au fil des opérations ; une carte de crédit s'adosse à une ligne de crédit. Dans l'Union, l'interopérabilité entre banques est assurée par le GIM-UEMOA. Le retrait au distributeur de sa propre banque et le paiement par carte dans l'UMOA font partie des services gratuits.</p>""", ["lettre de change", "billet à ordre", "aval", "protêt", "carte"]),
+ ],
+ "quiz": [
+  Q("Combien de mentions obligatoires le chèque comporte-t-il selon le Règlement 15/2002/CM/UEMOA ?", ["4", "5", "6", "8"], 2, "Art. 48 : mot chèque, ordre de payer une somme déterminée, nom du tiré, lieu de paiement, date et lieu de création, signature du tireur.", 1),
+  Q("Montant en chiffres : 1 500 000 ; en lettres : un million cinquante mille. Que paie la banque ?", ["1 500 000", "1 050 000", "Rien, le chèque est nul", "La moyenne des deux"], 1, "Les lettres l'emportent (art. 56).", 1),
+  Q("Un chèque daté du 30 du mois est présenté le 20. La banque :", ["Le refuse jusqu'au 30", "Le paie le jour de la présentation", "Le renvoie au tireur", "Le paie à moitié"], 1, "Le chèque est payable à vue, même postdaté (art. 80).", 2),
+  Q("Délai de présentation d'un chèque émis à Abidjan et payable à Abidjan :", ["8 jours", "20 jours", "45 jours", "70 jours"], 0, "8 jours au lieu d'émission, 20 jours ailleurs dans le même État (art. 81).", 2),
+  Q("Délai de présentation d'un chèque émis à Abidjan et payable à Dakar :", ["8 jours", "20 jours", "45 jours", "70 jours"], 2, "45 jours pour un chèque payable dans un autre État de l'Union (art. 81).", 2),
+  Q("Un client veut faire opposition à un chèque parce que la marchandise livrée est défectueuse. C'est :", ["Possible", "Impossible : l'opposition n'est admise que pour perte, vol, utilisation frauduleuse ou procédure collective du porteur"], 1, "Un litige commercial ne permet pas l'opposition (art. 84).", 3),
+  Q("Après un chèque sans provision, le titulaire dispose de combien de jours pour régulariser avant l'interdiction ?", ["8 jours", "15 jours", "30 jours", "90 jours"], 2, "La banque lui adresse un avertissement qui lui laisse 30 jours.", 2),
+  Q("Durée de l'interdiction d'émettre des chèques faute de régularisation :", ["1 an", "3 ans", "5 ans", "10 ans"], 2, "Cinq ans (art. 116), sauf levée anticipée après paiement du chèque et des pénalités.", 2),
+  Q("Un chèque remis à l'encaissement revient impayé. La banque :", ["Garde la perte", "Contre-passe l'écriture au débit du compte du client", "Poursuit le tireur à la place du client", "Ferme le compte"], 1, "Le crédit avait été fait sauf bonne fin.", 1),
+  Q("Un virement interbancaire de 80 millions de FCFA passe par :", ["SICA-UEMOA", "STAR-UEMOA", "Le chèque de banque", "La CIP"], 1, "Au-delà de 50 millions, les virements passent par STAR-UEMOA, en temps réel.", 3),
+  Q("Dans une lettre de change, qui s'engage par son acceptation ?", ["Le tireur", "Le tiré", "Le bénéficiaire", "La BCEAO"], 1, "Le tiré accepte et s'engage à payer à l'échéance.", 2),
+  Q("Le protêt est :", ["Une garantie donnée par un tiers", "L'acte qui constate le défaut de paiement d'un effet", "Un type de virement", "Un chèque certifié"], 1, "L'aval est la garantie d'un tiers ; le protêt constate l'impayé.", 2),
+  Q("Lequel fait partie des 19 services bancaires gratuits imposés par la BCEAO depuis le 1er octobre 2014 ?", ["Les frais de dossier d'un crédit", "Le relevé de compte mensuel", "La caution de marché", "L'escompte"], 1, "Ouverture, relevé mensuel, virement interne, encaissement des chèques de l'Union, notamment.", 2),
+  Q("Des remises de chèques importantes entre deux sociétés amies, suivies de rejets répétés, doivent faire penser à :", ["Une bonne activité", "De la cavalerie (chèques croisés)", "Une erreur de la compensation", "Un virement permanent"], 1, "La cavalerie crée une trésorerie artificielle : c'est un risque de fraude et de perte.", 3),
+ ]}
+
+GUIDE = {
+ "intro": "Le montage d'un dossier de crédit, du premier rendez-vous jusqu'au suivi après décaissement. Chaque étape dit ce qu'il faut faire, les pièces à réunir et les erreurs à éviter.",
+ "steps": [
+  {"t": "Accueillir la demande et qualifier le besoin", "obj": "Comprendre ce que le client veut vraiment financer.",
+   "do": ["Faire raconter l'entreprise, son activité, ses clients et le projet.", "Poser les quatre questions : pourquoi, combien, pour combien de temps, avec quoi remboursera-t-on ?", "Classer le besoin : exploitation, investissement, restructuration ou opération ponctuelle.", "Noter l'ancienneté de la relation, les flux confiés et les incidents connus."],
+   "trap": ["Prendre la demande au mot sans chercher le besoin réel.", "Promettre un accord au premier rendez-vous."], "go": ["Leçon : du besoin exprimé au besoin réel", "lesson:adapter:0"]},
+  {"t": "Vérifier l'éligibilité et la conformité", "obj": "Écarter tout de suite ce qui ne peut pas passer.",
+   "do": ["Identifier l'entreprise, ses dirigeants et ses bénéficiaires effectifs.", "Consulter la Centrale des incidents de paiement et le Bureau d'information sur le crédit.", "Vérifier les fichiers internes (incidents, contentieux) et les listes de sanctions.", "Confronter la demande à la politique de crédit de la banque (secteurs, montants, délégations)."],
+   "trap": ["Monter tout le dossier avant de découvrir une interdiction bancaire ou un contentieux."], "go": ["Leçon : le chèque sans provision et la CIP", "lesson:bases:2"]},
+  {"t": "Réunir les pièces", "obj": "Avoir un dossier complet avant d'analyser.",
+   "do": ["Remettre au client la liste des pièces en une seule fois.", "Cocher les pièces reçues dans la check-list.", "Vérifier que les états financiers sont signés, déposés et, si nécessaire, certifiés."],
+   "trap": ["Accepter un « bilan banque » différent du bilan fiscal.", "Laisser une pièce clé « pour plus tard » sans réserve écrite."], "go": ["Ouvrir la check-list des pièces", "check"]},
+  {"t": "Visiter l'entreprise", "obj": "Confronter les chiffres à la réalité.",
+   "do": ["Voir les locaux, l'outil de production, les stocks, les véhicules.", "Rencontrer si possible le responsable financier ou le comptable.", "Prendre des notes datées et quelques photos avec l'accord du client."],
+   "trap": ["Faire la visite après la décision.", "Se contenter du bureau du dirigeant."], "go": ["Leçon : connaître son client", "lesson:metier:1"]},
+  {"t": "Analyser les états financiers", "obj": "Mesurer l'activité, la rentabilité, la structure et la trésorerie sur trois ans.",
+   "do": ["Faire les contrôles de cohérence.", "Retraiter : comptes courants bloqués, crédit-bail, effets escomptés, non-valeurs.", "Calculer SIG, CAF, FR, BFR, TN et les ratios clés.", "Expliquer chaque évolution importante."],
+   "trap": ["Calculer des ratios sur une liasse non vérifiée.", "Recopier les chiffres sans les commenter."], "go": ["S'entraîner au dépouillement", "dep"]},
+  {"t": "Construire le montage", "obj": "Proposer le bon produit, au bon montant, sur la bonne durée.",
+   "do": ["Choisir le produit adapté au besoin.", "Fixer le montant à partir du besoin chiffré, moins l'apport.", "Caler la durée, le différé et l'échéancier sur la vie du bien et sur les rentrées du client.", "Fixer le prix et vérifier que le TEG reste sous le taux de l'usure."],
+   "trap": ["Financer de l'investissement avec un découvert.", "Imposer des échéances mensuelles à une activité saisonnière."], "go": ["Calculer le TEG", "tool:teg"]},
+  {"t": "Mesurer la capacité de remboursement", "obj": "Prouver que le crédit se rembourse avec l'activité.",
+   "do": ["Projeter la CAF avec le nouveau crédit.", "Calculer la couverture des échéances et le ratio dettes financières sur CAF.", "Tester un scénario dégradé : baisse de 15 à 20 % du chiffre d'affaires, retard d'encaissement."],
+   "trap": ["Ne raisonner que sur le prévisionnel du client."], "go": ["Calculer la capacité d'emprunt", "tool:cap"]},
+  {"t": "Choisir et évaluer les garanties", "obj": "Limiter la perte si tout va mal.",
+   "do": ["Choisir des garanties cohérentes avec le crédit (gage du bien financé, nantissement du marché, hypothèque, caution).", "Évaluer en valeur de réalisation, après décote, et vérifier le rang.", "Prévoir les formalités : mention manuscrite, inscription au RCCM, inscription au livre foncier, assurances."],
+   "trap": ["Prêter sur la garantie au lieu de prêter sur la capacité.", "Accepter un terrain sans titre foncier en hypothèque."], "go": ["Calculer la couverture des garanties", "tool:gar"]},
+  {"t": "Rédiger la note de crédit", "obj": "Convaincre le comité en deux minutes de lecture.",
+   "do": ["Commencer par une synthèse d'une demi-page.", "Suivre le plan type et relier chaque chiffre à une conclusion.", "Lister les risques et ce qui les atténue.", "Terminer par un avis motivé et des conditions précises."],
+   "trap": ["Une note descriptive sans avis.", "Des conditions floues comme « garanties d'usage »."], "go": ["Ouvrir le modèle de note", "tpl"]},
+  {"t": "Passer en comité et mettre en place", "obj": "Obtenir la décision et la transformer en crédit bien sécurisé.",
+   "do": ["Anticiper les questions du comité et préparer les réponses chiffrées.", "Notifier par écrit la décision et les conditions au client.", "Lever les conditions suspensives, signer les contrats, prendre et inscrire les garanties.", "Décaisser sur justificatifs, de préférence au fournisseur."],
+   "trap": ["Décaisser avant l'inscription des garanties.", "Oublier de paramétrer les dates de renouvellement des inscriptions."], "go": ["Leçon : mise en place et décaissement", "lesson:dossier:3"]},
+  {"t": "Suivre le crédit", "obj": "Voir venir les difficultés avant l'impayé.",
+   "do": ["Suivre les mouvements du compte, les échéances et les covenants.", "Faire la revue annuelle avec les nouveaux états financiers.", "Appeler le client le jour même du premier retard."],
+   "trap": ["Attendre 90 jours pour réagir."], "go": ["Leçon : les signaux d'alerte", "lesson:suivi:0"]},
+ ],
+ "checklist": [
+  ["Juridique", ["Statuts à jour", "Extrait RCCM récent", "Procès-verbal de nomination des dirigeants et pouvoirs", "Pièces d'identité des dirigeants", "Identification des bénéficiaires effectifs", "Déclaration fiscale d'existence"]],
+  ["Financier", ["États financiers des 3 derniers exercices avec notes annexes", "Attestation de dépôt des états financiers", "Rapport du commissaire aux comptes (si obligatoire)", "Situation intermédiaire récente", "Relevés bancaires de toutes les banques sur 6 à 12 mois", "État des engagements dans les autres banques", "Balance âgée des clients et des fournisseurs"]],
+  ["Projet", ["Demande écrite du client", "Devis ou factures pro forma", "Contrats, marchés ou bons de commande", "Prévisionnel et plan de trésorerie", "Étude de faisabilité (gros investissement)"]],
+  ["Fiscal et social", ["Attestation de régularité fiscale", "Attestation CNPS"]],
+  ["Garanties", ["Titre foncier et état foncier récent", "Rapport d'expertise du bien", "Cartes grises ou factures du matériel", "Accord écrit des cautions et justificatifs de leur patrimoine", "Polices d'assurance"]],
+  ["Contrôles banque", ["Consultation de la Centrale des incidents de paiement", "Consultation du Bureau d'information sur le crédit", "Vérification des fichiers internes et des listes de sanctions", "Compte rendu de visite"]],
+ ],
+ "template": """NOTE DE CRÉDIT
+
+1. SYNTHÈSE
+Client : 
+Demande : (produit, montant, durée, différé)
+Objet : 
+Avis : FAVORABLE / FAVORABLE SOUS CONDITIONS / DÉFAVORABLE
+Conditions essentielles : 
+
+2. PRÉSENTATION DU CLIENT
+Historique, forme juridique, capital, actionnariat :
+Dirigeants et bénéficiaires effectifs :
+Activité, produits, marché, principaux clients et fournisseurs :
+Relation bancaire : ancienneté, flux confiés, encours, incidents, rentabilité :
+
+3. OBJET ET BESOIN
+Ce qui est financé et pourquoi ce montage :
+Plan de financement (coût du projet, apport, crédit) :
+
+4. ANALYSE FINANCIÈRE (3 exercices)
+Activité et rentabilité (CA, VA, EBE, résultat net, CAF) :
+Structure (fonds propres, autonomie, endettement) :
+Équilibre et trésorerie (FR, BFR, TN, délais clients et fournisseurs) :
+Retraitements effectués :
+
+5. CAPACITÉ DE REMBOURSEMENT
+Échéances projetées avec le nouveau crédit :
+Couverture des échéances par la CAF / dettes financières sur CAF :
+Scénario dégradé :
+
+6. GARANTIES
+Nature, valeur, décote, rang, formalités, assurances :
+Taux de couverture :
+
+7. RISQUES ET ATTÉNUANTS
+Principaux risques :
+Ce qui protège la banque :
+
+8. CONFORMITÉ ET RÉGLEMENTATION
+Identification du client et des bénéficiaires effectifs :
+Consultation CIP et BIC :
+Respect de la division des risques et des limites internes :
+TEG et taux de l'usure :
+
+9. AVIS MOTIVÉ ET CONDITIONS
+Avis :
+Conditions suspensives (avant décaissement) :
+Conditions de fonctionnement :
+Engagements du client (covenants) :
+"""}
+
+GLOSS_PLUS = [
+ ["Aval", "Engagement d'un tiers de payer un effet de commerce si le débiteur ne paie pas."],
+ ["Billet à ordre", "Effet par lequel le débiteur (souscripteur) s'engage à payer une somme à une échéance."],
+ ["Chèque", "Ordre écrit du tireur à sa banque (le tiré) de payer une somme à vue (Règlement 15/2002/CM/UEMOA)."],
+ ["CIP-UEMOA", "Centrale des incidents de paiement de la BCEAO : recense les incidents et les interdictions d'émettre des chèques."],
+ ["Contre-passation", "Annulation au débit d'une écriture créditée sauf bonne fin, quand le chèque ou l'effet revient impayé."],
+ ["Endossement", "Signature au dos d'un chèque ou d'un effet qui le transmet à une autre personne."],
+ ["Lettre de change", "Effet par lequel le tireur ordonne au tiré de payer une somme à une échéance ; le tiré s'engage en l'acceptant."],
+ ["Prélèvement", "Paiement demandé par le créancier sur la base d'une autorisation signée par le débiteur."],
+ ["Protêt", "Acte qui constate le défaut de paiement d'un effet de commerce."],
+ ["Remise de chèque", "Dépôt d'un chèque reçu sur son compte pour encaissement, avec un bordereau, crédité sauf bonne fin."],
+ ["SICA-UEMOA", "Système de compensation des paiements de masse : chèques, effets, prélèvements et virements jusqu'à 50 millions de FCFA."],
+ ["STAR-UEMOA", "Système de règlement brut en temps réel de la BCEAO, pour les virements de gros montants (plus de 50 millions de FCFA)."],
+ ["Virement", "Transfert de fonds d'un compte à un autre sur ordre du donneur d'ordre."],
+]
+
 LEVELS = ["Débutant", "Intermédiaire", "Confirmé", "Expert"]
 
 
 def main():
+    for st in GUIDE["steps"]:
+        assert st["go"][1].split(":")[0] in ("lesson","check","dep","tool","tpl"), st["t"]
     # contrôle de cohérence du contenu
     for m in M:
         for i, q in enumerate(m["quiz"]):
@@ -637,7 +821,9 @@ def main():
         rn = sum(v for _, v in x["cr"])
         rnb = dict(x["bilan"]["passif"])["Résultat net"]
         assert rn == rnb, (x["id"], rn, rnb)
-    out = {"u": UPDATED, "levels": LEVELS, "mods": M, "cases": CASES, "ex": EXERCISES, "gloss": GLOSS, "refs": REFS}
+    M.insert(0, BASES)
+    GLOSS.extend(GLOSS_PLUS); GLOSS.sort(key=lambda g: g[0].lower())
+    out = {"u": UPDATED, "guide": GUIDE, "levels": LEVELS, "mods": M, "cases": CASES, "ex": EXERCISES, "gloss": GLOSS, "refs": REFS}
     d = os.path.join(os.path.dirname(__file__), "..", "credere", "data")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "content.json"), "w", encoding="utf-8") as f:
