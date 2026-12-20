@@ -1,7 +1,7 @@
 /* CREDERE · Académie du chargé d'affaires — logique principale.
    Progression stockée uniquement sur le téléphone (localStorage). */
 "use strict";
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = {get:(k,d)=>{try{const v=localStorage.getItem("cre-"+k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("cre-"+k,JSON.stringify(v))}catch(e){}}};
@@ -29,7 +29,7 @@ const R={};
 async function load(){
  $("sp-v").textContent="Version "+VERSION;
  try{const r=await fetch("data/content.json",{cache:"no-store"});C=await r.json();LS.set("c",C)}catch(e){C=LS.get("c",null)}
- setTimeout(()=>$("splash").classList.add("hide"),900);
+ setTimeout(()=>$("splash").classList.add("hide"),1600);
  if(!C){$("s-home").innerHTML='<div class="card">Connexion nécessaire au premier lancement.</div>';return}
  C.mods.forEach(m=>m.quiz.forEach((q,k)=>QB.push(Object.assign({m:m.id,k,id:m.id+":"+k},q))));
  C.mods.forEach(m=>m.lessons.forEach((l,i)=>LZ.push({m:m.id,i})));
