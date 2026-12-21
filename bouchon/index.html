@@ -284,7 +284,7 @@ h3.s{color:#7A1628}
 
 <script>
 "use strict";
-const VERSION="1.2.0";
+const VERSION="1.2.1";
 const NOUVEAUTES="Version 1.2.0 : thème clair, tableau de bord animé (jauges, carte de rentabilité, courbe de retour sur investissement), partage de l'appli et des fiches, photo modifiable depuis ton téléphone, vins marqués livrés, spiritueux vendus à l'unité.";
 const KEY="bdl.data.v1";
 
@@ -538,7 +538,7 @@ const COL={rouge:"#8E1B2E",blanc:"#D9B95A",rose:"#E59A9A",whisky:"#B5762B",vermo
 const PAL=["#C9A24A","#8E1B2E","#E8CF8A","#B5762B","#E59A9A","#6E2B3A","#D9B76A","#A8433F","#F1DC9C","#5A1A24","#C85C46","#9C7A3C","#E6D58E"];
 function chartDefaults(){if(!window.Chart)return;const D=Chart.defaults;D.color="#6F5C4E";D.font.family="Montserrat, system-ui, sans-serif";D.font.size=11;D.borderColor="rgba(43,27,24,.07)";
  const T=D.plugins.tooltip;T.backgroundColor="rgba(255,253,249,.97)";T.borderColor="rgba(142,100,32,.35)";T.borderWidth=1;T.titleColor="#7A1628";T.bodyColor="#2B1B18";T.padding=10;T.cornerRadius=10;T.boxPadding=4;
- D.plugins.legend.labels.boxWidth=10;D.plugins.legend.labels.usePointStyle=true;D.animation={duration:1400,easing:"easeOutQuart"};
+ D.plugins.legend.labels.boxWidth=10;D.plugins.legend.labels.usePointStyle=true;if(D.animation){D.animation.duration=1400;D.animation.easing="easeOutQuart";}
  if(!chartDefaults.done&&Chart.register){Chart.register({id:"centre",afterDraw(c){const o=c.options.plugins&&c.options.plugins.centre;if(!o||!o.t)return;const {ctx,chartArea:a}=c;ctx.save();ctx.textAlign="center";ctx.fillStyle="#7A1628";ctx.font="700 22px 'Cormorant Garamond', serif";ctx.fillText(o.t,(a.left+a.right)/2,(a.top+a.bottom)/2+(o.dy||6));ctx.restore()}});chartDefaults.done=true}}
 function grad(c,from,to,horiz){const ch=c&&c.chart;if(!ch||!ch.ctx)return from;const ctx=ch.ctx,a=ch.chartArea;if(!a||!isFinite(a.left)||a.right<=a.left||a.bottom<=a.top)return from;const g=horiz?ctx.createLinearGradient(a.left,0,a.right,0):ctx.createLinearGradient(0,a.bottom,0,a.top);g.addColorStop(0,from);g.addColorStop(1,to);return g}
 const stagger=(base)=>({duration:1300,easing:"easeOutQuart",delay:c=>c&&c.type==="data"?c.dataIndex*(base||90)+c.datasetIndex*60:0});
