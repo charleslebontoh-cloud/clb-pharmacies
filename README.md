@@ -20,7 +20,7 @@ Toutes les applis suivent le format **MAJEURE.MINEURE.CORRECTIF** (ex. 7.1.2), a
 - **MAJEURE** (7.1.0 → 8.0.0) : refonte complète.
 Le nom du cache du service worker (sw.js) change à chaque version publiée.
 
-## Bouchon de Liège · Suivi des arrivages (dossier `bouchon/`) — version 1.1.0
+## Bouchon de Liège · Suivi des arrivages (dossier `bouchon/`) — version 1.2.0
 
 Suivi des vins et spiritueux importés pour Bouchon de Liège : stock par produit et par lot, envois et transport, coût de revient par bouteille (achat, plus la part du transitaire répartie au litre ou à la bouteille ; ni douane ni autres frais), prix d'achat relevés en France quand le ticket manque, saisie des cartons mise en avant, prix de vente proposés à Abidjan (bouteille et carton, détail et gros, repères relevés chez Carrefour Côte d'Ivoire et sur Jiji), ventes au carton ou à la bouteille, carte des vins avec photos réelles des bouteilles et graphiques.
 - Les fiches produits sont dans la page ; les chiffres d'achat ne sont pas publiés dans le dépôt : ils arrivent par un lien de transfert (`#d=`) et restent sur le téléphone (localStorage). Export JSON et CSV dans Réglages.
