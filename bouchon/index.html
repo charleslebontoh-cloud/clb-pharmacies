@@ -326,7 +326,7 @@ function load(){
  d.settings={...DEFAUTS,...(d.settings||{})};
  d.produits=d.produits||[];d.lots=d.lots||[];d.envois=d.envois||[];d.ventes=d.ventes||[];
  CATALOGUE.forEach(c=>{const p=d.produits.find(p=>p.id===c.id);if(!p){d.produits.push(JSON.parse(JSON.stringify(c)));return}
-  p.web=c.web||null;if(p.id==="rosato"&&p.degre==="14,4 %")p.degre=c.degre});
+  p.web=c.web||null;if(p.id==="rosato"&&p.degre==="14,4 %")p.degre=c.degre;if(p.id==="grants"&&p.infos==="Format 1 L à confirmer sur l'étiquette.")p.infos=c.infos});
  delete d.settings.douaneMode;delete d.settings.douaneTaux;
  return d;
 }
