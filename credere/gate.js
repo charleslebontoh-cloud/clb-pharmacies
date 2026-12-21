@@ -73,7 +73,7 @@ const Gate = (() => {
  function status() {
   const p = promo(); if (!p) return null;
   const rd = {}; C.mods.forEach(m => { const n = nread(m.id); if (n) rd[m.id] = n; });
-  return { pid: p.pid, name: p.name, v: VERSION, rd, done: P.done, gate: P.gate, at: Date.now() };
+  return { pid: p.pid, name: p.name, j: p.j, v: VERSION, rd, done: P.done, gate: P.gate, at: Date.now() };
  }
  let pushT = null;
  function pushStatus() {
@@ -94,9 +94,11 @@ const Gate = (() => {
   if (parts[1] === "res") { const p = promo(); if (!p || p.code !== code || parts[2] !== p.pid) return; gotResults(d.res || {}); return; }
   if (parts[1] === "st" && admin()) {
    const prev = (TP[code] || {})[d.pid];
+   d.first = (prev && prev.first) || d.j || Date.now();
    (TP[code] = TP[code] || {})[d.pid] = d; LS.set("tp_" + code, TP[code]);
    alerts(code, prev, d);
-   if (CUR === "test" && VIEW && VIEW.code === code) drawPromo();
+   if (CUR === "test" && VIEW && VIEW.code === code && document.querySelector("#s-test #pm")) drawPromo();
+   else if (CUR === "test" && document.querySelector("#s-test #ptl")) drawAdmin();
   }
  }
  function invite(mid) {
@@ -161,7 +163,7 @@ const Gate = (() => {
   if (!/^[A-Z]{4}[12]$/.test(code)) { toast("Code invalide"); return; }
   if (!name) { toast("Indique ton prénom"); return; }
   const old = promo();
-  LS.set("promo", { code, name, pid: old && old.code === code ? old.pid : rid() });
+  LS.set("promo", { code, name, pid: old && old.code === code ? old.pid : rid(), j: old && old.code === code && old.j ? old.j : Date.now() });
   P.name = P.name || name; save(); unsheet();
   GO = {}; LS.set("go", GO);
   ensure(+code.slice(-1) - 1).then(() => { subscribeAll(); pushStatus(); }).catch(() => toast("Pas de connexion, ton avancement partira plus tard"));
@@ -329,7 +331,7 @@ const Gate = (() => {
    return `<div class="li" onclick="Gate.openPromo('${p.code}')"><div class="ic">👥</div><div class="tx"><b>${esc(p.title)}</b><span>${ts.length} stagiaire(s) · ${m.ic} ${esc(m.t)} : ${dn}/${ts.length} ont terminé</span></div>${ts.length && dn === ts.length && !((p.go || {})[m.id]) ? '<span class="badge gd">Test à lancer</span>' : ""}</div>`; }).join("");
   $("av").textContent = (P.name || "F").slice(0, 1).toUpperCase();
   $("s-home").innerHTML = `<h1 class="t">${P.name ? "Bonjour " + esc(P.name) : "Espace formateur"}</h1><div class="mu" style="margin:0 4px">Tu suis tes stagiaires et tu lances leurs tests de fin de module.</div>
-  <div class="card hero" style="margin-top:12px"><div class="k">◆ ESPACE FORMATEUR</div><div class="big">${t.length} promotion(s)</div><p>${al.length ? esc(al[0].t) : "Aucune alerte pour l'instant."}</p><button class="btn g w" style="margin-top:10px" onclick="show('test')">Suivre mes stagiaires</button></div>
+  <div class="card hero" style="margin-top:12px"><div class="k">◆ ESPACE FORMATEUR</div><div class="big">${allTrainees().filter(x => !x.out).length} stagiaire(s) inscrit(s)</div><p>${t.length} promotion(s). ${al.length ? esc(al[0].t) : "Aucune alerte pour l'instant."}</p><button class="btn g w" style="margin-top:10px" onclick="show('test')">Suivre mes stagiaires</button></div>
   ${t.length ? `<h2>Mes promotions</h2><div class="card">${rows}</div>` : `<div class="card"><h3>Première étape</h3><div class="mu" style="font-size:13.5px">Crée ta promotion pour obtenir son code et son code QR.</div><button class="btn w" style="margin-top:10px" onclick="show('test')">Créer ma promotion</button></div>`}
   ${al.length ? `<h2>Dernières alertes</h2><div class="card">${al.slice(0, 5).map(a => `<div class="pl"><span>${a.big ? "🔔 " : ""}${esc(a.t)}</span></div>`).join("")}</div>` : ""}
   <h2>Outils du formateur</h2><div class="tiles">
@@ -339,6 +341,21 @@ const Gate = (() => {
    <button class="tile" onclick="show('tools')"><i>🧮</i><b>Calculateurs</b><span>Échéancier, TEG, BFR, garanties</span></button></div>`;
  }
  function savePromo(p) { const t = tpromos().map(x => x.code === p.code ? p : x); LS.set("tpromos", t); }
+ function allTrainees() {
+  const rows = [];
+  tpromos().forEach(p => Object.values(TP[p.code] || LS.get("tp_" + p.code, {})).forEach(s => rows.push({ s, p, out: (p.out || []).includes(s.pid) })));
+  return rows.sort((a, b) => a.s.name.localeCompare(b.s.name));
+ }
+ function allList() {
+  const rows = allTrainees();
+  if (!rows.length) return `<div class="card"><div class="mu" style="font-size:13.5px">Aucun stagiaire inscrit pour l'instant.</div></div>`;
+  const d = t => t ? new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "–";
+  return `<div class="card">${rows.map(({ s, p, out }) => {
+   const v = C.mods.filter(m => s.gate && s.gate[m.id] && s.gate[m.id].ok).length, cm = C.mods.find(m => !(s.gate && s.gate[m.id] && s.gate[m.id].ok));
+   const L = cm ? cm.lessons.length : 0, r = cm ? ((s.rd || {})[cm.id] || 0) : 0;
+   return `<div class="li" onclick="Gate.openPromo('${p.code}')" style="${out ? "opacity:.5" : ""}"><div class="ic">👤</div><div class="tx"><b>${esc(s.name)}${out ? " (retiré)" : ""}</b><span>${esc(p.title)} · inscrit le ${d(s.j || s.first)}<br>${v}/${C.mods.length} modules validés${cm ? ` · en cours : ${cm.ic} ${esc(cm.t)} (${r}/${L} leçons)` : " · parcours terminé"}</span></div></div>`;
+  }).join("")}</div>`;
+ }
  function drawAdmin() {
   const t = tpromos(), al = LS.get("alerts", []);
   $("s-test").innerHTML = `<h1 class="t">Mes stagiaires</h1>
@@ -346,6 +363,7 @@ const Gate = (() => {
   ${t.length ? "" : `<div class="note" style="margin-bottom:10px">Commence par créer ta promotion : tu obtiendras son code, son code QR et les boutons pour l'envoyer à tes stagiaires.</div>`}
   <div class="card"><h3>Créer une promotion</h3><label class="lb">Nom</label><input class="f" id="ptl" placeholder="Ex. Stagiaires janvier 2027"><button class="btn w" style="margin-top:10px" onclick="Gate.createPromo()">Créer et obtenir le code</button></div>
   ${t.length ? `<h2>Mes promotions</h2><div class="card">${t.map(p => { const n = Object.keys(LS.get("tp_" + p.code, {})).filter(x => !(p.out || []).includes(x)).length; return `<div class="li" onclick="Gate.openPromo('${p.code}')"><div class="ic">👥</div><div class="tx"><b>${esc(p.title)}</b><span>Code ${p.code} · ${n} stagiaire(s)</span></div></div>`; }).join("")}</div>` : ""}
+  <h2>Tous les stagiaires inscrits (${allTrainees().filter(x => !x.out).length})</h2>${allList()}
   ${al.length ? `<h2>Dernières alertes</h2><div class="card">${al.slice(0, 8).map(a => `<div class="pl"><span>${a.big ? "🔔 " : ""}${esc(a.t)}</span><small class="mu">${new Date(a.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></div>`).join("")}</div>` : ""}
   <h2>Partager l'appli</h2>${shareBox("qa", APP(), "Découvre CREDERE, l'appli de formation au métier de chargé d'affaires : " + APP(), "CREDERE")}
   <div class="card"><h3>Alertes sur ce téléphone</h3><div class="mu" style="font-size:13px">Les alertes arrivent quand l'appli est ouverte ou vient d'être mise en arrière-plan.</div><button class="btn l w" style="margin-top:8px" onclick="Gate.askNotif()">Autoriser les notifications</button></div>
@@ -512,6 +530,36 @@ const Gate = (() => {
   push("show", [CUR]);
  }
 
+ /* ---------- installer l'appli ---------- */
+ let DEFER = null;
+ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); DEFER = e; if (CUR === "home" && C) R.home(); });
+ window.addEventListener("appinstalled", () => { DEFER = null; LS.set("installed", true); toast("CREDERE est installée sur ton téléphone"); if (CUR === "home") R.home(); });
+ const UA = navigator.userAgent || "", isAndroid = /android/i.test(UA), isIOS = /iphone|ipad|ipod/i.test(UA) || (/macintosh/i.test(UA) && navigator.maxTouchPoints > 1);
+ const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(UA);
+ const standalone = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+ const canInstall = () => !standalone() && !LS.get("installed", false) && (isAndroid || isIOS || !!DEFER);
+ function installCard() {
+  if (!canInstall()) return "";
+  return `<div class="card inst"><div class="row" style="align-items:center"><img src="icon-192.png" alt="" style="width:46px;height:46px;border-radius:12px;flex:none"><div><b>Installer l'application</b><div class="mu" style="font-size:13px">${isIOS ? "Ajoute CREDERE à ton écran d'accueil, comme une vraie appli." : "CREDERE sur ton écran d'accueil, en plein écran, même sans réseau pour les cours."}</div></div></div>
+   <button class="btn g w" style="margin-top:10px" onclick="Gate.install()">📲 Installer l'application</button></div>`;
+ }
+ async function install() {
+  if (DEFER) {
+   const e = DEFER; DEFER = null;
+   try { e.prompt(); const r = await e.userChoice; if (r && r.outcome === "accepted") { LS.set("installed", true); toast("Installation en cours"); } else toast("Installation annulée"); } catch (x) { installHelp(); }
+   if (CUR === "home") R.home(); return;
+  }
+  installHelp();
+ }
+ function installHelp() {
+  let h;
+  if (isIOS) h = `<ol><li>Ouvre ce lien dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li></ol>`;
+  else h = `${inApp ? `<div class="warnbox">Tu as ouvert le lien depuis une autre appli (WhatsApp, Facebook…). Touche d'abord <b>⋮</b> puis <b>Ouvrir dans Chrome</b>.</div>` : ""}
+   <p><b>Avec Chrome</b></p><ol><li>Touche <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l'application</b> (ou <b>Ajouter à l'écran d'accueil</b>).</li><li>Confirme avec <b>Installer</b>.</li></ol>
+   <p><b>Avec Samsung Internet</b></p><ol><li>Touche <b>≡</b> en bas à droite.</li><li>Choisis <b>Ajouter la page à</b>, puis <b>Écran d'accueil</b>.</li></ol>`;
+  sheet(`<h3>📲 Installer CREDERE</h3>${h}<p class="mu" style="font-size:13px">L'icône CREDERE apparaît ensuite avec tes autres applis. Ta progression reste la même.</p><button class="btn w" onclick="unsheet()">D'accord</button>`);
+ }
+
  /* ---------- branchements dans l'appli ---------- */
  function hook() {
   if (!P.gateInit) { C.mods.forEach(m => { if ((P.best[m.id] || 0) >= PASS) P.gate[m.id] = { ok: true, sc: P.best[m.id], d: dayKey(), old: 1 }; if (complete(m.id)) P.done[m.id] = P.done[m.id] || dayKey(); }); P.gateInit = 1; save(); }
@@ -560,7 +608,7 @@ const Gate = (() => {
   };
   const _home = R.home;
   R.home = () => {
-   if (admin()) { adminHome(); return; }
+   if (admin()) { adminHome(); const ic = installCard(); if (ic) { const d = document.createElement("div"); d.innerHTML = ic; const h = $("s-home").querySelector("h2"); $("s-home").insertBefore(d, h); } return; }
    _home();
    const box = document.createElement("div");
    const p = promo(), cm = curMod();
@@ -574,6 +622,7 @@ const Gate = (() => {
    }
    const s = $("s-home"), first = s.querySelector(".card");
    if (first) s.insertBefore(box, first.nextSibling); else s.appendChild(box);
+   const ic = installCard(); if (ic) { const d = document.createElement("div"); d.innerHTML = ic; s.insertBefore(d, box); }
   };
   const _me = R.me;
   R.me = () => {
@@ -582,6 +631,7 @@ const Gate = (() => {
    c.innerHTML = admin() ? `<div class="card"><h3>Espace formateur</h3><div class="mu" style="font-size:13.5px">Activé sur ce téléphone.</div><button class="btn w" style="margin-top:10px" onclick="show('test')">Ouvrir</button></div>`
     : `<div class="card"><h3>Ma promotion</h3>${promo() ? `<div class="pl"><span>Code</span><b>${esc(promo().code)}</b></div><div class="pl"><span>Nom affiché</span><b>${esc(promo().name)}</b></div>` : '<div class="mu" style="font-size:13.5px">Pas encore rejointe.</div>'}<button class="btn l w" style="margin-top:8px" onclick="Gate.joinSheet(${promo() ? `'${promo().code}'` : ""})">${promo() ? "Changer de promotion" : "Rejoindre ma promotion"}</button></div>
      <details class="card"><summary><b>Espace formateur</b></summary><div class="mu" style="font-size:13px;margin-top:6px">Réservé au formateur : saisis ta clé pour l'activer sur ce téléphone.</div><input class="f" id="akey" placeholder="CRD-XXXX-XXXX" style="text-transform:uppercase;margin-top:8px"><button class="btn w" style="margin-top:8px" onclick="Gate.activate()">Activer</button></details>`;
+   if (!standalone()) c.innerHTML += `<div class="card"><h3>Application</h3><div class="mu" style="font-size:13.5px">Installe CREDERE sur l'écran d'accueil de ton téléphone.</div><button class="btn l w" style="margin-top:8px" onclick="Gate.install()">📲 Installer l'application</button></div>`;
    const h2 = [...document.querySelectorAll("#s-me h2")][0];
    $("s-me").insertBefore(c, h2 || null);
   };
@@ -592,6 +642,6 @@ const Gate = (() => {
  }
  const w = setInterval(() => { if (C && QB.length) { clearInterval(w); hook(); } }, 60);
 
- return { start, testEntry, useRescue, joinSheet, join, activate, deactivate, admin: drawAdmin, createPromo, openPromo, focus: mid => { VIEW.mid = mid; drawPromo(); }, launch, results, share, manage, toggleOut, askNotif, native, copy, myCopy, tCopy, sendCopies, remed, remSeen, remTest,
+ return { start, testEntry, useRescue, joinSheet, join, activate, deactivate, admin: drawAdmin, createPromo, openPromo, focus: mid => { VIEW.mid = mid; drawPromo(); }, launch, results, share, manage, toggleOut, askNotif, native, copy, myCopy, tCopy, sendCopies, remed, remSeen, remTest, install, _inst: () => ({ DEFER: !!DEFER, android: isAndroid, can: canInstall() }),
   back, fwd, _h: () => ({ H, HI }), _s: () => ({ GO, TP, ready, admin: admin(), promo: promo() }), _rescue: rescue, _unlocked: unlocked, _push: pushStatus };
 })();
