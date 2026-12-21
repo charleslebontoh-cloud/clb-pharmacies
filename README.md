@@ -54,7 +54,7 @@ Esquisses de maisons à partir de la surface, du terrain et des demandes (assist
 
 https://charleslebontoh-cloud.github.io/clb-pharmacies/archi/
 
-## CREDERE · Académie du chargé d'affaires (dossier `credere/`) — version 1.2.1
+## CREDERE · Académie du chargé d'affaires (dossier `credere/`) — version 1.2.0
 
 Appli de formation au métier de chargé d'affaires entreprise, à donner aux stagiaires : 12 modules (bases de la banque : compte, chèque, remise, virement, effets, carte ; métier, états financiers SYSCOHADA, dépouillement, analyse financière, types de crédit, adaptation du crédit, dossier, garanties AUS, réglementation BCEAO, suivi, recouvrement AUPSRVE 2023 et AUPCAP), 45 leçons, 128 questions sur 4 niveaux, une section « Monter un dossier » (11 étapes, check-list des pièces, modèle de note de crédit), test de niveau, examen chronométré, rattrapage ciblé sur les lacunes, leçon du jour, 5 cas pratiques fictifs corrigés, 2 dépouillements guidés, analyse de liasse et 6 calculateurs (amortissement, capacité d'emprunt, TEG et usure, BFR normatif, couverture des garanties, classement des créances).
 
