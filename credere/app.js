@@ -1,7 +1,7 @@
 /* CREDERE · Académie du chargé d'affaires — logique principale.
    Progression stockée uniquement sur le téléphone (localStorage). */
 "use strict";
-const VERSION = "1.3.2";
+const VERSION = "1.4.0";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = {get:(k,d)=>{try{const v=localStorage.getItem("cre-"+k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("cre-"+k,JSON.stringify(v))}catch(e){}}};

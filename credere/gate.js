@@ -29,7 +29,7 @@ const Gate = (() => {
  const tpromos = () => LS.get("tpromos", []);
  const idx = mid => C.mods.findIndex(m => m.id === mid);
  const passed = mid => !!(P.gate[mid] && P.gate[mid].ok);
- const unlocked = mid => admin() || C.mods.slice(0, Math.max(0, idx(mid))).every(m => passed(m.id));
+ const unlocked = mid => admin() || passed(mid) || C.mods.slice(0, Math.max(0, idx(mid))).every(m => passed(m.id));
  const nread = mid => mod(mid).lessons.filter((_, i) => P.read[mid + ":" + i]).length;
  const complete = mid => nread(mid) === mod(mid).lessons.length;
  const curMod = () => C.mods.find(m => !passed(m.id)) || C.mods[C.mods.length - 1];
@@ -537,24 +537,37 @@ const Gate = (() => {
  const UA = navigator.userAgent || "", isAndroid = /android/i.test(UA), isIOS = /iphone|ipad|ipod/i.test(UA) || (/macintosh/i.test(UA) && navigator.maxTouchPoints > 1);
  const inApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(UA);
  const standalone = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
- const canInstall = () => !standalone() && !LS.get("installed", false) && (isAndroid || isIOS || !!DEFER);
+ const canInstall = () => !standalone() && !LS.get("installed", false);
  function installCard() {
   if (!canInstall()) return "";
-  return `<div class="card inst"><div class="row" style="align-items:center"><img src="icon-192.png" alt="" style="width:46px;height:46px;border-radius:12px;flex:none"><div><b>Installer l'application</b><div class="mu" style="font-size:13px">${isIOS ? "Ajoute CREDERE à ton écran d'accueil, comme une vraie appli." : "CREDERE sur ton écran d'accueil, en plein écran, même sans réseau pour les cours."}</div></div></div>
-   <button class="btn g w" style="margin-top:10px" onclick="Gate.install()">📲 Installer l'application</button></div>`;
+  return `<div class="card inst"><div class="row" style="align-items:center"><img src="icon-192.png" alt="" style="width:46px;height:46px;border-radius:12px;flex:none"><div><b>Installer l'application</b><div class="mu" style="font-size:13px">CREDERE sur l'écran d'accueil du téléphone, comme une vraie appli.</div></div></div>
+   <div class="sh"><button class="btn g" onclick="Gate.install('android')">🤖 Installer sur Android</button><button class="btn" onclick="Gate.install('ios')"> Installer sur iPhone</button></div></div>`;
  }
- async function install() {
+ function shareCard() {
+  const t = tpromos(), p = admin() && t.length ? t[0] : null;
+  const link = p ? APP() + "?promo=" + p.code : APP();
+  const text = p ? `Rejoins la promotion CREDERE « ${p.title} » : code ${p.code}. Ouvre ce lien sur ton téléphone : ${link}` : `Découvre CREDERE, l'appli de formation au métier de chargé d'affaires : ${link}`;
+  return `<div class="card"><b>${p ? "Inviter mes stagiaires" : "Partager CREDERE"}</b><div class="mu" style="font-size:13px">${p ? "Promotion " + esc(p.title) + " · code " + p.code : "Envoie l'appli à un collègue ou fais scanner le code QR."}</div>
+   <div class="sh"><button class="btn l" onclick="Gate.native(this)" data-t="${esc(text)}" data-n="CREDERE">📤 Partager</button><button class="btn l" onclick="Gate.qrSheet(this)" data-l="${esc(link)}" data-n="${esc(p ? p.title : "CREDERE")}">🔳 Code QR</button></div></div>`;
+ }
+ function qrSheet(b) {
+  const link = b.dataset.l;
+  sheet(`<h3>🔳 ${esc(b.dataset.n)}</h3><div class="qr" id="qs"></div><div class="mu" style="text-align:center;font-size:12.5px;margin:6px 0">Scanne avec l'appareil photo du téléphone</div><div class="mu" style="font-size:11.5px;word-break:break-all;text-align:center">${esc(link)}</div><button class="btn l w" style="margin-top:10px" onclick="unsheet()">Fermer</button>`);
+  drawQR("qs", link);
+ }
+ async function install(os) {
+  if (os === "ios") { installHelp("ios"); return; }
   if (DEFER) {
    const e = DEFER; DEFER = null;
    try { e.prompt(); const r = await e.userChoice; if (r && r.outcome === "accepted") { LS.set("installed", true); toast("Installation en cours"); } else toast("Installation annulée"); } catch (x) { installHelp(); }
    if (CUR === "home") R.home(); return;
   }
-  installHelp();
+  installHelp(os || (isIOS ? "ios" : "android"));
  }
- function installHelp() {
+ function installHelp(os) {
   let h;
-  if (isIOS) h = `<ol><li>Ouvre ce lien dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li></ol>`;
-  else h = `${inApp ? `<div class="warnbox">Tu as ouvert le lien depuis une autre appli (WhatsApp, Facebook…). Touche d'abord <b>⋮</b> puis <b>Ouvrir dans Chrome</b>.</div>` : ""}
+  if (os === "ios") h = `${isAndroid ? `<div class="warnbox">Ce téléphone est un Android : utilise plutôt « Installer sur Android ».</div>` : ""}<ol><li>Ouvre ce lien dans <b>Safari</b>${inApp ? " (si tu l'as reçu par WhatsApp, touche le lien longuement puis « Ouvrir dans Safari »)" : ""}.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Fais défiler et choisis <b>Sur l'écran d'accueil</b>.</li><li>Touche <b>Ajouter</b> en haut à droite.</li></ol>`;
+  else h = `${isIOS ? `<div class="warnbox">Ce téléphone est un iPhone : utilise plutôt « Installer sur iPhone ».</div>` : ""}${inApp ? `<div class="warnbox">Tu as ouvert le lien depuis une autre appli (WhatsApp, Facebook…). Touche d'abord <b>⋮</b> puis <b>Ouvrir dans Chrome</b>.</div>` : ""}
    <p><b>Avec Chrome</b></p><ol><li>Touche <b>⋮</b> en haut à droite.</li><li>Choisis <b>Installer l'application</b> (ou <b>Ajouter à l'écran d'accueil</b>).</li><li>Confirme avec <b>Installer</b>.</li></ol>
    <p><b>Avec Samsung Internet</b></p><ol><li>Touche <b>≡</b> en bas à droite.</li><li>Choisis <b>Ajouter la page à</b>, puis <b>Écran d'accueil</b>.</li></ol>`;
   sheet(`<h3>📲 Installer CREDERE</h3>${h}<p class="mu" style="font-size:13px">L'icône CREDERE apparaît ensuite avec tes autres applis. Ta progression reste la même.</p><button class="btn w" onclick="unsheet()">D'accord</button>`);
@@ -563,6 +576,10 @@ const Gate = (() => {
  /* ---------- branchements dans l'appli ---------- */
  function hook() {
   if (!P.gateInit) { C.mods.forEach(m => { if ((P.best[m.id] || 0) >= PASS) P.gate[m.id] = { ok: true, sc: P.best[m.id], d: dayKey(), old: 1 }; if (complete(m.id)) P.done[m.id] = P.done[m.id] || dayKey(); }); P.gateInit = 1; save(); }
+  if (C.lordv && P.lordv !== C.lordv) {
+   if (Object.keys(P.read).length) Object.keys(C.lord || {}).forEach(mid => { const o = C.lord[mid], old = {}; o.forEach((_, k) => { old[k] = P.read[mid + ":" + k]; delete P.read[mid + ":" + k]; }); o.forEach((ok, k) => { if (old[ok]) P.read[mid + ":" + k] = old[ok]; }); });
+   P.lordv = C.lordv; save();
+  }
   tpromos().forEach(t => { TP[t.code] = LS.get("tp_" + t.code, {}); });
   const abandon = () => { let ch = 0; Object.keys(P.gate).forEach(k => { const g = P.gate[k]; if (g.run) { delete g.run; g.sub = 1; g.ab = 1; ch = 1; } }); if (ch) { save(); pushStatus(); } };
   abandon();
@@ -582,6 +599,8 @@ const Gate = (() => {
   window.openLesson = function (id, i, d) {
    if (!unlocked(id)) { lockedSheet(id); return; }
    _ol(id, i, d);
+   const Ls = mod(id).lessons[i], lc = $("lsn");
+   if (Ls && Ls.pre && lc) { const b = document.createElement("div"); b.className = "card pre"; b.innerHTML = `<b>📌 Mots utiles pour cette leçon</b><div class="mu" style="font-size:12.5px;margin-bottom:4px">Ils seront détaillés plus loin dans le parcours.</div>${Ls.pre.map(g => `<div style="font-size:13.5px;margin-top:5px"><b>${esc(g[0])}</b> : ${esc(g[1])}</div>`).join("")}`; lc.parentNode.insertBefore(b, lc); }
    document.querySelectorAll("#lc .opt").forEach(b => b.addEventListener("click", () => afterRead(id)));
   };
   window.startModuleTest = id => { if (admin()) { toast("Mode formateur : les cours sont en consultation. Les tests se lancent depuis Stagiaires."); return; } testEntry(id); };
@@ -608,7 +627,7 @@ const Gate = (() => {
   };
   const _home = R.home;
   R.home = () => {
-   if (admin()) { adminHome(); const ic = installCard(); if (ic) { const d = document.createElement("div"); d.innerHTML = ic; const h = $("s-home").querySelector("h2"); $("s-home").insertBefore(d, h); } return; }
+   if (admin()) { adminHome(); const d = document.createElement("div"); d.innerHTML = shareCard() + installCard(); const h = $("s-home").querySelector("h2"); $("s-home").insertBefore(d, h); return; }
    _home();
    const box = document.createElement("div");
    const p = promo(), cm = curMod();
@@ -622,7 +641,7 @@ const Gate = (() => {
    }
    const s = $("s-home"), first = s.querySelector(".card");
    if (first) s.insertBefore(box, first.nextSibling); else s.appendChild(box);
-   const ic = installCard(); if (ic) { const d = document.createElement("div"); d.innerHTML = ic; s.insertBefore(d, box); }
+   const d = document.createElement("div"); d.innerHTML = installCard() + shareCard(); s.insertBefore(d, box);
   };
   const _me = R.me;
   R.me = () => {
@@ -631,7 +650,7 @@ const Gate = (() => {
    c.innerHTML = admin() ? `<div class="card"><h3>Espace formateur</h3><div class="mu" style="font-size:13.5px">Activé sur ce téléphone.</div><button class="btn w" style="margin-top:10px" onclick="show('test')">Ouvrir</button></div>`
     : `<div class="card"><h3>Ma promotion</h3>${promo() ? `<div class="pl"><span>Code</span><b>${esc(promo().code)}</b></div><div class="pl"><span>Nom affiché</span><b>${esc(promo().name)}</b></div>` : '<div class="mu" style="font-size:13.5px">Pas encore rejointe.</div>'}<button class="btn l w" style="margin-top:8px" onclick="Gate.joinSheet(${promo() ? `'${promo().code}'` : ""})">${promo() ? "Changer de promotion" : "Rejoindre ma promotion"}</button></div>
      <details class="card"><summary><b>Espace formateur</b></summary><div class="mu" style="font-size:13px;margin-top:6px">Réservé au formateur : saisis ta clé pour l'activer sur ce téléphone.</div><input class="f" id="akey" placeholder="CRD-XXXX-XXXX" style="text-transform:uppercase;margin-top:8px"><button class="btn w" style="margin-top:8px" onclick="Gate.activate()">Activer</button></details>`;
-   if (!standalone()) c.innerHTML += `<div class="card"><h3>Application</h3><div class="mu" style="font-size:13.5px">Installe CREDERE sur l'écran d'accueil de ton téléphone.</div><button class="btn l w" style="margin-top:8px" onclick="Gate.install()">📲 Installer l'application</button></div>`;
+   if (!standalone()) c.innerHTML += `<div class="card"><h3>Application</h3><div class="mu" style="font-size:13.5px">Installe CREDERE sur l'écran d'accueil de ton téléphone.</div><div class="sh"><button class="btn l" onclick="Gate.install('android')">🤖 Android</button><button class="btn l" onclick="Gate.install('ios')"> iPhone</button></div></div>`;
    const h2 = [...document.querySelectorAll("#s-me h2")][0];
    $("s-me").insertBefore(c, h2 || null);
   };
@@ -642,6 +661,6 @@ const Gate = (() => {
  }
  const w = setInterval(() => { if (C && QB.length) { clearInterval(w); hook(); } }, 60);
 
- return { start, testEntry, useRescue, joinSheet, join, activate, deactivate, admin: drawAdmin, createPromo, openPromo, focus: mid => { VIEW.mid = mid; drawPromo(); }, launch, results, share, manage, toggleOut, askNotif, native, copy, myCopy, tCopy, sendCopies, remed, remSeen, remTest, install, _inst: () => ({ DEFER: !!DEFER, android: isAndroid, can: canInstall() }),
+ return { start, testEntry, useRescue, joinSheet, join, activate, deactivate, admin: drawAdmin, createPromo, openPromo, focus: mid => { VIEW.mid = mid; drawPromo(); }, launch, results, share, manage, toggleOut, askNotif, native, copy, myCopy, tCopy, sendCopies, remed, remSeen, remTest, install, qrSheet, _inst: () => ({ DEFER: !!DEFER, android: isAndroid, can: canInstall() }),
   back, fwd, _h: () => ({ H, HI }), _s: () => ({ GO, TP, ready, admin: admin(), promo: promo() }), _rescue: rescue, _unlocked: unlocked, _push: pushStatus };
 })();

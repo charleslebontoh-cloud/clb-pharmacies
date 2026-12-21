@@ -836,6 +836,29 @@ def main():
         M.insert([m["id"] for m in M].index(after) + 1, nm)
     CASES.extend(CASES2)
     GLOSS2.extend(GLOSS3)
+    # 1.4.0 : progression du plus simple au plus difficile
+    ORDER = ["bases", "metier", "etats", "prospection", "types", "diagnostic", "analyse", "depouil", "adapter",
+             "garanties", "dossier", "notation", "suivi", "pilotage", "conformite", "prudentiel", "recouvrement"]
+    LV = {"bases": "Débutant", "metier": "Débutant", "etats": "Débutant", "prospection": "Débutant", "types": "Intermédiaire",
+          "diagnostic": "Intermédiaire", "analyse": "Intermédiaire", "depouil": "Intermédiaire", "adapter": "Confirmé",
+          "garanties": "Confirmé", "dossier": "Confirmé", "notation": "Confirmé", "suivi": "Confirmé", "pilotage": "Confirmé",
+          "conformite": "Confirmé", "prudentiel": "Expert", "recouvrement": "Expert"}
+    LORDER = {"bases": [0, 1, 3, 4, 2, 5], "types": [0, 3, 1, 2], "diagnostic": [0, 2, 3, 1]}
+    byid = {m["id"]: m for m in M}
+    assert sorted(ORDER) == sorted(byid), "ordre incomplet"
+    M[:] = [byid[i] for i in ORDER]
+    LORD = {}
+    for m in M:
+        m["lvl"] = LV[m["id"]]
+        o = LORDER.get(m["id"])
+        if o:
+            assert sorted(o) == list(range(len(m["lessons"]))), m["id"]
+            m["lessons"] = [m["lessons"][k] for k in o]
+            LORD[m["id"]] = o
+    for st in GUIDE["steps"]:
+        g = st["go"][1].split(":")
+        if g[0] == "lesson" and g[1] in LORD:
+            st["go"][1] = "lesson:%s:%d" % (g[1], LORD[g[1]].index(int(g[2])))
     GLOSS.extend(GLOSS_PLUS)
     G = [[g[0], g[1], GMAP.get(g[0], "")] for g in GLOSS] + GLOSS2
     seen = set(); GL = []
@@ -845,7 +868,18 @@ def main():
     ids = [m["id"] for m in M]
     assert all((not g[2]) or g[2] in ids for g in GL)
     GL.sort(key=lambda g: g[0].lower()); GLOSS[:] = GL
-    out = {"u": UPDATED, "guide": GUIDE, "levels": LEVELS, "mods": M, "cases": CASES, "ex": EXERCISES, "gloss": GLOSS, "refs": REFS}
+    # mots d'un module plus avancé utilisés dans une leçon : définis en tête de leçon
+    import re as _re
+    pos = {m["id"]: i for i, m in enumerate(M)}
+    GT = [g for g in GLOSS if g[2] and len(g[0]) >= 3 and "(" not in g[0]]
+    npre = 0
+    for m in M:
+        for l in m["lessons"]:
+            t = _re.sub(r"<[^>]+>", " ", l["h"]).lower()
+            pre = [[g[0], g[1]] for g in GT if pos[g[2]] > pos[m["id"]] and _re.search(r"(?<![\w])" + _re.escape(g[0].lower()) + r"(?![\w])", t)]
+            if pre: l["pre"] = pre; npre += len(pre)
+    print("mots définis en tête de leçon :", npre)
+    out = {"u": UPDATED, "lordv": "1.4.0", "lord": LORD, "guide": GUIDE, "levels": LEVELS, "mods": M, "cases": CASES, "ex": EXERCISES, "gloss": GLOSS, "refs": REFS}
     d = os.path.join(os.path.dirname(__file__), "..", "credere", "data")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "content.json"), "w", encoding="utf-8") as f:
