@@ -324,7 +324,7 @@ const Gate = (() => {
  function adminHome() {
   const t = tpromos(), al = LS.get("alerts", []);
   const rows = t.map(p => { const st = LS.get("tp_" + p.code, {}), ts = Object.values(TP[p.code] || st).filter(s => !(p.out || []).includes(s.pid));
-   const m = C.mods.find(m => ts.some(s => !(s.gate && s.gate[m.id] && s.gate[m.id].ok))) || C.mods[C.mods.length - 1];
+   const m = (ts.length ? C.mods.find(m => ts.some(s => !(s.gate && s.gate[m.id] && s.gate[m.id].ok))) || C.mods[C.mods.length - 1] : C.mods[0]);
    const dn = ts.filter(s => s.done && s.done[m.id]).length;
    return `<div class="li" onclick="Gate.openPromo('${p.code}')"><div class="ic">👥</div><div class="tx"><b>${esc(p.title)}</b><span>${ts.length} stagiaire(s) · ${m.ic} ${esc(m.t)} : ${dn}/${ts.length} ont terminé</span></div>${ts.length && dn === ts.length && !((p.go || {})[m.id]) ? '<span class="badge gd">Test à lancer</span>' : ""}</div>`; }).join("");
   $("av").textContent = (P.name || "F").slice(0, 1).toUpperCase();
