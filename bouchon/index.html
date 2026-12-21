@@ -73,6 +73,16 @@ h3.s:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l
 .prod{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line2);margin-bottom:10px;cursor:pointer}
 .prod:hover{border-color:var(--line)}
 .thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#140d0c;border:1px solid var(--line2)}
+.thumb.web{object-fit:contain;background:#F6F1E8;padding:3px}
+.wine .ph.web{background:#F6F1E8}.wine .ph.web img{object-fit:contain;padding:14px 10px 30px}.wine .ph.web:after{background:linear-gradient(180deg,transparent 70%,rgba(14,9,9,.55))}
+.cartbox{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:11px 12px;border-radius:12px;background:rgba(224,122,106,.10);border:1px solid rgba(224,122,106,.5)}
+.cartbox span{font:600 15.5px var(--serif);color:#F0A598;flex:1;min-width:150px}
+.cartbox input{width:84px;background:#120c0b;border:1px solid var(--line);border-radius:10px;padding:9px 10px;text-align:center;font-size:17px;font-weight:600}
+.cartok{grid-column:1/-1;margin-top:8px;padding:9px 12px;border-radius:12px;background:rgba(201,162,74,.08);border:1px solid var(--line);font-size:12.5px;color:var(--mu)}
+.cartok b{font:600 17px var(--serif);color:var(--gold2);margin-right:4px}
+.banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 15px;border-radius:16px;margin:0 0 14px;background:linear-gradient(135deg,rgba(158,34,54,.35),rgba(122,22,40,.18));border:1px solid rgba(224,122,106,.55)}
+.banner div{flex:1;min-width:200px;font-size:13px;color:var(--ink)}
+.banner b.big{display:block;font:600 21px/1.15 var(--serif);color:#F6C9BE;margin-bottom:3px}
 .pn{font:600 16.5px/1.2 var(--serif)}
 .pm{color:var(--mu);font-size:12px;margin-top:2px}
 .pr{text-align:right;font-size:12px;color:var(--mu)}
@@ -190,14 +200,14 @@ td.n,th.n{text-align:right;white-space:nowrap}
 
 <script>
 "use strict";
-const VERSION="1.0.0";
-const NOUVEAUTES="Version 1.0.0 : stock, coûts de revient, prix de vente à Abidjan, carte des vins et graphiques.";
+const VERSION="1.1.0";
+const NOUVEAUTES="Version 1.1.0 : vraies photos des bouteilles, vente au carton ou à la bouteille, saisie des cartons mise en avant, coûts recalculés avec le seul transitaire et prix d'achat relevés en France pour les bouteilles sans ticket.";
 const KEY="bdl.data.v1";
 
 /* ---------- Catalogue (fiches produits, sans données d'achat) ---------- */
 const PAYSDOC={min:3990,max:4900,note:"Rouges IGP Pays d'Oc chez Carrefour Côte d'Ivoire : 3 990 à 4 800 FCFA (foire aux vins du 24 sept. au 7 oct. 2026) ; 4 900 FCFA relevé en nov. 2025 (lecture incertaine du catalogue)."};
 const CATALOGUE=[
-{id:"haussmann-cab",photo:"haussmann-cab",nom:"By Haussmann Cabernet Sauvignon",maison:"Nathalie Haussmann",type:"rouge",appellation:"IGP Pays d'Oc",millesime:2021,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Cabernet sauvignon",origine:"Languedoc-Roussillon, France",
+{id:"haussmann-cab",photo:"haussmann-cab",web:"web-haussmann-cab",nom:"By Haussmann Cabernet Sauvignon",maison:"Nathalie Haussmann",type:"rouge",appellation:"IGP Pays d'Oc",millesime:2021,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Cabernet sauvignon",origine:"Languedoc-Roussillon, France",
  infos:"Mis en bouteille à la propriété. Exploitation certifiée Haute Valeur Environnementale (logo HVE sur le carton).",
  robe:"Rouge grenat profond.",nez:"Cassis et mûre, une touche de poivron et de réglisse, typiques du cabernet du Sud.",bouche:"Charpentée sans dureté, tanins mûrs, finale sur les fruits noirs.",
  temp:"16 à 17 °C",carafe:"Ouvrir 30 minutes avant le service.",garde:"À boire maintenant, idéalement avant fin 2027.",
@@ -234,7 +244,7 @@ const CATALOGUE=[
  service:"Verre à bordeaux, 12 cl par verre.",
  conseil:"Le nom « Bordeaux » rassure la clientèle : mettez l'appellation en avant sur l'étiquette prix.",
  marche:{min:4790,max:6490,note:"Bordeaux Supérieur chez Carrefour Côte d'Ivoire, prix normaux du 24 sept. au 7 oct. 2026 : 4 790 (Réserve de Fonbenoy), 5 900 (Cave d'Augustin Florent 2023), 6 490 FCFA (Château Canteloudette 2019)."}},
-{id:"anjou",photo:"anjou",nom:"Cabernet d'Anjou rosé",maison:"L'Âme du Terroir, mis en bouteille par Lacheteau (Mouzillon)",type:"rose",appellation:"AOP Cabernet d'Anjou",millesime:2021,cl:75,parCarton:6,degre:"11 % vol. (carton)",cepages:"Cabernet franc et cabernet sauvignon",origine:"Val de Loire (Anjou), France",
+{id:"anjou",photo:"anjou",web:"web-anjou",nom:"Cabernet d'Anjou rosé",maison:"L'Âme du Terroir, mis en bouteille par Lacheteau (Mouzillon)",type:"rose",appellation:"AOP Cabernet d'Anjou",millesime:2021,cl:75,parCarton:6,degre:"11 % vol. (carton)",cepages:"Cabernet franc et cabernet sauvignon",origine:"Val de Loire (Anjou), France",
  infos:"Rosé tendre, dit demi-sec : l'appellation impose au moins 10 g de sucres résiduels par litre.",
  robe:"Saumon à rose corail.",nez:"Fraise, framboise, bonbon acidulé.",bouche:"Douce et fraîche à la fois, légère.",
  temp:"8 à 10 °C",carafe:"Non, servir bien frais.",garde:"À boire rapidement : les rosés se boivent jeunes et celui-ci date de 2021.",
@@ -250,7 +260,7 @@ const CATALOGUE=[
  service:"Verre à bordeaux, 12 cl par verre.",
  conseil:"Un « château » à prix d'entrée : argument fort pour les hôtels et les cadeaux d'entreprise.",
  marche:{min:4990,max:8790,note:"Blaye Côtes de Bordeaux chez Carrefour Côte d'Ivoire, sept.-oct. 2026 : 6 550 (Cave d'Augustin Florent 2023, 4 990 en promotion), 7 490 (Château Jussas 2022), 8 790 FCFA (Château Haut Lalande 2023)."}},
-{id:"pey-berland",photo:"pey-berland",nom:"Le Pavillon de Pey Berland",maison:"Vin de récoltant, mis en bouteille à la propriété",type:"rouge",appellation:"AOC Bordeaux",millesime:2018,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Assemblage bordelais (à relever)",origine:"Bordeaux, France",
+{id:"pey-berland",photo:"pey-berland",web:"web-pey-berland",nom:"Le Pavillon de Pey Berland",maison:"Vin de récoltant, mis en bouteille à la propriété",type:"rouge",appellation:"AOC Bordeaux",millesime:2018,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Assemblage bordelais (à relever)",origine:"Bordeaux, France",
  infos:"Médaille sur l'étiquette (concours à identifier). Le carton illustre l'hôtel de ville de Talence.",
  robe:"Rouge grenat aux reflets d'évolution.",nez:"Fruits noirs confiturés, sous-bois, épices douces.",bouche:"Tanins assouplis par huit ans de garde, la générosité d'un millésime chaud.",
  temp:"16 à 17 °C",carafe:"Carafer 30 minutes en laissant le dépôt dans la bouteille.",garde:"À boire d'ici 2028.",
@@ -258,7 +268,7 @@ const CATALOGUE=[
  service:"Verre à bordeaux, 12 cl par verre.",
  conseil:"Un 2018 médaillé se vend comme un vin de garde : à mettre en vitrine et à proposer en cadeau.",
  marche:{min:4950,max:8990,note:"Bordeaux AOP chez Carrefour Côte d'Ivoire, prix normaux sept.-oct. 2026 : de 4 950 (Richaumont 2024) à 8 990 FCFA (Château des Combes 2019)."}},
-{id:"trieux",photo:"trieux",nom:"Château Les Trieux",maison:"Vignobles Rémi Lacombe, Civrac-en-Médoc (carton Maison Ginestet)",type:"rouge",appellation:"AOC Médoc",millesime:2019,cl:75,parCarton:6,degre:"13,2 % sur le millésime 2021 (à vérifier sur le 2019)",cepages:"Cabernet sauvignon, merlot, petit verdot (fiche du millésime 2021)",origine:"Médoc, Bordeaux rive gauche, France",
+{id:"trieux",photo:"trieux",web:"web-trieux",nom:"Château Les Trieux",maison:"Vignobles Rémi Lacombe, Civrac-en-Médoc (carton Maison Ginestet)",type:"rouge",appellation:"AOC Médoc",millesime:2019,cl:75,parCarton:6,degre:"13,2 % sur le millésime 2021 (à vérifier sur le 2019)",cepages:"Cabernet sauvignon, merlot, petit verdot (fiche du millésime 2021)",origine:"Médoc, Bordeaux rive gauche, France",
  infos:"Le millésime 2021 de ce château a reçu une médaille d'or au Concours mondial de Bruxelles 2026.",
  robe:"Rouge pourpre dense.",nez:"Cassis, mûre, cèdre, touche fumée.",bouche:"Structurée, tanins fins, finale persistante.",
  temp:"17 à 18 °C",carafe:"Carafer 1 heure.",garde:"Jusqu'en 2030.",
@@ -266,7 +276,7 @@ const CATALOGUE=[
  service:"Grand verre à bordeaux, 12 cl par verre.",
  conseil:"Le haut de gamme de votre cave en vin : l'appellation Médoc et la médaille du domaine justifient un prix premium auprès des hôtels.",
  marche:{min:6925,max:11490,note:"Chez Carrefour Côte d'Ivoire, prix normaux sept.-oct. 2026 : Médoc 6 925 FCFA (Cave d'Augustin Florent 2022), Haut-Médoc cru bourgeois 11 490 FCFA (Château Bel Air Gloria 2022)."}},
-{id:"grants",photo:"grants",nom:"Grant's Triple Wood",maison:"William Grant & Sons, Écosse",type:"whisky",appellation:"Blended Scotch Whisky",millesime:null,cl:100,parCarton:null,degre:"40 %",cepages:"Whiskies de malt et de grain vieillis en trois fûts : chêne neuf, chêne américain, ex-bourbon",origine:"Écosse",
+{id:"grants",photo:"grants",web:"web-grants",nom:"Grant's Triple Wood",maison:"William Grant & Sons, Écosse",type:"whisky",appellation:"Blended Scotch Whisky",millesime:null,cl:100,parCarton:null,degre:"40 %",cepages:"Whiskies de malt et de grain vieillis en trois fûts : chêne neuf, chêne américain, ex-bourbon",origine:"Écosse",
  infos:"Format 1 L à confirmer sur l'étiquette.",
  robe:"Ambre doré.",nez:"Poire, fruits d'été, vanille douce.",bouche:"Ronde, vanillée, maltée et légèrement florale ; finale longue, pointe de fumée et de bois épicé.",
  temp:"Température ambiante ou sur glace",carafe:"Sans objet.",garde:"Se garde des années bouteille fermée, debout, à l'abri de la lumière.",
@@ -274,7 +284,7 @@ const CATALOGUE=[
  service:"Nature ou avec 2 ou 3 glaçons ; en long drink : 4 cl de whisky pour 12 cl de soda, ginger ale ou cola. Environ 25 doses de 4 cl par litre.",
  conseil:"Marque connue en Côte d'Ivoire, facile à vendre aux bars et pour les fêtes de fin d'année.",
  marche:{min:13300,max:13300,note:"Grant's 75 cl à 10 000 FCFA sur Jiji.co.ci (annonce, date non affichée), soit environ 13 300 FCFA ramené au litre."}},
-{id:"label5",photo:"label5",nom:"Label 5 Classic Black",maison:"First Blending Company, Bathgate (Écosse)",type:"whisky",appellation:"Blended Scotch Whisky",millesime:null,cl:150,parCarton:null,degre:"40 %",cepages:"Blend de whiskies écossais vieillis en fût de chêne",origine:"Écosse",
+{id:"label5",photo:"label5",web:"web-label5",nom:"Label 5 Classic Black",maison:"First Blending Company, Bathgate (Écosse)",type:"whisky",appellation:"Blended Scotch Whisky",millesime:null,cl:150,parCarton:null,degre:"40 %",cepages:"Blend de whiskies écossais vieillis en fût de chêne",origine:"Écosse",
  infos:"Grand format 1,5 L (mention 150 cl lue sur l'étiquette, à confirmer).",
  robe:"Or ambré.",nez:"Floral et fruité, touche boisée et légèrement fumée.",bouche:"Équilibrée et douce, finale fruitée.",
  temp:"Sur glace",carafe:"Sans objet.",garde:"Se garde des années bouteille fermée.",
@@ -282,7 +292,7 @@ const CATALOGUE=[
  service:"Sur glace, avec cola ou soda. Environ 37 doses de 4 cl par bouteille de 1,5 L.",
  conseil:"Le grand format se vend bien pour les fêtes et les événements : à proposer aux traiteurs.",
  marche:{min:20000,max:22000,note:"Pas de prix Label 5 trouvé en Côte d'Ivoire. Whiskies du même segment en 75 cl sur Jiji.co.ci : 10 000 FCFA (Clan Campbell), 11 000 FCFA (J&B), soit 20 000 à 22 000 FCFA ramené à 1,5 L."}},
-{id:"bianco",photo:"bianco",nom:"Martini Bianco",maison:"Martini & Rossi, Italie",type:"vermouth",appellation:"Vermouth blanc",millesime:null,cl:100,parCarton:null,degre:"14,5 %",cepages:"Vin blanc aromatisé aux plantes et aux épices",origine:"Italie",
+{id:"bianco",photo:"bianco",web:"web-bianco",nom:"Martini Bianco",maison:"Martini & Rossi, Italie",type:"vermouth",appellation:"Vermouth blanc",millesime:null,cl:100,parCarton:null,degre:"14,5 %",cepages:"Vin blanc aromatisé aux plantes et aux épices",origine:"Italie",
  infos:"Bouteille de 1 L.",
  robe:"Blanc paille.",nez:"Rose et violette.",bouche:"Douce, notes de vanille et d'agrumes.",
  temp:"Bien frais, sur glace",carafe:"Sans objet.",garde:"Après ouverture : au réfrigérateur, à finir en quelques semaines.",
@@ -290,7 +300,7 @@ const CATALOGUE=[
  service:"Sur glace avec une rondelle de citron, en spritz, ou allongé au tonic.",
  conseil:"Apéritif léger et simple à servir en soirée.",
  marche:{min:null,max:null,note:"Aucun prix fiable trouvé en Côte d'Ivoire : à relever en magasin (Carrefour, Prosuma, cavistes)."}},
-{id:"rosato",photo:"rosato",nom:"Martini Rosato",maison:"Martini & Rossi, Italie",type:"vermouth",appellation:"Vermouth rosé",millesime:null,cl:100,parCarton:null,degre:"14,4 %",cepages:"Vins rouge et blanc aromatisés aux épices",origine:"Italie",
+{id:"rosato",photo:"rosato",web:"web-rosato",nom:"Martini Rosato",maison:"Martini & Rossi, Italie",type:"vermouth",appellation:"Vermouth rosé",millesime:null,cl:100,parCarton:null,degre:"14,5 %",cepages:"Vins rouge et blanc aromatisés aux épices",origine:"Italie",
  infos:"Bouteille de 1 L.",
  robe:"Rose cuivré.",nez:"Clou de girofle, muscade, cannelle.",bouche:"Épices douces et notes florales.",
  temp:"Bien frais, sur glace",carafe:"Sans objet.",garde:"Après ouverture : au réfrigérateur, à finir en quelques semaines.",
@@ -302,7 +312,8 @@ const CATALOGUE=[
 const TYPES={rouge:"Rouge",blanc:"Blanc",rose:"Rosé",whisky:"Whisky",vermouth:"Vermouth"};
 const STATUTS={recu:"Reçu",transit:"En transit",a_recuperer:"À récupérer",a_completer:"À compléter"};
 const CANAUX={detail:"Détail",gros:"Gros",chr:"Hôtel, restaurant, bar",traiteur:"Traiteur, événement"};
-const DEFAUTS={taux:655.957,marge:45,remiseGros:12,arrondi:500,position:95,alloc:"litres",douaneMode:"inclus",douaneTaux:133};
+const DEFAUTS={taux:655.957,marge:45,remiseGros:12,arrondi:500,position:95,alloc:"litres"};
+const UNITES={bouteille:"Bouteille",carton:"Carton"};
 
 /* ---------- Stockage ---------- */
 function blank(){return{v:1,settings:{...DEFAUTS},produits:JSON.parse(JSON.stringify(CATALOGUE)),lots:[],envois:[],ventes:[]}}
@@ -314,7 +325,9 @@ function load(){
  if(!d)d=blank();
  d.settings={...DEFAUTS,...(d.settings||{})};
  d.produits=d.produits||[];d.lots=d.lots||[];d.envois=d.envois||[];d.ventes=d.ventes||[];
- CATALOGUE.forEach(c=>{if(!d.produits.find(p=>p.id===c.id))d.produits.push(JSON.parse(JSON.stringify(c)))});
+ CATALOGUE.forEach(c=>{const p=d.produits.find(p=>p.id===c.id);if(!p){d.produits.push(JSON.parse(JSON.stringify(c)));return}
+  p.web=c.web||null;if(p.id==="rosato"&&p.degre==="14,4 %")p.degre=c.degre});
+ delete d.settings.douaneMode;delete d.settings.douaneTaux;
  return d;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Enregistrement impossible sur cet appareil")}}
@@ -353,43 +366,52 @@ const fmtVol=cl=>cl>=100?(cl/100).toLocaleString("fr-FR")+" L":cl+" cl";
 /* ---------- Calculs ---------- */
 function lotBt(l,p){if(num(l.bt)!=null)return +l.bt;if(num(l.cartons)!=null&&p&&p.parCarton)return l.cartons*p.parCarton;return null}
 function lotNet(l){const b=num(l.prixBrut);if(b==null)return null;return b-(num(l.remise)||0)}
+function venteBt(v,p){const q=+v.qte||0;return v.unite==="carton"&&p&&p.parCarton?q*p.parCarton:q}
 function compute(){
  const st=S.settings,T=st.taux,R={};
- S.produits.forEach(p=>{R[p.id]={p,bt:0,btPrix:0,achatEur:0,lots:[],inconnu:false,aRecup:0,transportEur:0,douaneF:0,fraisF:0,vendu:0,ca:0}});
+ S.produits.forEach(p=>{R[p.id]={p,bt:0,btPrix:0,achatEur:0,lots:[],inconnu:false,aRecup:0,transportEur:0,vendu:0,ca:0,puRef:null,puSrc:"",achatRelev:false,cartonsManquants:false,transProv:false,transRate:null}});
  S.lots.forEach(l=>{const r=R[l.produit];if(!r)return;const b=lotBt(l,r.p);r.lots.push(l);
+  const pu=num(l.pu);if(pu!=null&&r.puRef==null){r.puRef=pu;r.puSrc=l.puSource||""}
   if(l.statut==="a_recuperer"){r.aRecup+=b||0;return}
-  if(b==null){r.inconnu=true;return}
-  r.bt+=b;const n=lotNet(l);if(n==null)r.inconnu=true;else{r.btPrix+=b;r.achatEur+=n}});
+  if(b==null){r.inconnu=true;if(r.p.parCarton)r.cartonsManquants=true;return}
+  r.bt+=b;const n=lotNet(l);
+  if(n!=null){r.btPrix+=b;r.achatEur+=n}
+  else if(pu!=null){r.btPrix+=b;r.achatEur+=b*pu;r.achatRelevEur=(r.achatRelevEur||0)+b*pu;r.achatRelev=true}
+  else r.inconnu=true});
  S.envois.forEach(e=>{
-  const ids=(e.produits||[]).filter(id=>R[id]&&R[id].bt>0);
-  const w=id=>st.alloc==="bouteilles"?R[id].bt:R[id].bt*(R[id].p.cl||75)/100;
-  const tot=ids.reduce((s,id)=>s+w(id),0);if(!tot)return;
-  ids.forEach(id=>{const k=w(id)/tot;R[id].transportEur+=(num(e.montant)||0)*k;R[id].douaneF+=(num(e.douane)||0)*k;R[id].fraisF+=(num(e.frais)||0)*k});
+  const all=(e.produits||[]).filter(id=>R[id]);
+  const ids=all.filter(id=>R[id].bt>0);
+  const unit=id=>st.alloc==="bouteilles"?1:(R[id].p.cl||75)/100;
+  const tot=ids.reduce((s,id)=>s+R[id].bt*unit(id),0);if(!tot)return;
+  const rate=(num(e.montant)||0)/tot;
+  const incomplet=all.some(id=>!R[id].bt||R[id].cartonsManquants);
+  ids.forEach(id=>{R[id].transportEur+=rate*R[id].bt*unit(id);if(incomplet)R[id].transProv=true});
+  all.filter(id=>!R[id].bt).forEach(id=>{R[id].transRate=(R[id].transRate||0)+rate*unit(id);R[id].transProv=true});
  });
- S.ventes.forEach(v=>{const r=R[v.produit];if(!r)return;r.vendu+=+v.qte||0;r.ca+=(+v.qte||0)*(+v.prix||0)});
+ S.ventes.forEach(v=>{const r=R[v.produit];if(!r)return;r.vendu+=venteBt(v,r.p);r.ca+=(+v.qte||0)*(+v.prix||0)});
  Object.values(R).forEach(r=>{
-  const p=r.p;
-  r.achatBt=r.btPrix?r.achatEur/r.btPrix*T:null;
-  r.transBt=r.bt?r.transportEur/r.bt*T:0;
-  r.fraisBt=r.bt?r.fraisF/r.bt:0;
-  const caf=r.achatBt!=null?r.achatBt+r.transBt:null;
-  r.douaneEstBt=caf!=null?caf*st.douaneTaux/100:null;
-  r.douaneReelBt=r.bt?r.douaneF/r.bt:0;
-  r.douaneBt=st.douaneMode==="estime"?r.douaneEstBt:st.douaneMode==="reel"?r.douaneReelBt:0;
-  r.cout=r.achatBt!=null?r.achatBt+r.transBt+(r.douaneBt||0)+r.fraisBt:null;
-  r.coutInclus=r.achatBt!=null?r.achatBt+r.transBt+r.fraisBt:null;
-  r.coutEstime=r.achatBt!=null?r.achatBt+r.transBt+r.fraisBt+(r.douaneEstBt||0):null;
-  const pr=propose(r.cout,p);Object.assign(r,pr);
-  r.altProp=propose(st.douaneMode==="estime"?r.coutInclus:r.coutEstime,p);
+  const p=r.p,pc=p.parCarton||null;
+  r.achatBt=r.btPrix?r.achatEur/r.btPrix*T:(r.puRef!=null?r.puRef*T:null);
+  if(!r.btPrix&&r.puRef!=null)r.achatRelev=true;
+  r.transBt=r.bt?r.transportEur/r.bt*T:(r.transRate!=null?r.transRate*T:0);
+  r.cout=r.achatBt!=null?r.achatBt+r.transBt:null;
+  Object.assign(r,propose(r.cout,p));
   r.prixRetenu=num(p.prixDetail)!=null?+p.prixDetail:r.propDetail;
   r.grosRetenu=num(p.prixGros)!=null?+p.prixGros:r.propGros;
+  r.cartonDetail=pc&&r.prixRetenu!=null?(num(p.prixCarton)!=null?+p.prixCarton:r.prixRetenu*pc):null;
+  r.cartonGros=pc&&r.grosRetenu!=null?(num(p.prixCartonGros)!=null?+p.prixCartonGros:r.grosRetenu*pc):null;
+  r.coutCarton=pc&&r.cout!=null?r.cout*pc:null;
   r.marge=r.prixRetenu!=null&&r.cout!=null?r.prixRetenu-r.cout:null;
   r.tauxMarque=r.marge!=null&&r.prixRetenu?r.marge/r.prixRetenu*100:null;
   r.coef=r.cout&&r.prixRetenu?r.prixRetenu/r.cout:null;
   r.restant=r.bt-r.vendu;
+  r.cartons=pc&&r.bt?Math.floor(Math.max(r.restant,0)/pc):null;
+  r.btSeules=pc&&r.bt?Math.max(r.restant,0)%pc:null;
  });
  return R;
 }
+const manquants=R=>S.produits.filter(p=>R[p.id].cartonsManquants);
+function cartLine(r){if(r.cartons==null)return"";return`${nf.format(r.cartons)} carton${r.cartons>1?"s":""}${r.btSeules?` + ${r.btSeules} bt`:""}`}
 function propose(cout,p){
  const st=S.settings,m=p.marche||{},ar=+st.arrondi||500;
  const mid=m.min!=null&&m.max!=null?(m.min+m.max)/2:null;
@@ -408,7 +430,7 @@ function propose(cout,p){
 /* ---------- UI helpers ---------- */
 function toast(t,ms){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),ms||2600)}
 function chip(t){return`<span class="chip"><i class="t-${t}"></i>${TYPES[t]||t}</span>`}
-function img(p,cls){return`<img class="${cls||"thumb"}" src="photos/${esc(p.photo||"x")}.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`}
+function img(p,cls){const w=p.web;return`<img class="${cls||"thumb"}${w?" web":""}" src="photos/${esc(w||p.photo||"x")}.jpg"${w&&p.photo?` data-own="${esc(p.photo)}"`:""} alt="" loading="lazy" onerror="if(this.dataset.own){this.src='photos/'+this.dataset.own+'.jpg';this.dataset.own='';this.classList.remove('web');var ph=this.closest('.ph');if(ph)ph.classList.remove('web')}else this.style.visibility='hidden'">`}
 let current="point";
 function go(v){current=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render();scrollTo({top:0,behavior:"instant"})}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
@@ -434,31 +456,35 @@ function renderPoint(){
  const caPot=priced.reduce((s,r)=>s+(r.prixRetenu||0)*r.restant,0);
  const margePot=priced.reduce((s,r)=>s+(r.marge||0)*r.restant,0);
  const caReal=rs.reduce((s,r)=>s+r.ca,0);
- const sansPrix=S.produits.filter(p=>!R[p.id].btPrix).length;
+ const sansPrix=S.produits.filter(p=>R[p.id].achatBt==null).length;
+ const relev=S.produits.filter(p=>R[p.id].achatRelev);
+ const estE=rs.reduce((s,r)=>s+(r.achatRelevEur||0),0);
+ const mq=manquants(R);
  const recup=rs.filter(r=>r.aRecup>0);
  const tva=S.lots.reduce((s,l)=>s+(num(l.tva)||0),0);
  let al=[];
  recup.forEach(r=>al.push(["",`<b>${r.aRecup} bouteilles</b> de ${esc(r.p.nom)} restent à récupérer (${esc(r.lots.filter(l=>l.statut==="a_recuperer").map(l=>l.ref||l.fournisseur).join(", "))}).`]));
- if(sansPrix)al.push(["",`<b>${sansPrix} produits</b> n'ont pas encore de prix d'achat ou de quantité : complète-les dans Stock pour obtenir leur coût de revient.`]);
+ if(sansPrix)al.push(["",`<b>${sansPrix} produits</b> n'ont aucun prix d'achat : ni ticket, ni prix trouvé en ligne dans les magasins français (${esc(S.produits.filter(p=>R[p.id].achatBt==null).map(p=>short(p.nom)).join(", "))}). Saisis le prix du ticket dans Stock.`]);
+ if(relev.length)al.push(["",`<b>${relev.length} produits</b> sont calculés avec un prix relevé en magasin en France, faute de ticket : ${esc(relev.map(p=>short(p.nom)).join(", "))}. Remplace-le par le vrai prix dès que tu retrouves le ticket.`]);
  S.envois.forEach(e=>{if(!e.paye||e.paye==="inconnu")al.push(["",`Envoi ${esc(e.transitaire)} n° ${esc(e.ref)} : paiement des ${E(num(e.montant))} non renseigné.`]);
   if(e.produits&&e.produits.length===S.produits.length)al.push(["",`Envoi n° ${esc(e.ref)} : indique quels produits voyagent dedans. Pour l'instant, le transport est réparti sur tous les produits dont la quantité est connue.`])});
- if(st.douaneMode==="inclus")al.push(["bad",`Douane : le calcul suppose que le dédouanement est compris dans le prix du transitaire. À confirmer avec Challenge Transit, sinon le coût de revient change beaucoup (voir l'onglet Prix).`]);
  if(!al.length)al.push(["ok","Rien à signaler."]);
  const top=priced.slice().sort((a,b)=>(b.marge||0)*b.restant-(a.marge||0)*a.restant)[0];
  const transPart=coutTot?priced.reduce((x,r)=>x+r.transBt*r.bt,0)/coutTot*100:null;
  let ins="";
  if(priced.length){
-  ins+=`<p>Tu as engagé <b>${E(achatE)}</b> d'achats et <b>${E(transE)}</b> de transport. Pour les <b>${nf.format(btP)} bouteilles</b> dont le prix d'achat est connu, cela représente <b>${F(coutTot)}</b> de coût de revient.</p>`;
-  ins+=`<p>Le coût de revient moyen ressort à <b>${F(coutTot/btP)}</b> la bouteille${st.douaneMode==="inclus"?", hors droits de douane":""}. Le transport en représente <b>${P(transPart)}</b> : c'est le premier levier pour baisser ce coût sur les prochains envois.</p>`;
+  ins+=`<p>Tu as engagé <b>${E(achatE)}</b> d'achats${estE?`, dont ${E(estE)} estimés d'après les prix relevés en magasin,`:""} et <b>${E(transE)}</b> de transitaire. Pour les <b>${nf.format(btP)} bouteilles</b> dont la quantité est connue, cela représente <b>${F(coutTot)}</b> de coût de revient.</p>`;
+  ins+=`<p>Le coût de revient moyen ressort à <b>${F(coutTot/btP)}</b> la bouteille, transport compris. Seul le transitaire est payé, sans douane ni autres frais, et il pèse <b>${P(transPart)}</b> du coût${mq.length?" : cette part est provisoire et baissera quand les cartons des autres vins seront saisis":""}.</p>`;
   ins+=`<p>Aux prix retenus, ce stock peut rapporter <b>${F(caPot)}</b> de chiffre d'affaires et <b>${F(margePot)}</b> de marge brute${top?`, dont la plus grosse part vient du <b>${esc(top.p.nom)}</b>`:""}.</p>`;
   if(tva)ins+=`<p>Les tickets de caisse incluent <b>${E(tva)}</b> de TVA française. Avec une facture d'export au nom de l'entreprise, le magasin peut en principe vendre hors taxes : à voir avec lui ou avec un comptable avant les prochains achats.</p>`;
  }else ins=`<p>Ajoute tes lots dans l'onglet Stock (ou ouvre le lien qui contient tes reçus) pour voir le point complet.</p>`;
  document.getElementById("v-point").innerHTML=`
  <h2 class="t"><em>Le</em> point</h2><p class="sub">Arrivage Europe → Abidjan, mis à jour à chaque saisie.</p>
+ ${mq.length?`<div class="banner"><div><b class="big">Combien de cartons ? ${mq.length} vin${mq.length>1?"s":""} sans réponse</b>${esc(mq.map(p=>short(p.nom)).join(", "))}. Sans ce chiffre, pas de stock pour ces vins et le transport par bouteille reste provisoire.</div><button class="btn pri" data-go="stock">Saisir les cartons</button></div>`:""}
  <div class="grid kpis">
   <div class="card kpi gold"><small>Bouteilles</small><b>${nf.format(bt)}</b><i>${nf.format(rest)} en stock · ${nf.format(bt-rest)} vendues</i></div>
   <div class="card kpi"><small>Investi</small><b>${E(achatE+transE)}</b><i>${F((achatE+transE)*st.taux)}</i></div>
-  <div class="card kpi"><small>Coût de revient moyen</small><b>${btP?F(coutTot/btP):"—"}</b><i>par bouteille${st.douaneMode==="inclus"?", hors douane":""}</i></div>
+  <div class="card kpi"><small>Coût de revient moyen</small><b>${btP?F(coutTot/btP):"—"}</b><i>par bouteille, transport compris</i></div>
   <div class="card kpi gold"><small>Marge brute potentielle</small><b>${F(margePot)}</b><i>sur ${F(caPot)} de ventes${caReal?` · ${F(caReal)} déjà encaissés`:""}</i></div>
  </div>
  <h3 class="s">Lecture</h3><div class="card insight">${ins}</div>
@@ -467,10 +493,11 @@ function renderPoint(){
  <div class="grid two">
   <div class="card"><p class="ctitle">Où est passé l'argent</p><p class="cnote">Achats et transport par produit, en FCFA</p><div class="chart"><canvas id="c1"></canvas></div></div>
   <div class="card"><p class="ctitle">Coût, prix et marché</p><p class="cnote">Par bouteille : coût de revient, prix retenu et repère du marché à Abidjan</p><div class="chart"><canvas id="c2"></canvas></div></div>
-  <div class="card"><p class="ctitle">Ce qui compose le coût</p><p class="cnote">Achat, transport, douane et frais locaux, par bouteille</p><div class="chart"><canvas id="c3"></canvas></div></div>
+  <div class="card"><p class="ctitle">Ce qui compose le coût</p><p class="cnote">Achat et transitaire, par bouteille</p><div class="chart"><canvas id="c3"></canvas></div></div>
   <div class="card"><p class="ctitle">Stock par produit</p><p class="cnote">Bouteilles en stock et vendues</p><div class="chart tall"><canvas id="c4"></canvas></div></div>
  </div>
  <div class="card" style="margin-top:12px"><p class="ctitle">Répartition par famille</p><p class="cnote">Bouteilles par type de boisson (quantités connues)</p><div class="chart"><canvas id="c5"></canvas></div></div>`;
+ document.querySelectorAll("#v-point [data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  chartDefaults();
  const inv=rs.filter(r=>r.achatEur>0||r.transportEur>0);
  chart("c1",{type:"doughnut",data:{labels:inv.map(r=>short(r.p.nom)),datasets:[{data:inv.map(r=>Math.round((r.achatEur+r.transportEur)*st.taux)),backgroundColor:inv.map((r,i)=>PAL[i%PAL.length]),borderColor:"#1A1211",borderWidth:2}]},options:{maintainAspectRatio:false,cutout:"62%",plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>`${c.label} : ${F(c.raw)}`}}}}});
@@ -483,9 +510,7 @@ function renderPoint(){
  const cs=rs.filter(r=>r.cout!=null);
  chart("c3",{type:"bar",data:{labels:cs.map(r=>short(r.p.nom)),datasets:[
   {label:"Achat",data:cs.map(r=>Math.round(r.achatBt)),backgroundColor:"#8E1B2E"},
-  {label:"Transport",data:cs.map(r=>Math.round(r.transBt)),backgroundColor:"#C9A24A"},
-  {label:"Douane",data:cs.map(r=>Math.round(r.douaneBt||0)),backgroundColor:"#E59A9A"},
-  {label:"Frais locaux",data:cs.map(r=>Math.round(r.fraisBt)),backgroundColor:"#B8A68C"}]},
+  {label:"Transitaire",data:cs.map(r=>Math.round(r.transBt)),backgroundColor:"#C9A24A"}]},
   options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>`${c.dataset.label} : ${F(c.raw)}`}}},scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>nf.format(v)}}}}});
  chart("c4",{type:"bar",data:{labels:known.map(r=>short(r.p.nom)),datasets:[
   {label:"En stock",data:known.map(r=>r.restant),backgroundColor:"#C9A24A",borderRadius:3},
@@ -498,20 +523,23 @@ function renderPoint(){
 
 /* ---------- Vue Stock ---------- */
 function renderStock(){
- const R=compute();
+ const R=compute(),mq=manquants(R);
  const rows=S.produits.map(p=>{const r=R[p.id];
-  const lots=r.lots.map(l=>{const b=lotBt(l,p),n=lotNet(l);return`<li data-lot="${l.id}"><span><span class="st ${l.statut}">${STATUTS[l.statut]||l.statut}</span> ${esc(l.fournisseur||"—")} · ${dfr(l.date)}${l.ref?` · ${esc(l.ref)}`:""}</span><span class="nowrap"><b>${b!=null?b+" bt":"? bt"}</b> · ${n!=null?E(n):"prix ?"}</span></li>`}).join("");
-  const cart=p.parCarton&&r.bt?` · ${nf2.format(r.bt/p.parCarton).replace(",00","")} cartons`:"";
-  return`<div class="prod" data-p="${p.id}">${img(p)}<div><div class="pn">${esc(p.nom)}</div><div class="pm">${chip(p.type)} ${p.millesime||""} · ${fmtVol(p.cl)}${p.parCarton?` · carton de ${p.parCarton}`:""}</div></div>
-  <div class="pr"><b>${r.bt?nf.format(r.restant):"?"}</b>${r.bt?`en stock${cart}`:"à compléter"}</div>
+  const lots=r.lots.map(l=>{const b=lotBt(l,p),n=lotNet(l),pu=num(l.pu);return`<li data-lot="${l.id}"><span><span class="st ${l.statut}">${STATUTS[l.statut]||l.statut}</span> ${esc(l.fournisseur||"—")}${l.date?" · "+dfr(l.date):""}${l.ref?` · ${esc(l.ref)}`:""}</span><span class="nowrap"><b>${num(l.cartons)!=null?l.cartons+" ct · ":""}${b!=null?b+" bt":"? bt"}</b> · ${n!=null?E(n):pu!=null?E(pu)+"/bt relevé":"prix ?"}</span></li>`}).join("");
+  const pc=p.parCarton;
+  const box=pc&&r.cartonsManquants?`<div class="cartbox" data-stop="1"><span>Combien de cartons de ${pc} as-tu reçus ?</span><input type="number" inputmode="numeric" min="1" data-cart="${p.id}" placeholder="?"><button class="btn sm pri" data-cartok="${p.id}">Valider</button></div>`
+   :pc&&r.bt?`<div class="cartok"><b>${cartLine(r)}</b> en stock · ${nf.format(r.bt)} bouteilles reçues${r.vendu?`, ${nf.format(r.vendu)} vendues`:""}</div>`:"";
+  return`<div class="prod" data-p="${p.id}">${img(p)}<div><div class="pn">${esc(p.nom)}</div><div class="pm">${chip(p.type)} ${p.millesime||""} · ${fmtVol(p.cl)}${pc?` · carton de ${pc}`:" · à la bouteille"}</div></div>
+  <div class="pr"><b>${r.bt?nf.format(r.restant):"?"}</b>${r.bt?"bouteilles en stock":pc?"cartons à saisir":"à compléter"}</div>${box}
   ${lots?`<ul class="lots">${lots}</ul>`:`<ul class="lots"><li><span class="muted">Aucun lot saisi</span><span></span></li></ul>`}</div>`}).join("");
  const env=S.envois.map(e=>{const ps=(e.produits||[]).map(id=>prod(id)).filter(Boolean);
   return`<div class="card" style="margin-bottom:10px;cursor:pointer" data-env="${e.id}"><div class="row"><div class="pn">${esc(e.transitaire)} · n° ${esc(e.ref)}</div><span class="sp"></span><b class="nowrap" style="font:600 19px var(--serif);color:var(--gold2)">${E(num(e.montant))}</b></div>
   <div class="pm">${dfr(e.date)} · ${esc(e.trajet||"")} · ${esc(e.colis||"")}</div>
-  <div class="pm">Paiement : ${e.paye==="paye"?"payé":e.paye==="partiel"?`acompte de ${E(num(e.acompte))}`:"non renseigné"} · Douane : ${num(e.douane)!=null?F(num(e.douane)):"non renseignée"} · Frais locaux : ${num(e.frais)!=null?F(num(e.frais)):"—"}</div>
+  <div class="pm">Paiement : ${e.paye==="paye"?"payé":e.paye==="partiel"?`acompte de ${E(num(e.acompte))}`:"non renseigné"} · seul frais de l'arrivage, sans douane ni autres frais</div>
   <div class="pm">Produits concernés : ${ps.length===S.produits.length?"tous (à préciser)":ps.map(p=>esc(short(p.nom))).join(", ")||"aucun"}</div>${e.note?`<div class="pm" style="margin-top:4px">${esc(e.note)}</div>`:""}</div>`}).join("");
  document.getElementById("v-stock").innerHTML=`
  <h2 class="t"><em>Le</em> stock</h2><p class="sub">Touche un produit pour le modifier, un lot pour compléter cartons, quantités ou prix.</p>
+ ${mq.length?`<div class="banner"><div><b class="big">${mq.length} vin${mq.length>1?"s":""} sans nombre de cartons</b>Indique les cartons reçus dans le cadre rouge de chaque vin. L'appli en déduit les bouteilles et refait les coûts.</div></div>`:""}
  <div class="row" style="margin-bottom:12px"><button class="btn pri" id="addLot">+ Lot d'achat</button><button class="btn" id="addProd">+ Produit</button></div>
  ${rows}
  <h3 class="s">Envois et transport</h3>
@@ -520,6 +548,14 @@ function renderStock(){
  const v=document.getElementById("v-stock");
  v.querySelectorAll("[data-lot]").forEach(li=>li.onclick=ev=>{ev.stopPropagation();editLot(li.dataset.lot)});
  v.querySelectorAll(".prod").forEach(el=>el.onclick=()=>editProd(el.dataset.p));
+ v.querySelectorAll("[data-stop]").forEach(el=>el.onclick=ev=>ev.stopPropagation());
+ const setCart=pid=>{const i=v.querySelector(`input[data-cart="${pid}"]`),n=num(i&&i.value);const p=prod(pid);
+  if(!n||n<1||n%1){toast("Indique un nombre entier de cartons");return}
+  let l=S.lots.find(x=>x.produit===pid&&x.statut!=="a_recuperer"&&lotBt(x,p)==null);
+  if(!l){l={id:uid(),produit:pid,statut:"transit",date:new Date().toISOString().slice(0,10)};S.lots.push(l)}
+  l.cartons=n;l.bt=null;if(l.statut==="a_completer")l.statut="transit";save();render();toast(`${n} carton${n>1?"s":""}, soit ${n*p.parCarton} bouteilles de ${short(p.nom)}`)};
+ v.querySelectorAll("[data-cartok]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();setCart(b.dataset.cartok)});
+ v.querySelectorAll("input[data-cart]").forEach(i=>i.onkeydown=ev=>{if(ev.key==="Enter")setCart(i.dataset.cart)});
  v.querySelectorAll("[data-env]").forEach(el=>el.onclick=()=>editEnv(el.dataset.env));
  v.querySelector("#addLot").onclick=()=>editLot(null);
  v.querySelector("#addProd").onclick=()=>editProd(null);
@@ -531,16 +567,17 @@ function renderVentes(){
  const R=compute();
  const vs=S.ventes.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
  const ca=vs.reduce((s,v)=>s+v.qte*v.prix,0);
- const mg=vs.reduce((s,v)=>{const r=R[v.produit];return s+(r&&r.cout!=null?(v.prix-r.cout)*v.qte:0)},0);
- const q=vs.reduce((s,v)=>s+(+v.qte),0);
+ const mg=vs.reduce((s,v)=>{const r=R[v.produit];if(!r||r.cout==null)return s;return s+v.qte*v.prix-r.cout*venteBt(v,r.p)},0);
+ const q=vs.reduce((s,v)=>s+venteBt(v,prod(v.produit)),0);
+ const qc=vs.filter(v=>v.unite==="carton").reduce((s,v)=>s+(+v.qte),0);
  const byM={};vs.forEach(v=>{const m=(v.date||"").slice(0,7);byM[m]=(byM[m]||0)+v.qte*v.prix});
  const ms=Object.keys(byM).sort();
  document.getElementById("v-ventes").innerHTML=`
- <h2 class="t"><em>Les</em> ventes</h2><p class="sub">Chaque vente sort du stock et alimente la marge réelle.</p>
- <div class="grid kpis"><div class="card kpi gold"><small>Chiffre d'affaires</small><b>${F(ca)}</b></div><div class="card kpi"><small>Bouteilles vendues</small><b>${nf.format(q)}</b></div><div class="card kpi"><small>Marge brute</small><b>${F(mg)}</b></div><div class="card kpi"><small>Taux de marque</small><b>${ca?P(mg/ca*100):"—"}</b></div></div>
+ <h2 class="t"><em>Les</em> ventes</h2><p class="sub">Vends au carton ou à la bouteille : chaque vente sort du stock et alimente la marge réelle.</p>
+ <div class="grid kpis"><div class="card kpi gold"><small>Chiffre d'affaires</small><b>${F(ca)}</b></div><div class="card kpi"><small>Bouteilles vendues</small><b>${nf.format(q)}</b><i>${qc?`dont ${nf.format(qc)} carton${qc>1?"s":""}`:"au détail ou en carton"}</i></div><div class="card kpi"><small>Marge brute</small><b>${F(mg)}</b></div><div class="card kpi"><small>Taux de marque</small><b>${ca?P(mg/ca*100):"—"}</b></div></div>
  <div class="row" style="margin:14px 0"><button class="btn pri" id="addV">+ Enregistrer une vente</button></div>
  ${ms.length?`<div class="card" style="margin-bottom:12px"><p class="ctitle">Ventes par mois</p><div class="chart"><canvas id="c6"></canvas></div></div>`:""}
- ${vs.length?`<div class="card" style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Produit</th><th>Canal</th><th class="n">Qté</th><th class="n">Prix</th><th class="n">Total</th></tr></thead><tbody>${vs.map(v=>{const p=prod(v.produit);return`<tr data-v="${v.id}" style="cursor:pointer"><td>${dfr(v.date)}</td><td>${esc(p?short(p.nom):"?")}${v.client?`<div class="muted" style="font-size:11px">${esc(v.client)}</div>`:""}</td><td>${CANAUX[v.canal]||""}</td><td class="n">${v.qte}</td><td class="n">${Fk(v.prix)}</td><td class="n">${Fk(v.qte*v.prix)}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty card">Aucune vente pour l'instant. La première arrivera vite.</div>`}`;
+ ${vs.length?`<div class="card" style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Produit</th><th>Canal</th><th class="n">Qté</th><th class="n">Prix</th><th class="n">Total</th></tr></thead><tbody>${vs.map(v=>{const p=prod(v.produit);return`<tr data-v="${v.id}" style="cursor:pointer"><td>${dfr(v.date)}</td><td>${esc(p?short(p.nom):"?")}${v.client?`<div class="muted" style="font-size:11px">${esc(v.client)}</div>`:""}</td><td>${CANAUX[v.canal]||""}</td><td class="n">${v.qte} ${v.unite==="carton"?"ct":"bt"}</td><td class="n">${Fk(v.prix)}</td><td class="n">${Fk(v.qte*v.prix)}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty card">Aucune vente pour l'instant. La première arrivera vite.</div>`}`;
  const v=document.getElementById("v-ventes");
  v.querySelector("#addV").onclick=()=>editVente(null);
  v.querySelectorAll("tr[data-v]").forEach(tr=>tr.onclick=()=>editVente(tr.dataset.v));
@@ -550,31 +587,37 @@ function renderVentes(){
 /* ---------- Vue Prix ---------- */
 function renderPrix(){
  const R=compute(),st=S.settings;
- const modeTxt={inclus:"dédouanement supposé compris chez le transitaire",reel:"droits réellement payés, saisis dans l'envoi",estime:`droits estimés à ${st.douaneTaux} % de la valeur rendue Abidjan`}[st.douaneMode];
  const cards=S.produits.map(p=>{const r=R[p.id],m=p.marche||{};
-  const parts=r.cout?[[r.achatBt,"#8E1B2E"],[r.transBt,"#C9A24A"],[r.douaneBt||0,"#E59A9A"],[r.fraisBt,"#B8A68C"]]:[];
+  const parts=r.cout?[[r.achatBt,"#8E1B2E"],[r.transBt,"#C9A24A"]]:[];const pc=p.parCarton;
   const tot=parts.reduce((s,x)=>s+x[0],0)||1;
   return`<div class="pcard" data-p="${p.id}"><div class="hd">${img(p)}<div><div class="pn">${esc(p.nom)}</div><div class="pm">${chip(p.type)} ${p.millesime||""} · ${fmtVol(p.cl)}</div></div></div>
   <div class="pgrid">
-   <div class="cell"><small>Coût de revient</small><b>${F(r.cout)}</b><i>${r.cout!=null?`achat ${Fk(r.achatBt)} · transport ${Fk(r.transBt)}${r.douaneBt?` · douane ${Fk(r.douaneBt)}`:""}`:"prix d'achat à compléter"}</i></div>
+   <div class="cell"><small>Coût de revient</small><b>${F(r.cout)}</b><i>${r.cout!=null?`achat ${Fk(r.achatBt)} · transitaire ${Fk(r.transBt)}`:"prix d'achat à compléter"}</i></div>
    <div class="cell"><small>Marché Abidjan</small><b>${m.min!=null?(m.min===m.max?Fk(m.min):Fk(m.min)+" à "+Fk(m.max)):"—"}</b><i>${m.min!=null?"FCFA, prix observés":"à relever"}</i></div>
    <div class="cell hl"><small>Prix proposé détail</small><b>${F(r.propDetail)}</b><i>${esc(r.propSrc||"")}</i></div>
    <div class="cell"><small>Prix proposé gros</small><b>${F(r.propGros)}</b><i>remise de ${st.remiseGros} %</i></div>
+   ${pc?`<div class="cell hl"><small>Carton de ${pc} détail</small><b>${F(r.cartonDetail)}</b><i>${num(p.prixCarton)!=null?"prix carton retenu":`${pc} × prix bouteille`}</i></div>
+   <div class="cell"><small>Carton de ${pc} gros</small><b>${F(r.cartonGros)}</b><i>coût du carton ${Fk(r.coutCarton)}</i></div>`:""}
   </div>
   ${parts.length?`<div class="bar">${parts.map(x=>`<span style="width:${x[0]/tot*100}%;background:${x[1]}"></span>`).join("")}</div>`:""}
   <div class="inline"><label>Prix retenu</label><input type="number" inputmode="numeric" step="100" data-pd="${p.id}" placeholder="${r.propDetail||""}" value="${num(p.prixDetail)!=null?p.prixDetail:""}"><label>Gros</label><input type="number" inputmode="numeric" step="100" data-pg="${p.id}" placeholder="${r.propGros||""}" value="${num(p.prixGros)!=null?p.prixGros:""}"></div>
+  ${pc?`<div class="inline"><label>Carton détail</label><input type="number" inputmode="numeric" step="500" data-pc="${p.id}" placeholder="${r.cartonDetail!=null?Math.round(r.cartonDetail):""}" value="${num(p.prixCarton)!=null?p.prixCarton:""}"><label>Carton gros</label><input type="number" inputmode="numeric" step="500" data-pcg="${p.id}" placeholder="${r.cartonGros!=null?Math.round(r.cartonGros):""}" value="${num(p.prixCartonGros)!=null?p.prixCartonGros:""}"></div>`:""}
   ${r.marge!=null?`<div class="alt">Marge : <b style="color:var(--ink)">${F(r.marge)}</b> par bouteille · taux de marque ${P(r.tauxMarque)} · coefficient ${nf2.format(r.coef)}</div>`:""}
   ${r.audessus?`<div class="flag bad">Au prix coûtant + marge cible, ce produit dépasse le haut du marché (${Fk(m.max)} FCFA).</div>`:""}
-  ${r.altProp&&r.altProp.propDetail!=null&&r.cout!=null?`<div class="alt">${st.douaneMode==="estime"?"Si le dédouanement est compris":"Avec droits estimés"} : coût ${F(st.douaneMode==="estime"?r.coutInclus:r.coutEstime)}, prix proposé ${F(r.altProp.propDetail)}${r.altProp.audessus?" (au-dessus du marché)":""}.</div>`:""}
+  ${r.achatRelev&&r.puRef!=null?`<div class="flag">Prix d'achat relevé en magasin : ${E(r.puRef)} la bouteille${r.puSrc?", "+esc(r.puSrc):""}. Remplace-le par ton ticket si tu l'as.</div>`:""}
+  ${r.achatBt==null?`<div class="flag bad">Prix d'achat introuvable en ligne pour cette bouteille : saisis le prix de ton ticket dans Stock.</div>`:""}
+  ${r.transProv&&r.cout!=null?`<div class="flag">Part du transitaire provisoire : elle baissera quand les cartons de tous les vins de l'envoi seront saisis.</div>`:""}
   <div class="alt" style="font-style:italic">${esc(m.note||"")}</div>
  </div>`}).join("");
  document.getElementById("v-prix").innerHTML=`
- <h2 class="t"><em>Les</em> prix</h2><p class="sub">Calcul : ${modeTxt}. Taux 1 € = ${st.taux.toLocaleString("fr-FR",{maximumFractionDigits:3})} FCFA. Marge cible ${st.marge} % sur le coût, positionnement à ${st.position} % du milieu de marché. Tout se règle dans les réglages.</p>
- <div class="legend" style="margin-bottom:12px"><span><i style="background:#8E1B2E"></i>Achat</span><span><i style="background:#C9A24A"></i>Transport</span><span><i style="background:#E59A9A"></i>Douane</span><span><i style="background:#B8A68C"></i>Frais locaux</span></div>
+ <h2 class="t"><em>Les</em> prix</h2><p class="sub">Coût de revient = prix d'achat + part du transitaire, sans douane ni autres frais. Taux 1 € = ${st.taux.toLocaleString("fr-FR",{maximumFractionDigits:3})} FCFA. Marge cible ${st.marge} % sur le coût, positionnement à ${st.position} % du milieu de marché. Tout se règle dans les réglages.</p>
+ <div class="legend" style="margin-bottom:12px"><span><i style="background:#8E1B2E"></i>Achat</span><span><i style="background:#C9A24A"></i>Transitaire</span></div>
  ${cards}`;
  const v=document.getElementById("v-prix");
  v.querySelectorAll("input[data-pd]").forEach(i=>i.onchange=()=>{prod(i.dataset.pd).prixDetail=num(i.value);save();toast("Prix retenu enregistré");renderPrix()});
  v.querySelectorAll("input[data-pg]").forEach(i=>i.onchange=()=>{prod(i.dataset.pg).prixGros=num(i.value);save();toast("Prix de gros enregistré");renderPrix()});
+ v.querySelectorAll("input[data-pc]").forEach(i=>i.onchange=()=>{prod(i.dataset.pc).prixCarton=num(i.value);save();toast("Prix du carton enregistré");renderPrix()});
+ v.querySelectorAll("input[data-pcg]").forEach(i=>i.onchange=()=>{prod(i.dataset.pcg).prixCartonGros=num(i.value);save();toast("Prix du carton en gros enregistré");renderPrix()});
 }
 
 /* ---------- Vue Carte ---------- */
@@ -586,7 +629,7 @@ function renderCarte(){
  document.getElementById("v-carte").innerHTML=`
  <h2 class="t"><em>La</em> carte</h2><p class="sub">Fiche de chaque boisson : profil, service, accords et argument de vente.</p>
  <div class="filters">${fl.map(f=>`<button data-f="${f[0]}" class="${filtre===f[0]?"on":""}">${f[1]}</button>`).join("")}</div>
- ${ps.map(p=>{const r=R[p.id];return`<article class="wine"><div class="ph">${img(p,"")}<div class="tag">${chip(p.type)}</div></div><div class="bd">
+ ${ps.map(p=>{const r=R[p.id];return`<article class="wine"><div class="ph${p.web?" web":""}">${img(p,"")}<div class="tag">${chip(p.type)}</div></div><div class="bd">
   <h4>${esc(p.nom)}</h4><div class="ap">${esc(p.appellation)}${p.millesime?" · "+p.millesime:""}</div>
   <div class="facts">
    <div><small>Maison</small>${esc(p.maison)}</div><div><small>Origine</small>${esc(p.origine||"")}</div>
@@ -597,7 +640,7 @@ function renderCarte(){
   ${p.infos?`<div class="tn" style="font-size:14px;color:var(--mu)">${esc(p.infos)}</div>`:""}
   <div class="tn"><b>Robe</b>${esc(p.robe)}</div><div class="tn"><b>Nez</b>${esc(p.nez)}</div><div class="tn"><b>Bouche</b>${esc(p.bouche)}</div>
   <div class="tn"><b>Accords</b>${esc(p.accords)}</div><div class="tn"><b>Comment le servir</b>${esc(p.service)}</div>
-  <div class="conseil">${esc(p.conseil)}${r.prixRetenu?` <span class="muted">Prix conseillé : ${F(r.prixRetenu)}.</span>`:""}</div>
+  <div class="conseil">${esc(p.conseil)}${r.prixRetenu?` <span class="muted">Prix conseillé : ${F(r.prixRetenu)} la bouteille${r.cartonDetail!=null?`, ${F(r.cartonDetail)} le carton de ${p.parCarton}`:""}.</span>`:""}</div>
  </div></article>`}).join("")}`;
  document.querySelectorAll("#v-carte [data-f]").forEach(b=>b.onclick=()=>{filtre=b.dataset.f;renderCarte()});
 }
@@ -614,24 +657,24 @@ function renderReglages(){
   <label>Arrondi du prix détail (FCFA)<input type="number" id="s-ar" value="${st.arrondi}"></label>
   <label>Positionnement marché (%)<input type="number" id="s-pos" value="${st.position}"></label>
   <label>Répartir le transport<select id="s-al"><option value="litres"${st.alloc==="litres"?" selected":""}>Au litre</option><option value="bouteilles"${st.alloc==="bouteilles"?" selected":""}>À la bouteille</option></select></label>
-  <label class="full">Droits de douane dans le coût<select id="s-dm"><option value="inclus"${st.douaneMode==="inclus"?" selected":""}>Compris dans le prix du transitaire</option><option value="reel"${st.douaneMode==="reel"?" selected":""}>Montants réels saisis dans les envois</option><option value="estime"${st.douaneMode==="estime"?" selected":""}>Estimation au taux ci-dessous</option></select></label>
-  <label>Taux estimé des droits (%)<input type="number" id="s-dt" value="${st.douaneTaux}"></label>
-  <p class="hint">1 € = 655,957 FCFA est la parité fixe garantie, confirmée par la BCEAO en octobre 2026. Le positionnement place le prix proposé à ce pourcentage du milieu de la fourchette observée en magasin à Abidjan. Le taux de 133 % vient de l'exemple chiffré du rapport USDA de 2024 sur le vin en Côte d'Ivoire : douane 20 %, redevance statistique 1 %, surtaxe sur l'alcool 25 %, droit d'accises 35 % (40 % pour les vins effervescents), prélèvements communautaires 1,5 % et TVA 18 %, calculés en cascade sur la valeur rendue Abidjan. Ce taux n'a pas été confirmé par la douane ivoirienne pour 2026 : demande le montant exact à ton transitaire.</p>
+  <p class="hint">1 € = 655,957 FCFA est la parité fixe garantie, confirmée par la BCEAO en octobre 2026. Le positionnement place le prix proposé à ce pourcentage du milieu de la fourchette observée en magasin à Abidjan. Frais : seul le transitaire est payé (340 € pour l'envoi Challenge Transit), sans douane ni autres frais, comme tu l'as indiqué le 21 décembre 2026. Le montant est réparti entre les produits de l'envoi.</p>
  </div><div class="row" style="margin-top:12px"><button class="btn pri" id="s-save">Enregistrer</button></div></div>
  <h3 class="s">Données</h3>
  <div class="card"><p class="muted" style="margin-top:0">Tes chiffres restent sur cet appareil. Garde une copie de temps en temps.</p>
  <div class="row"><button class="btn" id="d-exp">Exporter (fichier)</button><button class="btn" id="d-csv">Tableau CSV</button><label class="btn" style="position:relative;overflow:hidden">Importer<input type="file" id="d-imp" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label><button class="btn" id="d-link">Copier un lien de transfert</button><button class="btn bx" id="d-reset">Tout effacer</button></div></div>
  <h3 class="s">Sources des repères de prix</h3>
- <div class="card muted" style="font-size:12.5px"><p style="margin-top:0">Vins : catalogue « Foire aux vins » de Carrefour Côte d'Ivoire, du 24 septembre au 7 octobre 2026 (prix normaux et promotions), et catalogue de novembre 2025 pour quelques références. Whiskies : annonces sur Jiji.co.ci (date non affichée). Martini : aucun prix ivoirien fiable trouvé. Fiches : étiquettes et cartons photographiés, fiches de revendeurs (Leclerc, Whisky.fr, Viniou), site Martini, Concours mondial de Bruxelles 2026, Guide Hachette, règles de l'appellation Cabernet d'Anjou.</p></div>
+ <div class="card muted" style="font-size:12.5px"><p style="margin-top:0">Prix à Abidjan. Vins : catalogue « Foire aux vins » de Carrefour Côte d'Ivoire, du 24 septembre au 7 octobre 2026 (prix normaux et promotions), et catalogue de novembre 2025 pour quelques références. Whiskies : annonces sur Jiji.co.ci (date non affichée). Martini : aucun prix ivoirien fiable trouvé.</p>
+ <p>Prix d'achat sans ticket, relevés en France. Martini Bianco et Rosato, Grant's Triple Wood 1 L et Label 5 Classic Black 1,5 L : carrefour.fr, le 21 décembre 2026 (Le Haussmann Cabernet y est toujours à 3,55 €). Chevalier de Fauvert Merlot : catalogue Lidl de janvier 2026. Château Les Charmilles : catalogue Lidl de septembre 2025. Bordeaux Supérieur : foire aux vins Lidl, date non indiquée et même vin non confirmé. Aucun prix trouvé pour le Haussmann Sauvignon en 75 cl, le Cabernet d'Anjou, le Pavillon de Pey Berland et le Château Les Trieux.</p>
+ <p>Photos des bouteilles : carrefour.fr, Vivino et Supermarchés Match quand l'étiquette correspond à la tienne, sinon tes propres photos. Fiches : étiquettes et cartons photographiés, fiches de revendeurs (Leclerc, Whisky.fr, Viniou), site Martini, Concours mondial de Bruxelles 2026, Guide Hachette, règles de l'appellation Cabernet d'Anjou.</p></div>
  <div class="foot" style="margin-top:14px">Bouchon de Liège · Suivi des arrivages · version ${VERSION}<br>${esc(NOUVEAUTES)}</div>`;
  const g=id=>document.getElementById(id);
- g("s-save").onclick=()=>{Object.assign(S.settings,{taux:num(g("s-taux").value)||DEFAUTS.taux,marge:num(g("s-marge").value)??DEFAUTS.marge,remiseGros:num(g("s-rg").value)??DEFAUTS.remiseGros,arrondi:num(g("s-ar").value)||DEFAUTS.arrondi,position:num(g("s-pos").value)||DEFAUTS.position,alloc:g("s-al").value,douaneMode:g("s-dm").value,douaneTaux:num(g("s-dt").value)??DEFAUTS.douaneTaux});save();toast("Réglages enregistrés")};
+ g("s-save").onclick=()=>{Object.assign(S.settings,{taux:num(g("s-taux").value)||DEFAUTS.taux,marge:num(g("s-marge").value)??DEFAUTS.marge,remiseGros:num(g("s-rg").value)??DEFAUTS.remiseGros,arrondi:num(g("s-ar").value)||DEFAUTS.arrondi,position:num(g("s-pos").value)||DEFAUTS.position,alloc:g("s-al").value});save();toast("Réglages enregistrés")};
  g("d-exp").onclick=()=>dl(`bouchon-de-liege-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S,null,1),"application/json");
- g("d-csv").onclick=()=>{const R=compute();const h=["Produit","Type","Millésime","Contenance (cl)","Bouteilles","En stock","Achat (€)","Transport (€)","Coût de revient (FCFA/bt)","Prix détail (FCFA)","Prix gros (FCFA)","Marge (FCFA/bt)"];
-  const L=[h].concat(S.produits.map(p=>{const r=R[p.id];return[p.nom,TYPES[p.type],p.millesime||"",p.cl,r.bt,r.restant,r.achatEur.toFixed(2),r.transportEur.toFixed(2),r.cout!=null?Math.round(r.cout):"",r.prixRetenu||"",r.grosRetenu||"",r.marge!=null?Math.round(r.marge):""]}));
+ g("d-csv").onclick=()=>{const R=compute();const h=["Produit","Type","Millésime","Contenance (cl)","Bouteilles par carton","Bouteilles","En stock","Cartons en stock","Achat (€)","Transitaire (€)","Coût de revient (FCFA/bt)","Prix détail (FCFA/bt)","Prix gros (FCFA/bt)","Carton détail (FCFA)","Carton gros (FCFA)","Marge (FCFA/bt)"];
+  const L=[h].concat(S.produits.map(p=>{const r=R[p.id];return[p.nom,TYPES[p.type],p.millesime||"",p.cl,p.parCarton||"",r.bt,r.restant,r.cartons??"",r.achatEur.toFixed(2),r.transportEur.toFixed(2),r.cout!=null?Math.round(r.cout):"",r.prixRetenu||"",r.grosRetenu||"",r.cartonDetail!=null?Math.round(r.cartonDetail):"",r.cartonGros!=null?Math.round(r.cartonGros):"",r.marge!=null?Math.round(r.marge):""]}));
   dl("bouchon-de-liege-stock.csv","\ufeff"+L.map(x=>x.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n"),"text/csv")};
  g("d-imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.produits)throw 0;localStorage.setItem(KEY,JSON.stringify(d));S=load();toast("Données importées");go("point")}catch(x){toast("Fichier non reconnu")}};rd.readAsText(f)};
- g("d-link").onclick=async()=>{const u=location.href.split("#")[0]+await packLink(JSON.stringify({lots:S.lots,envois:S.envois,ventes:S.ventes,settings:S.settings,produits:S.produits.map(p=>({id:p.id,prixDetail:p.prixDetail??null,prixGros:p.prixGros??null}))}));try{await navigator.clipboard.writeText(u);toast("Lien copié : ouvre-le sur l'autre appareil")}catch(e){prompt("Copie ce lien",u)}};
+ g("d-link").onclick=async()=>{const u=location.href.split("#")[0]+await packLink(JSON.stringify({lots:S.lots,envois:S.envois,ventes:S.ventes,settings:S.settings,produits:S.produits.map(p=>({id:p.id,prixDetail:p.prixDetail??null,prixGros:p.prixGros??null,prixCarton:p.prixCarton??null,prixCartonGros:p.prixCartonGros??null}))}));try{await navigator.clipboard.writeText(u);toast("Lien copié : ouvre-le sur l'autre appareil")}catch(e){prompt("Copie ce lien",u)}};
  g("d-reset").onclick=()=>{if(confirm("Effacer toutes les données de cet appareil ?")){localStorage.removeItem(KEY);S=blank();save();toast("Données effacées");go("point")}};
 }
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -654,13 +697,16 @@ function editLot(id){
   <label>Prix total avant remise (€)<input type="number" step="0.01" inputmode="decimal" id="l-pb" value="${l.prixBrut??""}"></label>
   <label>Remise (€)<input type="number" step="0.01" inputmode="decimal" id="l-r" value="${l.remise??""}"></label>
   <label>TVA incluse (€)<input type="number" step="0.01" inputmode="decimal" id="l-t" value="${l.tva??""}"></label>
+  <label>Prix relevé en magasin (€ la bouteille)<input type="number" step="0.01" inputmode="decimal" id="l-pu" value="${l.pu??""}"></label>
+  <label>Source du prix relevé<input id="l-pus" value="${esc(l.puSource||"")}" placeholder="Magasin, date"></label>
+  <p class="hint">Le prix relevé sert seulement quand le prix du ticket manque.</p>
   <label>Statut<select id="l-s">${opt(STATUTS,l.statut)}</select></label>
   <label class="full">Référence<input id="l-ref" value="${esc(l.ref||"")}" placeholder="Ticket, bon de commande…"></label>
   <label class="full">Note<textarea id="l-n">${esc(l.note||"")}</textarea></label>
  </div><div class="row" style="margin-top:14px"><button class="btn pri" id="ok">Enregistrer</button><button class="btn" id="ko">Annuler</button><span class="sp"></span>${id?`<button class="btn bx sm" id="del">Supprimer</button>`:""}</div>`,p=>{
   p.querySelector("#ko").onclick=close;
   if(id)p.querySelector("#del").onclick=()=>{if(confirm("Supprimer ce lot ?")){S.lots=S.lots.filter(x=>x.id!==id);save();close();render()}};
-  p.querySelector("#ok").onclick=()=>{Object.assign(l,{produit:val(p,"l-p"),fournisseur:val(p,"l-f"),date:val(p,"l-d"),cartons:num(val(p,"l-c")),bt:num(val(p,"l-b")),prixBrut:num(val(p,"l-pb")),remise:num(val(p,"l-r")),tva:num(val(p,"l-t")),statut:val(p,"l-s"),ref:val(p,"l-ref"),note:val(p,"l-n")});
+  p.querySelector("#ok").onclick=()=>{Object.assign(l,{produit:val(p,"l-p"),fournisseur:val(p,"l-f"),date:val(p,"l-d"),cartons:num(val(p,"l-c")),bt:num(val(p,"l-b")),prixBrut:num(val(p,"l-pb")),remise:num(val(p,"l-r")),tva:num(val(p,"l-t")),pu:num(val(p,"l-pu")),puSource:val(p,"l-pus"),statut:val(p,"l-s"),ref:val(p,"l-ref"),note:val(p,"l-n")});
    if(!id)S.lots.push(l);save();close();render();toast("Lot enregistré")};
  });
 }
@@ -675,15 +721,13 @@ function editEnv(id){
   <label>Montant (€)<input type="number" step="0.01" inputmode="decimal" id="e-m" value="${e.montant??""}"></label>
   <label>Paiement<select id="e-p">${opt({inconnu:"Non renseigné",paye:"Payé",partiel:"Acompte versé"},e.paye)}</select></label>
   <label>Acompte (€)<input type="number" step="0.01" inputmode="decimal" id="e-a" value="${e.acompte??""}"></label>
-  <label>Douane payée (FCFA)<input type="number" inputmode="numeric" id="e-dn" value="${e.douane??""}"></label>
-  <label>Frais locaux (FCFA)<input type="number" inputmode="numeric" id="e-fr" value="${e.frais??""}" placeholder="Livraison, manutention"></label>
   <label class="full">Produits dans cet envoi<div class="chk">${S.produits.map(p=>`<label><input type="checkbox" value="${p.id}"${(e.produits||[]).includes(p.id)?" checked":""}>${esc(short(p.nom))}</label>`).join("")}</div></label>
-  <p class="hint">Le transport, la douane et les frais locaux de l'envoi sont répartis entre ces produits, au litre ou à la bouteille selon les réglages.</p>
+  <p class="hint">Le montant du transitaire est réparti entre ces produits, au litre ou à la bouteille selon les réglages. Il n'y a ni douane ni autres frais à ajouter.</p>
   <label class="full">Note<textarea id="e-n">${esc(e.note||"")}</textarea></label>
  </div><div class="row" style="margin-top:14px"><button class="btn pri" id="ok">Enregistrer</button><button class="btn" id="ko">Annuler</button><span class="sp"></span>${id?`<button class="btn bx sm" id="del">Supprimer</button>`:""}</div>`,p=>{
   p.querySelector("#ko").onclick=close;
   if(id)p.querySelector("#del").onclick=()=>{if(confirm("Supprimer cet envoi ?")){S.envois=S.envois.filter(x=>x.id!==id);save();close();render()}};
-  p.querySelector("#ok").onclick=()=>{Object.assign(e,{transitaire:val(p,"e-t"),ref:val(p,"e-r"),date:val(p,"e-d"),trajet:val(p,"e-tr"),colis:val(p,"e-c"),montant:num(val(p,"e-m")),paye:val(p,"e-p"),acompte:num(val(p,"e-a")),douane:num(val(p,"e-dn")),frais:num(val(p,"e-fr")),note:val(p,"e-n"),produits:[...p.querySelectorAll(".chk input:checked")].map(i=>i.value)});
+  p.querySelector("#ok").onclick=()=>{Object.assign(e,{transitaire:val(p,"e-t"),ref:val(p,"e-r"),date:val(p,"e-d"),trajet:val(p,"e-tr"),colis:val(p,"e-c"),montant:num(val(p,"e-m")),paye:val(p,"e-p"),acompte:num(val(p,"e-a")),note:val(p,"e-n"),produits:[...p.querySelectorAll(".chk input:checked")].map(i=>i.value)});
    if(!id)S.envois.push(e);save();close();render();toast("Envoi enregistré")};
  });
 }
@@ -695,16 +739,21 @@ function editVente(id){
   <label class="full">Produit<select id="v-p">${prodOpts(v.produit)}</select></label>
   <label>Date<input type="date" id="v-d" value="${esc(v.date||"")}"></label>
   <label>Canal<select id="v-c">${opt(CANAUX,v.canal)}</select></label>
-  <label>Bouteilles<input type="number" inputmode="numeric" id="v-q" value="${v.qte??1}"></label>
-  <label>Prix unitaire (FCFA)<input type="number" inputmode="numeric" id="v-pr" value="${v.prix??pv(v.produit)}"></label>
+  <label>Vendu à<select id="v-u">${opt(UNITES,v.unite||"bouteille")}</select></label>
+  <label>Quantité<input type="number" inputmode="numeric" id="v-q" value="${v.qte??1}"></label>
+  <label class="full">Prix de l'unité choisie (FCFA)<input type="number" inputmode="numeric" id="v-pr" value="${v.prix??pv(v.produit)}"></label>
+  <p class="hint" id="v-h"></p>
   <label class="full">Client (facultatif)<input id="v-cl" value="${esc(v.client||"")}"></label>
  </div><div class="row" style="margin-top:14px"><button class="btn pri" id="ok">Enregistrer</button><button class="btn" id="ko">Annuler</button><span class="sp"></span>${id?`<button class="btn bx sm" id="del">Supprimer</button>`:""}</div>`,p=>{
   p.querySelector("#ko").onclick=close;
-  p.querySelector("#v-p").onchange=()=>{const R2=compute(),r=R2[val(p,"v-p")];const c=val(p,"v-c");p.querySelector("#v-pr").value=r?((c==="gros"||c==="chr")?r.grosRetenu:r.prixRetenu)||"":""};
-  p.querySelector("#v-c").onchange=p.querySelector("#v-p").onchange;
+  const hint=()=>{const pp=prod(val(p,"v-p")),u=p.querySelector("#v-u");const pc=pp&&pp.parCarton;u.querySelector('option[value="carton"]').disabled=!pc;if(!pc)u.value="bouteille";
+   const q=num(val(p,"v-q"))||0;p.querySelector("#v-h").textContent=pc?(u.value==="carton"?`${q} carton${q>1?"s":""} de ${pc}, soit ${q*pc} bouteilles sorties du stock.`:`Carton de ${pc} disponible pour ce vin.`):"Ce produit se vend à la bouteille."};
+  const refill=()=>{const r=compute()[val(p,"v-p")];hint();const c=val(p,"v-c"),g=(c==="gros"||c==="chr"),u=val(p,"v-u");
+   p.querySelector("#v-pr").value=r?(u==="carton"?(g?r.cartonGros:r.cartonDetail):(g?r.grosRetenu:r.prixRetenu))||"":""};
+  p.querySelector("#v-p").onchange=refill;p.querySelector("#v-c").onchange=refill;p.querySelector("#v-u").onchange=refill;p.querySelector("#v-q").oninput=hint;hint();
   if(id)p.querySelector("#del").onclick=()=>{if(confirm("Supprimer cette vente ?")){S.ventes=S.ventes.filter(x=>x.id!==id);save();close();render()}};
   p.querySelector("#ok").onclick=()=>{const q=num(val(p,"v-q")),pr=num(val(p,"v-pr"));if(!q||q<0||pr==null){toast("Indique la quantité et le prix");return}
-   Object.assign(v,{produit:val(p,"v-p"),date:val(p,"v-d"),canal:val(p,"v-c"),qte:q,prix:pr,client:val(p,"v-cl")});
+   Object.assign(v,{produit:val(p,"v-p"),date:val(p,"v-d"),canal:val(p,"v-c"),unite:val(p,"v-u")||"bouteille",qte:q,prix:pr,client:val(p,"v-cl")});
    const r=compute()[v.produit];if(r&&r.bt&&r.restant<0)toast("Attention : le stock de ce produit passe en négatif",3500);else toast("Vente enregistrée");
    if(!id)S.ventes.push(v);save();close();render()};
  });
