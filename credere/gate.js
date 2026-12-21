@@ -600,9 +600,12 @@ const Gate = (() => {
    if (!unlocked(id)) { lockedSheet(id); return; }
    _ol(id, i, d);
    const Ls = mod(id).lessons[i], lc = $("lsn");
+   if (Ls && Ls.d && lc) { const dc = document.createElement("div"); dc.className = "card lesson deep"; dc.id = "ldp"; dc.innerHTML = `<h3>📖 Pour bien comprendre</h3>${Ls.d}`; lc.parentNode.insertBefore(dc, lc.nextSibling); if (typeof linkTerms === "function") linkTerms(dc); }
    if (Ls && Ls.pre && lc) { const b = document.createElement("div"); b.className = "card pre"; b.innerHTML = `<b>📌 Mots utiles pour cette leçon</b><div class="mu" style="font-size:12.5px;margin-bottom:4px">Ils seront détaillés plus loin dans le parcours.</div>${Ls.pre.map(g => `<div style="font-size:13.5px;margin-top:5px"><b>${esc(g[0])}</b> : ${esc(g[1])}</div>`).join("")}`; lc.parentNode.insertBefore(b, lc); }
    document.querySelectorAll("#lc .opt").forEach(b => b.addEventListener("click", () => afterRead(id)));
   };
+  const _st = window.showTerm;
+  window.showTerm = function (t) { _st(t); const f = C.fiches && C.fiches[t]; if (f && $("sheet").classList.contains("on")) { const b = document.createElement("div"); b.className = "fiche"; b.innerHTML = `<h4 style="margin:12px 0 4px;color:var(--nv)">La fiche complète</h4><div style="font-size:14px;line-height:1.55;max-height:46vh;overflow-y:auto">${f}</div>`; const h = $("sheetc").querySelector("h1"); h.parentNode.insertBefore(b, h.nextSibling.nextSibling); } };
   window.startModuleTest = id => { if (admin()) { toast("Mode formateur : les cours sont en consultation. Les tests se lancent depuis Stagiaires."); return; } testEntry(id); };
   window.daily = function () { const z = LZ.filter(x => unlocked(x.m)), d = Math.floor(Date.now() / 864e5); return z[(d * 7) % z.length] || LZ[0]; };
   const _sq = window.startQuiz; window.startQuiz = function (o) { if (QZ) clearInterval(QZ.tm); return _sq(o); };

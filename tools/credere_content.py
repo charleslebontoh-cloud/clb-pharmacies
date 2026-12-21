@@ -879,7 +879,10 @@ def main():
             pre = [[g[0], g[1]] for g in GT if pos[g[2]] > pos[m["id"]] and _re.search(r"(?<![\w])" + _re.escape(g[0].lower()) + r"(?![\w])", t)]
             if pre: l["pre"] = pre; npre += len(pre)
     print("mots définis en tête de leçon :", npre)
-    out = {"u": UPDATED, "lordv": "1.4.0", "lord": LORD, "guide": GUIDE, "levels": LEVELS, "mods": M, "cases": CASES, "ex": EXERCISES, "gloss": GLOSS, "refs": REFS}
+    from credere_deep import apply as deep_apply, FICHES
+    nd = deep_apply(M, GLOSS); GLOSS.sort(key=lambda g: g[0].lower())
+    print("leçons approfondies :", nd)
+    out = {"u": UPDATED, "lordv": "1.4.0", "lord": LORD, "fiches": FICHES, "guide": GUIDE, "levels": LEVELS, "mods": M, "cases": CASES, "ex": EXERCISES, "gloss": GLOSS, "refs": REFS}
     d = os.path.join(os.path.dirname(__file__), "..", "credere", "data")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "content.json"), "w", encoding="utf-8") as f:
