@@ -222,7 +222,8 @@ FICHES = {
 def apply(M, GLOSS):
     from credere_deep2 import DEEP2
     from credere_deep3 import DEEP3
-    DEEP.update(DEEP2); DEEP.update(DEEP3)
+    from credere_deep4 import DEEP4
+    DEEP.update(DEEP2); DEEP.update(DEEP3); DEEP.update(DEEP4)
     """Ajoute le champ d (approfondissement) aux leçons concernées et renvoie le nombre de leçons enrichies."""
     n = 0
     for m in M:
