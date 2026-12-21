@@ -1,7 +1,7 @@
 /* CREDERE · Académie du chargé d'affaires — logique principale.
    Progression stockée uniquement sur le téléphone (localStorage). */
 "use strict";
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = {get:(k,d)=>{try{const v=localStorage.getItem("cre-"+k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("cre-"+k,JSON.stringify(v))}catch(e){}}};
@@ -386,7 +386,7 @@ R.me=()=>{
  <div class="pl" style="margin-top:10px"><span>Niveau</span><b>${esc(P.level||"Non évalué")}</b></div><div class="pl"><span>Moyenne récente</span><b>${avg()==null?"–":fmt(avg(),1)+"/20"}</b></div><div class="pl"><span>Série de leçons du jour</span><b>${P.streak||0} jour(s)</b></div></div>
  <h2>Mes résultats par module</h2><div class="card">${C.mods.map(m=>{const s=P.stat[m.id];return `<div class="pl"><span>${m.ic} ${esc(m.t)}</span><b>${s?Math.round(s[0]/s[1]*100)+" %":"–"}</b></div>`}).join("")}</div>
  ${g.length?`<div class="warnbox">Lacunes repérées : ${g.map(x=>esc(x.m.t)).join(", ")}. Les cours de rattrapage sont sur l'accueil.</div>`:""}
- <h2>Données</h2><div class="card"><div class="mu" style="font-size:13px">Tout est enregistré sur ce téléphone, rien n'est envoyé ailleurs (sauf tes réponses pendant une compétition dans l'arène).</div>
+ <h2>Données</h2><div class="card"><div class="mu" style="font-size:13px">Tout est enregistré sur ce téléphone, rien n'est envoyé ailleurs, sauf tes réponses pendant une compétition dans l'arène et, si tu as rejoint une promotion, ton prénom et ton avancement (leçons lues, notes aux tests) pour ton formateur.</div>
  <button class="btn l w" style="margin-top:10px" onclick="if(confirm('Effacer toute ta progression ?')){localStorage.removeItem('cre-p');location.reload()}">Remettre à zéro</button></div>
  <div class="mu" style="text-align:center;font-size:12px;margin:12px">CREDERE version ${VERSION} · contenu du ${C.u.split("-").reverse().join("/")}</div>`;
 };

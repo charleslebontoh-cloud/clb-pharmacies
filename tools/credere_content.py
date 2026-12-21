@@ -5,7 +5,7 @@ Tous les cas pratiques sont fictifs. Génère credere/data/content.json.
 Textes vérifiés le 20 décembre 2026 (dont le Règlement 15/2002/CM/UEMOA pour le chèque)."""
 import json, os
 
-UPDATED = "2026-12-20"
+UPDATED = "2026-12-21"
 M = []
 
 
@@ -830,6 +830,12 @@ def main():
         for l, e in zip(m["lessons"], ext):
             assert 0 <= e["c"]["a"] < len(e["c"]["o"]), (m["id"], l["t"])
             l.update(e)
+    from credere_pme import NEW, CASES2, GLOSS3, check
+    check()
+    for after, nm in NEW:
+        M.insert([m["id"] for m in M].index(after) + 1, nm)
+    CASES.extend(CASES2)
+    GLOSS2.extend(GLOSS3)
     GLOSS.extend(GLOSS_PLUS)
     G = [[g[0], g[1], GMAP.get(g[0], "")] for g in GLOSS] + GLOSS2
     seen = set(); GL = []
