@@ -318,11 +318,14 @@ function load(){
  return d;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Enregistrement impossible sur cet appareil")}}
-function importHash(){
- const m=location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/);if(!m)return;
- const sig=m[1].length+":"+m[1].slice(-24);if(localStorage.getItem("bdl.lien")===sig)return;
+async function inflate(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const bin=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return await new Response(st).text()}
+async function packLink(json){try{const st=new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"));const b=new Uint8Array(await new Response(st).arrayBuffer());let bin="";b.forEach(x=>bin+=String.fromCharCode(x));return"#z="+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}catch(e){return"#d="+b64e(json)}}
+async function importHash(){
+ const m=location.hash.match(/[#&]([dz])=([A-Za-z0-9_-]+)/);if(!m)return;
+ const sig=m[2].length+":"+m[2].slice(-24);if(localStorage.getItem("bdl.lien")===sig)return;
  try{
-  const inc=JSON.parse(b64d(m[1]));
+  const inc=JSON.parse(m[1]==="z"?await inflate(m[2]):b64d(m[2]));
   const vide=!S.lots.length&&!S.envois.length&&!S.ventes.length;
   if(!vide&&!confirm("Ce lien contient des données. Remplacer celles déjà présentes sur cet appareil ?"))return;
   ["lots","envois","ventes"].forEach(k=>{if(inc[k])S[k]=inc[k]});
@@ -628,7 +631,7 @@ function renderReglages(){
   const L=[h].concat(S.produits.map(p=>{const r=R[p.id];return[p.nom,TYPES[p.type],p.millesime||"",p.cl,r.bt,r.restant,r.achatEur.toFixed(2),r.transportEur.toFixed(2),r.cout!=null?Math.round(r.cout):"",r.prixRetenu||"",r.grosRetenu||"",r.marge!=null?Math.round(r.marge):""]}));
   dl("bouchon-de-liege-stock.csv","\ufeff"+L.map(x=>x.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n"),"text/csv")};
  g("d-imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.produits)throw 0;localStorage.setItem(KEY,JSON.stringify(d));S=load();toast("Données importées");go("point")}catch(x){toast("Fichier non reconnu")}};rd.readAsText(f)};
- g("d-link").onclick=async()=>{const u=location.href.split("#")[0]+"#d="+b64e(JSON.stringify({lots:S.lots,envois:S.envois,ventes:S.ventes,settings:S.settings,produits:S.produits.map(p=>({id:p.id,prixDetail:p.prixDetail??null,prixGros:p.prixGros??null}))}));try{await navigator.clipboard.writeText(u);toast("Lien copié : ouvre-le sur l'autre appareil")}catch(e){prompt("Copie ce lien",u)}};
+ g("d-link").onclick=async()=>{const u=location.href.split("#")[0]+await packLink(JSON.stringify({lots:S.lots,envois:S.envois,ventes:S.ventes,settings:S.settings,produits:S.produits.map(p=>({id:p.id,prixDetail:p.prixDetail??null,prixGros:p.prixGros??null}))}));try{await navigator.clipboard.writeText(u);toast("Lien copié : ouvre-le sur l'autre appareil")}catch(e){prompt("Copie ce lien",u)}};
  g("d-reset").onclick=()=>{if(confirm("Effacer toutes les données de cet appareil ?")){localStorage.removeItem(KEY);S=blank();save();toast("Données effacées");go("point")}};
 }
 function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -738,7 +741,7 @@ function render(){
  ({point:renderPoint,stock:renderStock,ventes:renderVentes,prix:renderPrix,carte:renderCarte,reglages:renderReglages})[current]();
  document.getElementById("foot").textContent=current==="reglages"?"":`Bouchon de Liège · version ${VERSION}`;
 }
-S=load();importHash();
+S=load();importHash().then(()=>render());
 document.getElementById("splashv").textContent="Le luxe des grands crus · v"+VERSION;
 window.addEventListener("load",()=>{if(current==="point")renderPoint()});
 render();
