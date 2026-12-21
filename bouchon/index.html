@@ -284,8 +284,8 @@ h3.s{color:#7A1628}
 
 <script>
 "use strict";
-const VERSION="1.2.1";
-const NOUVEAUTES="Version 1.2.1 : thème clair, tableau de bord animé (jauges, carte de rentabilité, courbe de retour sur investissement), partage de l'appli et des fiches, photo modifiable depuis ton téléphone, vins marqués livrés, spiritueux vendus à l'unité.";
+const VERSION="1.3.0";
+const NOUVEAUTES="Version 1.3.0 : formulaire à envoyer à l'acheteur pour compléter cartons et prix d'achat, appli mise à jour d'un toucher. Version 1.2 : thème clair, tableau de bord animé (jauges, carte de rentabilité, courbe de retour sur investissement), partage de l'appli et des fiches, photo modifiable depuis ton téléphone, vins marqués livrés, spiritueux vendus à l'unité.";
 const KEY="bdl.data.v1";
 
 /* ---------- Catalogue (fiches produits, sans données d'achat) ---------- */
@@ -415,11 +415,47 @@ function load(){
  if(!d.migr120){d.lots.forEach(l=>{if(l.statut==="transit"||l.statut==="a_recuperer"||l.statut==="a_completer")l.statut="recu"});d.migr120=true}
  return d;
 }
+const round2=x=>Math.round(x*100)/100;
+async function importAcheteur(k,code){
+ const sig=code.length+":"+code.slice(-24);if(localStorage.getItem("bdl.ach")===sig){history.replaceState(null,"",location.pathname);return}
+ let d;try{d=JSON.parse(k==="a"?await inflate(code):b64d(code))}catch(e){toast("Lien de l'acheteur illisible");return}
+ if(!d||d.v!==1||typeof d.r!=="object"){toast("Lien de l'acheteur illisible");return}
+ const n=applyAcheteur(d);save();localStorage.setItem("bdl.ach",sig);history.replaceState(null,"",location.pathname);
+ setTimeout(()=>toast(`Réponses de l'acheteur reçues : ${n} produit${n>1?"s":""} mis à jour`,4200),400);
+}
+function applyAcheteur(d){
+ let n=0;const pos=x=>typeof x==="number"&&isFinite(x)&&x>=0;
+ Object.entries(d.r||{}).forEach(([pid,a])=>{const p=prod(pid);if(!p||!a||typeof a!=="object")return;
+  let l=S.lots.find(x=>x.produit===pid&&x.src==="acheteur")||S.lots.find(x=>x.produit===pid&&x.statut!=="a_recuperer"&&lotBt(x,p)==null)||(a.p!=null?S.lots.find(x=>x.produit===pid&&lotNet(x)==null):null);
+  if(!l){l={id:uid(),produit:pid,statut:"recu"};S.lots.push(l)}
+  const c=pos(a.c)&&a.c<=500?Math.round(a.c):null,x=pos(a.x)&&a.x<=500?Math.round(a.x):null;
+  if(c!=null&&p.parCarton){l.cartons=c;l.bt=x?c*p.parCarton+x:null}
+  else if(x!=null&&lotBt(l,p)==null){l.bt=x}
+  if(pos(a.p)&&a.p>0&&a.p<1000){l.pu=a.p;l.puSource="Prix payé, donné par l'acheteur";const b=lotBt(l,p);if(b!=null){l.prixBrut=round2(a.p*b);l.remise=null;l.tva=null}}
+  if(typeof a.m==="string"&&a.m.trim())l.fournisseur=a.m.trim().slice(0,60);
+  if(typeof a.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(a.d))l.date=a.d;
+  l.src="acheteur";l.statut="recu";n++});
+ const tr=d.tr||{};if(tr.s){const e=S.envois.find(e=>e.ref==="005419")||S.envois[0];
+  if(e){if(tr.s==="paye")e.paye="paye";else if(tr.s==="partiel"){e.paye="partiel";if(pos(tr.a))e.acompte=tr.a}else if(tr.s==="non")e.paye="inconnu";
+   if(typeof tr.d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(tr.d))e.datePaiement=tr.d;
+   if(tr.s==="non")e.note=(e.note||"")+(/Pas encore payé/.test(e.note||"")?"":" Pas encore payé, d'après l'acheteur.")}}
+ S.acheteur={t:typeof d.t==="string"?d.t.slice(0,25):new Date().toISOString(),n:typeof d.n==="string"?d.n.slice(0,400):"",nb:n};
+ return n;
+}
+function lienAcheteur(R){
+ const c=S.produits.filter(p=>R[p.id].cartonsManquants).map(p=>p.id);
+ const pr=S.produits.filter(p=>R[p.id].achatBt==null).map(p=>p.id);
+ const o=S.produits.filter(p=>!pr.includes(p.id)&&(R[p.id].achatRelev||(R[p.id].puRef!=null&&!R[p.id].btPrix)||R[p.id].lots.some(l=>num(l.pu)!=null&&lotNet(l)==null&&l.src!=="acheteur"))).map(p=>p.id);
+ return new URL("achats.html",location.href).href.split("#")[0]+`#c=${c.join(",")}&p=${pr.join(",")}&o=${o.join(",")}`;
+}
+const TEXTE_ACHETEUR="Bonjour, j'ai besoin de compléter le suivi des vins achetés pour Bouchon de Liège. Peux-tu remplir ce formulaire avec le nombre de cartons de chaque vin et le prix payé par bouteille (ce qui est sur les tickets) ? Ça prend cinq minutes. À la fin, touche « Valider et envoyer à Charles » et envoie-moi le lien par WhatsApp : l'appli se met à jour toute seule. Merci !";
+function shareAcheteur(){const u=lienAcheteur(compute());shareText({title:"Bouchon de Liège · achats",text:TEXTE_ACHETEUR+"\n"+u},"Message et lien copiés")}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Enregistrement impossible sur cet appareil")}}
 async function inflate(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const bin=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const st=new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return await new Response(st).text()}
 async function packLink(json){try{const st=new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"));const b=new Uint8Array(await new Response(st).arrayBuffer());let bin="";b.forEach(x=>bin+=String.fromCharCode(x));return"#z="+btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}catch(e){return"#d="+b64e(json)}}
 async function importHash(){
+ const a=location.hash.match(/[#&]([ab])=([A-Za-z0-9_-]+)/);if(a){await importAcheteur(a[1],a[2]);return}
  const m=location.hash.match(/[#&]([dz])=([A-Za-z0-9_-]+)/);if(!m)return;
  const sig=m[2].length+":"+m[2].slice(-24);if(localStorage.getItem("bdl.lien")===sig)return;
  try{
@@ -566,10 +602,12 @@ function renderPoint(){
  const tva=S.lots.reduce((s,l)=>s+(num(l.tva)||0),0);
  let al=[];
  recup.forEach(r=>al.push(["",`<b>${r.aRecup} bouteilles</b> de ${esc(r.p.nom)} restent à récupérer (${esc(r.lots.filter(l=>l.statut==="a_recuperer").map(l=>l.ref||l.fournisseur).join(", "))}).`]));
- if(sansPrix)al.push(["",`<b>${sansPrix} produits</b> n'ont aucun prix d'achat${S.lots.length?" : ni ticket, ni prix trouvé en ligne dans les magasins français":""} (${esc(S.produits.filter(p=>R[p.id].achatBt==null).map(p=>short(p.nom)).join(", "))}). Saisis le prix du ticket dans Stock.`]);
- if(relev.length)al.push(["",`<b>${relev.length} produits</b> sont calculés avec un prix relevé en magasin en France, faute de ticket : ${esc(relev.map(p=>short(p.nom)).join(", "))}. Remplace-le par le vrai prix dès que tu retrouves le ticket.`]);
+ if(sansPrix)al.push(["",`<b>${sansPrix} produit${sansPrix>1?"s":""}</b> ${sansPrix>1?"n'ont":"n'a"} aucun prix d'achat${S.lots.length?" : ni ticket, ni prix trouvé en ligne dans les magasins français":""} (${esc(S.produits.filter(p=>R[p.id].achatBt==null).map(p=>short(p.nom)).join(", "))}). Saisis le prix du ticket dans Stock.`]);
+ if(relev.length)al.push(["",`<b>${relev.length} produit${relev.length>1?"s":""}</b> ${relev.length>1?"sont calculés":"est calculé"} avec un prix relevé en magasin en France, faute de ticket : ${esc(relev.map(p=>short(p.nom)).join(", "))}. Remplace-le par le vrai prix dès que tu retrouves le ticket.`]);
  S.envois.forEach(e=>{if(!e.paye||e.paye==="inconnu")al.push(["",`Envoi ${esc(e.transitaire)} n° ${esc(e.ref)} : paiement des ${E(num(e.montant))} non renseigné.`]);
   if(e.produits&&e.produits.length===S.produits.length)al.push(["",`Envoi n° ${esc(e.ref)} : indique quels produits voyagent dedans. Pour l'instant, le transport est réparti sur tous les produits dont la quantité est connue.`])});
+ if(S.acheteur){const dt=new Date(S.acheteur.t);al.unshift(["ok",`Réponses de l'acheteur reçues le ${isNaN(dt)?"":dt.toLocaleDateString("fr-FR")} : ${S.acheteur.nb} produit${S.acheteur.nb>1?"s":""} mis à jour.${S.acheteur.n?` Son message : « ${esc(S.acheteur.n)} »`:""}`])}
+ if(mq.length||sansPrix)al.push(["",`<button class="btn sm" data-ach>Envoyer le formulaire à l'acheteur</button>`]);
  if(!al.length)al.push(["ok","Rien à signaler."]);
  const coutRest=priced.reduce((x,r)=>x+r.cout*Math.max(r.restant,0),0);
  const unitsSorted=[];priced.slice().sort((a,b)=>(b.marge||0)-(a.marge||0)).forEach(r=>{for(let i=0;i<Math.max(r.restant,0);i++)unitsSorted.push(r)});
@@ -585,7 +623,7 @@ function renderPoint(){
  }else ins=`<p>Ajoute tes lots dans l'onglet Stock (ou ouvre le lien qui contient tes reçus) pour voir le point complet.</p>`;
  document.getElementById("v-point").innerHTML=`
  <h2 class="t"><em>Le</em> point</h2><p class="sub">Arrivage Europe → Abidjan, mis à jour à chaque saisie.</p>
- ${mq.length?`<div class="banner"><div><b class="big">Combien de cartons ? ${mq.length} vin${mq.length>1?"s":""} sans réponse</b>${esc(mq.map(p=>short(p.nom)).join(", "))}. Sans ce chiffre, pas de stock pour ces vins et le transport par bouteille reste provisoire.</div><button class="btn pri" data-go="stock">Saisir les cartons</button></div>`:""}
+ ${mq.length?`<div class="banner"><div><b class="big">Combien de cartons ? ${mq.length} vin${mq.length>1?"s":""} sans réponse</b>${esc(mq.map(p=>short(p.nom)).join(", "))}. Sans ce chiffre, pas de stock pour ces vins et le transport par bouteille reste provisoire.</div><div class="row" style="margin:0;flex-direction:column;gap:6px"><button class="btn pri" data-go="stock">Saisir les cartons</button><button class="btn sm" data-ach>Demander à l'acheteur</button></div></div>`:""}
  <div class="grid kpis">
   <div class="card kpi gold"><small>Bouteilles</small><b data-n="${bt}">${nf.format(bt)}</b><i>${nf.format(rest)} en stock · ${nf.format(bt-rest)} vendues</i></div>
   <div class="card kpi"><small>Investi</small><b data-n="${achatE+transE}" data-f="E">${E(achatE+transE)}</b><i>${F((achatE+transE)*st.taux)}</i></div>
@@ -610,7 +648,7 @@ function renderPoint(){
   <div class="card"><p class="ctitle">Stock par produit</p><p class="cnote">Bouteilles en stock et vendues</p><div class="chart tall"><canvas id="c4"></canvas></div></div>
  </div>
  <div class="card" style="margin-top:12px"><p class="ctitle">Répartition par famille</p><p class="cnote">Bouteilles par type de boisson (quantités connues)</p><div class="chart"><canvas id="c5"></canvas></div></div>`;
- const V=document.getElementById("v-point");V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+ const V=document.getElementById("v-point");V.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));V.querySelectorAll("[data-ach]").forEach(b=>b.onclick=()=>shareAcheteur());
  countUp(V);requestAnimationFrame(()=>setTimeout(()=>V.querySelectorAll(".prog span").forEach(x=>x.style.width=x.dataset.w+"%"),120));
  chartDefaults();
  const half=()=>({type:"doughnut",options:{maintainAspectRatio:false,rotation:-90,circumference:180,cutout:"78%",plugins:{legend:{display:false},tooltip:{enabled:false}},animation:{animateRotate:true,duration:1800,easing:"easeOutCubic"}}});
@@ -791,6 +829,9 @@ function renderReglages(){
   <label>Répartir le transport<select id="s-al"><option value="litres"${st.alloc==="litres"?" selected":""}>Au litre</option><option value="bouteilles"${st.alloc==="bouteilles"?" selected":""}>À la bouteille</option></select></label>
   <p class="hint">1 € = 655,957 FCFA est la parité fixe garantie, confirmée par la BCEAO en octobre 2026. Le positionnement place le prix proposé à ce pourcentage du milieu de la fourchette observée en magasin à Abidjan. Frais : seul le transitaire est payé (340 € pour l'envoi Challenge Transit), sans douane ni autres frais, comme tu l'as indiqué le 21 décembre 2026. Le montant est réparti entre les produits de l'envoi.</p>
  </div><div class="row" style="margin-top:12px"><button class="btn pri" id="s-save">Enregistrer</button></div></div>
+ <h3 class="s">Formulaire de l'acheteur</h3>
+ <div class="card"><p class="muted" style="margin-top:0">Envoie ce lien à la personne qui fait les achats. Elle remplit seulement les cartons, les prix payés et le transitaire, sans voir tes marges ni tes prix de vente. Quand elle valide, elle t'envoie un lien par WhatsApp : touche-le et l'appli se met à jour.</p>
+ <div class="row"><button class="btn pri share" id="d-ach">${ICO_SHARE}Envoyer le formulaire</button></div>${S.acheteur?`<p class="hint">Dernières réponses reçues le ${new Date(S.acheteur.t).toLocaleDateString("fr-FR")}.</p>`:""}</div>
  <h3 class="s">Partager</h3>
  <div class="card"><p class="muted" style="margin-top:0">Envoie l'appli à un associé ou à un vendeur. Le lien ouvre l'appli vide : tes chiffres restent sur ton appareil. Pour transférer tes données sur ton autre téléphone, utilise plutôt « Copier un lien de transfert » ci-dessous.</p>
  <div class="row"><button class="btn pri share" id="d-share">${ICO_SHARE}Partager l'appli</button></div></div>
@@ -804,7 +845,7 @@ function renderReglages(){
  <div class="foot" style="margin-top:14px">Bouchon de Liège · Suivi des arrivages · version ${VERSION}<br>${esc(NOUVEAUTES)}</div>`;
  const g=id=>document.getElementById(id);
  g("s-save").onclick=()=>{Object.assign(S.settings,{taux:num(g("s-taux").value)||DEFAUTS.taux,marge:num(g("s-marge").value)??DEFAUTS.marge,remiseGros:num(g("s-rg").value)??DEFAUTS.remiseGros,arrondi:num(g("s-ar").value)||DEFAUTS.arrondi,position:num(g("s-pos").value)||DEFAUTS.position,alloc:g("s-al").value});save();toast("Réglages enregistrés")};
- g("d-share").onclick=()=>shareApp();
+ g("d-share").onclick=()=>shareApp();g("d-ach").onclick=()=>shareAcheteur();
  g("d-exp").onclick=()=>dl(`bouchon-de-liege-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S,null,1),"application/json");
  g("d-csv").onclick=()=>{const R=compute();const h=["Produit","Type","Millésime","Contenance (cl)","Bouteilles par carton","Bouteilles","En stock","Cartons en stock","Achat (€)","Transitaire (€)","Coût de revient (FCFA/bt)","Prix détail (FCFA/bt)","Prix gros (FCFA/bt)","Carton détail (FCFA)","Carton gros (FCFA)","Marge (FCFA/bt)"];
   const L=[h].concat(S.produits.map(p=>{const r=R[p.id];return[p.nom,TYPES[p.type],p.millesime||"",p.cl,p.parCarton||"",r.bt,r.restant,r.cartons??"",r.achatEur.toFixed(2),r.transportEur.toFixed(2),r.cout!=null?Math.round(r.cout):"",r.prixRetenu||"",r.grosRetenu||"",r.cartonDetail!=null?Math.round(r.cartonDetail):"",r.cartonGros!=null?Math.round(r.cartonGros):"",r.marge!=null?Math.round(r.marge):""]}));

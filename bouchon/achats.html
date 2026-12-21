@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF6EF">
+<meta name="robots" content="noindex">
+<title>Bouchon de Liège · Informations d'achat</title>
+<link rel="icon" href="logo.jpg">
+<style>
+:root{--bg:#FAF6EF;--card:#fff;--ink:#2B1B18;--mu:#7A6A63;--line:rgba(43,27,24,.1);--wine:#8E1B3A;--wine2:#6E1430;--gold:#A8812F;--ok:#2F8A4A;--warn:#B5651D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:40px}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fffdf8;position:sticky;top:0;z-index:5}
+header img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+header b{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--wine);font-size:20px;display:block;line-height:1.1}
+header span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+main{max-width:680px;margin:0 auto;padding:16px}
+h1{font-family:Georgia,serif;font-weight:normal;font-size:24px;margin:6px 0 4px}
+h2{font-family:Georgia,serif;font-weight:normal;font-size:19px;margin:26px 0 8px;color:var(--wine)}
+.intro{color:var(--mu);margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 6px 18px rgba(43,27,24,.05)}
+.prod{display:flex;gap:12px;align-items:flex-start}
+.prod img{width:56px;height:84px;object-fit:contain;border-radius:8px;background:#f4efe6;flex:none}
+.prod .n{font-weight:600}
+.prod .t{font-size:12px;color:var(--mu)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+label{display:block;font-size:12.5px;color:var(--mu)}
+label.req:after{content:" *";color:var(--wine)}
+input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px solid rgba(43,27,24,.18);border-radius:10px;font:inherit;color:var(--ink);background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(142,27,58,.25);border-color:var(--wine)}
+.big input{font-size:20px;font-weight:600;text-align:center}
+.full{grid-column:1/-1}
+.hint{font-size:12px;color:var(--mu);margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:14px 18px;font:600 15px/1 inherit;cursor:pointer;background:#f1e8da;color:var(--ink);text-decoration:none}
+.btn.pri{background:linear-gradient(135deg,var(--wine),var(--wine2));color:#fff;width:100%;font-size:16px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1}
+#done{display:none}
+#done.on{display:block}
+.okbox{border-left:4px solid var(--ok)}
+.warn{color:var(--warn);font-size:13px;margin-top:8px}
+.prog{height:8px;background:#efe6d8;border-radius:99px;overflow:hidden;margin:10px 0 2px}
+.prog span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--wine));width:0;transition:width .4s}
+.lk{word-break:break-all;font-size:12px;color:var(--mu);background:#f7f1e7;border-radius:8px;padding:8px;margin-top:8px}
+@media(max-width:420px){.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><img src="logo.jpg" alt=""><div><b>Bouchon de Liège</b><span>Informations d'achat</span></div></header>
+<main>
+<div id="form">
+ <h1>Compléter les achats</h1>
+ <p class="intro">Merci de remplir ce que tu sais sur les vins achetés en France : le nombre de cartons et le prix payé. Les champs marqués * sont les plus importants. Tes réponses restent sur ce téléphone tant que tu n'as pas validé, tu peux revenir plus tard avec le même lien.</p>
+ <div class="prog"><span id="pg"></span></div><div class="hint" id="pgt"></div>
+ <div id="q"></div>
+ <h2>Transitaire</h2>
+ <div class="card">
+  <label>Les 340 € de Challenge Transit (envoi n° 005419) ont-ils été payés ?
+   <select id="tr-s"><option value="">Je ne sais pas</option><option value="paye">Oui, en entier</option><option value="partiel">Un acompte seulement</option><option value="non">Non, pas encore</option></select></label>
+  <div class="fields" id="tr-more" style="display:none">
+   <label>Montant de l'acompte (€)<input type="number" id="tr-a" inputmode="decimal" step="0.01" min="0"></label>
+   <label>Date du paiement<input type="date" id="tr-d"></label>
+  </div>
+ </div>
+ <h2>Autre chose à signaler ?</h2>
+ <div class="card"><textarea id="note" rows="3" placeholder="Bouteille cassée, promotion, ticket perdu…"></textarea></div>
+ <div class="row"><button class="btn pri" id="go">Valider et envoyer à Charles</button></div>
+ <p class="hint" style="text-align:center">Après validation, choisis WhatsApp et la conversation avec Charles : son appli se met à jour dès qu'il touche le lien.</p>
+</div>
+<div id="done" class="card okbox">
+ <h1 style="margin-top:0">Merci !</h1>
+ <p id="dtxt">Il reste une étape : envoie le lien de mise à jour à Charles.</p>
+ <div class="row"><a class="btn pri" id="wa" target="_blank" rel="noopener">Envoyer par WhatsApp</a></div>
+ <div class="row"><button class="btn" id="sh">Autre application</button><button class="btn" id="cp">Copier le lien</button></div>
+ <div class="lk" id="lk"></div>
+ <div class="row"><button class="btn" id="back">Modifier mes réponses</button></div>
+</div>
+</main>
+<script>
+const NOMS={"haussmann-cab":"By Haussmann Cabernet Sauvignon","fauvert-cab":"Chevalier de Fauvert Cabernet Sauvignon","fauvert-merlot":"Chevalier de Fauvert Merlot","haussmann-sauv":"By Haussmann Sauvignon (blanc)","bdx-sup":"Bordeaux Supérieur 2020","anjou":"Cabernet d'Anjou rosé","charmilles":"Château Les Charmilles","pey-berland":"Le Pavillon de Pey Berland 2018","trieux":"Château Les Trieux, Médoc 2019","grants":"Grant's Triple Wood 1 L","label5":"Label 5 Classic Black 1,5 L","bianco":"Martini Bianco 1 L","rosato":"Martini Rosato 1 L"};
+const WEB={"anjou":1,"bianco":1,"grants":1,"haussmann-cab":1,"label5":1,"pey-berland":1,"rosato":1,"trieux":1};
+const SPIR={"grants":1,"label5":1,"bianco":1,"rosato":1};
+const DEF={c:["fauvert-merlot","haussmann-sauv","bdx-sup","anjou","charmilles","pey-berland","trieux"],p:["haussmann-sauv","anjou","pey-berland","trieux"],o:["fauvert-merlot","bdx-sup","charmilles","grants","label5","bianco","rosato"]};
+const APP=new URL("./",location.href).href;
+const KEYD="bdl.achats.brouillon";
+function hashList(k){const m=location.hash.match(new RegExp("[#&]"+k+"=([^&]*)"));return m?decodeURIComponent(m[1]).split(",").filter(id=>NOMS[id]):null}
+const DEM={c:hashList("c")||DEF.c,p:hashList("p")||DEF.p,o:hashList("o")||DEF.o};
+DEM.o=DEM.o.filter(id=>!DEM.p.includes(id));
+const ids=[...new Set([...DEM.c,...DEM.p,...DEM.o])];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=v=>v===""||v==null||isNaN(+String(v).replace(",","."))?null:+String(v).replace(",",".");
+function card(id){const c=DEM.c.includes(id),p=DEM.p.includes(id),o=DEM.o.includes(id);
+ return `<div class="card" data-id="${id}"><div class="prod"><img src="photos/${WEB[id]?"web-":""}${id}.jpg" alt="" onerror="this.style.visibility='hidden'"><div><div class="n">${esc(NOMS[id])}</div><div class="t">${SPIR[id]?"Vendu à l'unité":"Carton de 6 bouteilles"}</div></div></div>
+ <div class="fields">
+ ${c?`<label class="req big">Nombre de cartons<input type="number" inputmode="numeric" min="0" step="1" data-f="c"></label><label class="big">Bouteilles en plus, hors carton<input type="number" inputmode="numeric" min="0" step="1" data-f="x"></label>`:""}
+ ${p||o?`<label class="${p?"req ":""}full">Prix payé par bouteille, en euros, après remise${o?" (si tu as le ticket)":""}<input type="text" inputmode="decimal" placeholder="ex. 3,49" data-f="p"></label>`:""}
+ <label>Magasin<input type="text" data-f="m" placeholder="ex. Carrefour, Lidl…"></label>
+ <label>Date d'achat<input type="date" data-f="d"></label>
+ </div></div>`}
+let h="";
+const g1=ids.filter(id=>DEM.c.includes(id)||DEM.p.includes(id)),g2=ids.filter(id=>!g1.includes(id));
+if(g1.length)h+=`<h2>À compléter en priorité</h2>`+g1.map(card).join("");
+if(g2.length)h+=`<h2>Prix à confirmer</h2><p class="hint">Pour ces bouteilles, Charles utilise un prix relevé en magasin. Si tu as le ticket, indique le vrai prix payé.</p>`+g2.map(card).join("");
+document.getElementById("q").innerHTML=h;
+const trS=document.getElementById("tr-s");
+trS.onchange=()=>{document.getElementById("tr-more").style.display=trS.value==="paye"||trS.value==="partiel"?"grid":"none";save()};
+function collect(){const r={};document.querySelectorAll("[data-id]").forEach(cd=>{const o={};cd.querySelectorAll("[data-f]").forEach(i=>{const f=i.dataset.f,v=i.value.trim();if(!v)return;if(f==="c"||f==="x"){const n=num(v);if(n!=null&&n>=0)o[f]=Math.round(n)}else if(f==="p"){const n=num(v);if(n!=null&&n>0)o.p=Math.round(n*100)/100}else o[f]=v.slice(0,60)});if(Object.keys(o).length)r[cd.dataset.id]=o});
+ const tr={};if(trS.value){tr.s=trS.value;const a=num(document.getElementById("tr-a").value);if(a!=null)tr.a=a;const d=document.getElementById("tr-d").value;if(d)tr.d=d}
+ const n=document.getElementById("note").value.trim().slice(0,400);
+ return{v:1,t:new Date().toISOString(),r,tr,n}}
+function prog(){let need=0,ok=0;document.querySelectorAll("[data-id]").forEach(cd=>cd.querySelectorAll(".req input").forEach(i=>{need++;if(i.value.trim())ok++}));
+ document.getElementById("pg").style.width=(need?ok/need*100:100)+"%";document.getElementById("pgt").textContent=need?`${ok} sur ${need} informations principales remplies`:""}
+function save(){try{localStorage.setItem(KEYD,JSON.stringify(collect()))}catch(e){}prog()}
+function restore(){let d;try{d=JSON.parse(localStorage.getItem(KEYD)||"null")}catch(e){}if(!d)return;
+ Object.entries(d.r||{}).forEach(([id,o])=>{const cd=document.querySelector(`[data-id="${id}"]`);if(!cd)return;Object.entries(o).forEach(([f,v])=>{const i=cd.querySelector(`[data-f="${f}"]`);if(i)i.value=f==="p"?String(v).replace(".",","):v})});
+ if(d.tr&&d.tr.s){trS.value=d.tr.s;trS.onchange();if(d.tr.a!=null)document.getElementById("tr-a").value=d.tr.a;if(d.tr.d)document.getElementById("tr-d").value=d.tr.d}
+ if(d.n)document.getElementById("note").value=d.n}
+document.addEventListener("input",save);
+restore();prog();
+async function pack(json){const st=new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"));const b=new Uint8Array(await new Response(st).arrayBuffer());let bin="";b.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+let LINK="",MSG="";
+document.getElementById("go").onclick=async()=>{
+ const d=collect();save();
+ if(!Object.keys(d.r).length&&!d.tr.s&&!d.n){alert("Rien n'est rempli pour l'instant.");return}
+ let manque=0;document.querySelectorAll(".req input").forEach(i=>{if(!i.value.trim())manque++});
+ if(manque&&!confirm(`${manque} information${manque>1?"s":""} principale${manque>1?"s":""} manque${manque>1?"nt":""}. Envoyer quand même ce qui est rempli ?`))return;
+ try{LINK=APP+"#a="+await pack(JSON.stringify(d))}catch(e){LINK=APP+"#b="+btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+ MSG="Bonjour Charles, voici les informations d'achat pour Bouchon de Liège. Touche ce lien pour mettre l'appli à jour :\n"+LINK;
+ document.getElementById("wa").href="https://wa.me/?text="+encodeURIComponent(MSG);
+ document.getElementById("lk").textContent=LINK;
+ document.getElementById("form").style.display="none";document.getElementById("done").classList.add("on");scrollTo(0,0)};
+document.getElementById("sh").onclick=async()=>{try{if(navigator.share){await navigator.share({title:"Bouchon de Liège · achats",text:MSG})}else throw 0}catch(e){if(e&&e.name==="AbortError")return;document.getElementById("cp").click()}};
+document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(MSG);alert("Message copié. Colle-le dans ta conversation avec Charles.")}catch(e){prompt("Copie ce message :",MSG)}};
+document.getElementById("back").onclick=()=>{document.getElementById("done").classList.remove("on");document.getElementById("form").style.display="block"};
+</script>
+</body>
+</html>
