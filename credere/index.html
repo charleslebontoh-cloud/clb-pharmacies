@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#F7F4EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -131,6 +131,31 @@ mark{background:#F7E7B6;border-radius:3px;padding:0 1px}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.3}}
 .xp{display:inline-block;font:800 11px system-ui;color:#7A5A12;background:#F7EED6;border-radius:999px;padding:3px 9px}
 .prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);margin-top:6px}
+
+/* 1.3.1 : écran figé, partage, retour/avancer */
+html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;max-width:100%}
+body{overflow-wrap:break-word;position:relative}
+.sec{max-width:100%;overflow-x:hidden}
+input,select,textarea,.f{font-size:16px!important}
+*{-webkit-tap-highlight-color:transparent}
+img,svg{max-width:100%}
+a.btn{text-decoration:none}
+.btn.wa{background:#1FA855;color:#fff}
+.qr{width:210px;max-width:70vw;aspect-ratio:1;margin:2px auto;background:#fff;padding:8px;border-radius:14px;border:1px solid var(--line)}
+.qr svg{width:100%;height:100%;display:block}
+.sh{display:flex;gap:8px;margin-top:8px}.sh .btn{flex:1;padding:11px 6px;font-size:13.5px}
+.hist{position:fixed;left:10px;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none;z-index:11}
+.hist button{pointer-events:auto;border:0;border-radius:999px;padding:9px 15px;font:700 13px system-ui;background:rgba(14,42,71,.92);color:#fff;box-shadow:0 6px 16px -6px rgba(14,42,71,.55)}
+.hist button:disabled{opacity:0;pointer-events:none}
+body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+.ill{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0}
+.ill>div{display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:start;padding:9px 10px;border-radius:12px;font-size:13.5px}
+.ill i{font-style:normal;grid-row:span 2;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.ill b{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.ill .c1{background:#EEF2F6}.ill .c1 i{background:var(--nv)}
+.ill .c2{background:#FCEDEA}.ill .c2 i{background:var(--ko)}
+.ill .c3{background:#E9F6F0}.ill .c3 i{background:var(--ok)}
+.card.rem h4{margin:12px 0 4px;color:var(--nv)}.card.rem p,.card.rem li{font-size:14px;line-height:1.55}
 </style>
 </head>
 <body>
@@ -167,5 +192,10 @@ mark{background:#F7E7B6;border-radius:3px;padding:0 1px}
 <script src="dyn.js"></script>
 <script src="arene.js"></script>
 <script src="gate.js"></script>
+<script>
+/* empêcher le zoom à deux doigts sur iPhone (le double-tap est coupé par touch-action) */
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+</script>
 </body>
 </html>
