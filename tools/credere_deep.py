@@ -220,6 +220,8 @@ FICHES = {
 
 
 def apply(M, GLOSS):
+    from credere_deep2 import DEEP2
+    DEEP.update(DEEP2)
     """Ajoute le champ d (approfondissement) aux leçons concernées et renvoie le nombre de leçons enrichies."""
     n = 0
     for m in M:
