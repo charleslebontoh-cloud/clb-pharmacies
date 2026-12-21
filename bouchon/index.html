@@ -73,8 +73,8 @@ h3.s:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--l
 .prod{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line2);margin-bottom:10px;cursor:pointer}
 .prod:hover{border-color:var(--line)}
 .thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#140d0c;border:1px solid var(--line2)}
-.thumb.web{object-fit:contain;background:#F6F1E8;padding:3px}
-.wine .ph.web{background:#F6F1E8}.wine .ph.web img{object-fit:contain;padding:14px 10px 30px}.wine .ph.web:after{background:linear-gradient(180deg,transparent 70%,rgba(14,9,9,.55))}
+.thumb.web{object-fit:contain;background:#fff;padding:3px}
+.wine .ph.web{background:#fff}.wine .ph.web img{object-fit:contain;padding:14px 10px 30px}.wine .ph.web:after{background:linear-gradient(180deg,transparent 70%,rgba(14,9,9,.55))}
 .cartbox{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:11px 12px;border-radius:12px;background:rgba(224,122,106,.10);border:1px solid rgba(224,122,106,.5)}
 .cartbox span{font:600 15.5px var(--serif);color:#F0A598;flex:1;min-width:150px}
 .cartbox input{width:84px;background:#120c0b;border:1px solid var(--line);border-radius:10px;padding:9px 10px;text-align:center;font-size:17px;font-weight:600}
@@ -277,7 +277,7 @@ const CATALOGUE=[
  conseil:"Le haut de gamme de votre cave en vin : l'appellation Médoc et la médaille du domaine justifient un prix premium auprès des hôtels.",
  marche:{min:6925,max:11490,note:"Chez Carrefour Côte d'Ivoire, prix normaux sept.-oct. 2026 : Médoc 6 925 FCFA (Cave d'Augustin Florent 2022), Haut-Médoc cru bourgeois 11 490 FCFA (Château Bel Air Gloria 2022)."}},
 {id:"grants",photo:"grants",web:"web-grants",nom:"Grant's Triple Wood",maison:"William Grant & Sons, Écosse",type:"whisky",appellation:"Blended Scotch Whisky",millesime:null,cl:100,parCarton:null,degre:"40 %",cepages:"Whiskies de malt et de grain vieillis en trois fûts : chêne neuf, chêne américain, ex-bourbon",origine:"Écosse",
- infos:"Format 1 L à confirmer sur l'étiquette.",
+ infos:"Bouteille de 1 L, même étiquette rouge que la version vendue chez Carrefour en France.",
  robe:"Ambre doré.",nez:"Poire, fruits d'été, vanille douce.",bouche:"Ronde, vanillée, maltée et légèrement florale ; finale longue, pointe de fumée et de bois épicé.",
  temp:"Température ambiante ou sur glace",carafe:"Sans objet.",garde:"Se garde des années bouteille fermée, debout, à l'abri de la lumière.",
  accords:"Apéritif, grillades, chocolat noir.",
@@ -464,7 +464,7 @@ function renderPoint(){
  const tva=S.lots.reduce((s,l)=>s+(num(l.tva)||0),0);
  let al=[];
  recup.forEach(r=>al.push(["",`<b>${r.aRecup} bouteilles</b> de ${esc(r.p.nom)} restent à récupérer (${esc(r.lots.filter(l=>l.statut==="a_recuperer").map(l=>l.ref||l.fournisseur).join(", "))}).`]));
- if(sansPrix)al.push(["",`<b>${sansPrix} produits</b> n'ont aucun prix d'achat : ni ticket, ni prix trouvé en ligne dans les magasins français (${esc(S.produits.filter(p=>R[p.id].achatBt==null).map(p=>short(p.nom)).join(", "))}). Saisis le prix du ticket dans Stock.`]);
+ if(sansPrix)al.push(["",`<b>${sansPrix} produits</b> n'ont aucun prix d'achat${S.lots.length?" : ni ticket, ni prix trouvé en ligne dans les magasins français":""} (${esc(S.produits.filter(p=>R[p.id].achatBt==null).map(p=>short(p.nom)).join(", "))}). Saisis le prix du ticket dans Stock.`]);
  if(relev.length)al.push(["",`<b>${relev.length} produits</b> sont calculés avec un prix relevé en magasin en France, faute de ticket : ${esc(relev.map(p=>short(p.nom)).join(", "))}. Remplace-le par le vrai prix dès que tu retrouves le ticket.`]);
  S.envois.forEach(e=>{if(!e.paye||e.paye==="inconnu")al.push(["",`Envoi ${esc(e.transitaire)} n° ${esc(e.ref)} : paiement des ${E(num(e.montant))} non renseigné.`]);
   if(e.produits&&e.produits.length===S.produits.length)al.push(["",`Envoi n° ${esc(e.ref)} : indique quels produits voyagent dedans. Pour l'instant, le transport est réparti sur tous les produits dont la quantité est connue.`])});
