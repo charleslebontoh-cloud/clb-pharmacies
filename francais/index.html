@@ -118,8 +118,12 @@ body.quiz nav{transform:translateY(160%)}body.quiz #snd{top:auto;bottom:calc(env
 .wave{display:inline-flex;gap:3px;align-items:end;height:16px;margin-left:6px;vertical-align:middle}.wave i{width:3px;background:#fff;border-radius:2px;animation:wv .9s ease-in-out infinite}.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}
 @keyframes wv{0%,100%{height:4px}50%{height:16px}}
 .qcard{position:relative}.qsay{position:absolute;top:-16px;right:14px;width:40px;height:40px;border-radius:13px;border:2.5px solid var(--ink);background:var(--sun);box-shadow:0 3px 0 var(--ink);font-size:17px}
+/* les animations d'entrée ne font plus déborder la page sur le côté */
+html{overflow-x:clip}.wrap{overflow-x:clip}
+#r-miss .card{text-align:left}#r-miss .mi{padding:12px 0;border-top:2px dashed var(--line)}#r-miss .mi:first-of-type{border-top:0}
+#r-miss .ph{font:700 17px/1.4 Fraunces,Georgia,serif;margin:4px 0}#r-miss .ph .gap{color:#0d8f78;border-bottom:3px solid var(--mint);padding:0 4px}
 </style></head><body>
-<div id="splash" role="button" tabindex="0" aria-label="Entrer"><div><img src="icon-512.png" alt=""><div class="ttl"><i style="animation-delay:0.50s">C</i><i style="animation-delay:0.55s">L</i><i style="animation-delay:0.60s">B</i><i style="animation-delay:0.65s">&nbsp;</i><i style="animation-delay:0.70s">G</i><i style="animation-delay:0.75s">r</i><i style="animation-delay:0.80s">a</i><i style="animation-delay:0.85s">m</i><i style="animation-delay:0.90s">m</i><i style="animation-delay:0.95s">a</i><i style="animation-delay:1.00s">r</i></div><span class="tap">Touche pour entrer</span><small style="display:block;margin-top:26px;color:#6E6890;font-size:11px;font-weight:800">version 7.15.0 · 15 déc. 2026</small></div></div>
+<div id="splash" role="button" tabindex="0" aria-label="Entrer"><div><img src="icon-512.png" alt=""><div class="ttl"><i style="animation-delay:0.50s">C</i><i style="animation-delay:0.55s">L</i><i style="animation-delay:0.60s">B</i><i style="animation-delay:0.65s">&nbsp;</i><i style="animation-delay:0.70s">G</i><i style="animation-delay:0.75s">r</i><i style="animation-delay:0.80s">a</i><i style="animation-delay:0.85s">m</i><i style="animation-delay:0.90s">m</i><i style="animation-delay:0.95s">a</i><i style="animation-delay:1.00s">r</i></div><span class="tap">Touche pour entrer</span><small style="display:block;margin-top:26px;color:#6E6890;font-size:11px;font-weight:800">version 7.16.0 · 21 déc. 2026</small></div></div>
 <button id="snd" aria-label="Son" style="display:none">🔊</button>
 <div class="wrap">
 
@@ -158,6 +162,8 @@ body.quiz nav{transform:translateY(160%)}body.quiz #snd{top:auto;bottom:calc(env
 
 <section class="view" id="v-result">
  <div class="res"><div class="stars" id="r-stars"><span>⭐</span><span>⭐</span><span>⭐</span></div><div style="font-size:44px;margin-top:6px" id="r-emoji">🏆</div><div class="score" id="r-score"></div><div class="sub" id="r-sub"></div></div>
+ <button class="big" id="r-redo" style="display:none"></button>
+ <div id="r-miss"></div>
  <button class="big" data-go="home">Retour à l'accueil</button>
  <button class="btn" style="width:100%;margin-top:10px" id="r-again">Recommencer</button>
 </section>
@@ -255,19 +261,21 @@ let UTT=[];
 function unlockTTS(){if(!SY||unlockTTS.done)return;unlockTTS.done=true;try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="fr-FR";UTT.push(u);SY.speak(u);}catch(e){}}
 document.addEventListener("touchend",unlockTTS,{once:true,passive:true});document.addEventListener("click",unlockTTS,{once:true});
 function chunks(t){const s=(t.match(/[^.!?]+[.!?]*/g)||[t]).map(x=>x.trim()).filter(Boolean);return s.reduce((a,x)=>{if(a.length&&(a[a.length-1]+" "+x).length<320)a[a.length-1]+=" "+x;else a.push(x);return a;},[]);}
-function say(text,onend,_noVoice){if(!SY||!window.SpeechSynthesisUtterance){ttsMsg("La lecture vocale n’est pas disponible sur cet appareil.");diag("indisponible");onend&&onend();return;}
+/* chaque lecture a un numéro : une voix arrêtée ne reprend plus la suite du texte ni l'ancienne question */
+let SID=0;const hush=()=>{SID++;if(SY&&(SY.speaking||SY.pending))SY.cancel();UTT=[];};
+function say(text,onend,_noVoice){const id=++SID;if(!SY||!window.SpeechSynthesisUtterance){ttsMsg("La lecture vocale n’est pas disponible sur cet appareil.");diag("indisponible");onend&&onend();return;}
  const parts=chunks(text);let started=false;
- const next=()=>{const p=parts.shift();if(p==null){onend&&onend();return;}const u=new SpeechSynthesisUtterance(p);u.lang="fr-FR";const v=_noVoice?null:voice();if(v)u.voice=v;u.rate=TTS.rate;u.pitch=1;u.volume=1;
+ const next=()=>{if(id!==SID)return;const p=parts.shift();if(p==null){onend&&onend();return;}const u=new SpeechSynthesisUtterance(p);u.lang="fr-FR";const v=_noVoice?null:voice();if(v)u.voice=v;u.rate=TTS.rate;u.pitch=1;u.volume=1;
   u.onstart=()=>{started=true;ttsMsg("");diag("lecture en cours ✅");};u.onend=()=>{UTT=UTT.filter(x=>x!==u);diag("terminé");next();};
   u.onerror=e=>{UTT=UTT.filter(x=>x!==u);diag("erreur : "+(e&&e.error||"?"));if(e&&(e.error==="interrupted"||e.error==="canceled"))return;next();};UTT.push(u);SY.speak(u);};
  if(SY.paused)SY.resume();diag("envoi à la voix…");next();
- setTimeout(()=>{if(started)return;if(!_noVoice){diag("pas de démarrage, nouvel essai voix système");if(SY.speaking||SY.pending)SY.cancel();say(text,onend,true);return;}
+ setTimeout(()=>{if(started||id!==SID)return;if(!_noVoice){diag("pas de démarrage, nouvel essai voix système");if(SY.speaking||SY.pending)SY.cancel();say(text,onend,true);return;}
   ttsMsg("🔇 Aucun son : vérifie le mode silencieux et le volume, puis réessaie.");diag("aucun démarrage (iOS bloque la voix)");},1800);}
 function diag(s){const el=$("st-diag");if(!el)return;el.innerHTML=`Synthèse vocale : <b>${SY?"présente":"absente"}</b> · voix FR : <b>${VOICES.length}</b> · état : <b>${esc(s)}</b>`;}
 function ttsMsg(t){const el=$("tts-msg");if(el)el.textContent=t;}
-function stopRead(){READING=false;RQ=[];if(SY&&(SY.speaking||SY.pending))SY.cancel();UTT=[];document.querySelectorAll(".card.reading").forEach(c=>c.classList.remove("reading"));
+function stopRead(){READING=false;RQ=[];hush();document.querySelectorAll(".card.reading").forEach(c=>c.classList.remove("reading"));
  $("tts-play").classList.remove("on");$("tts-play").innerHTML="🔈 Écouter la leçon";$("tts-stop").style.display="none";}
-function readLesson(){if(!CUR)return;if(READING){stopRead();return;}if(SY&&(SY.speaking||SY.pending))SY.cancel();READING=true;
+function readLesson(){if(!CUR)return;if(READING){stopRead();return;}hush();READING=true;
  $("tts-play").classList.add("on");$("tts-play").innerHTML='En lecture<span class="wave"><i></i><i></i><i></i><i></i></span>';$("tts-stop").style.display="";
  RQ=[[null,"Leçon : "+clean(CUR.t)+"."],["1","La règle. "+clean(CUR.r)],["2","L'astuce. "+clean(CUR.tip)],["3","Exemples. "+CUR.ex.map(clean).join(" . ")]];
  const step=()=>{document.querySelectorAll(".card.reading").forEach(c=>c.classList.remove("reading"));if(!READING)return;const n=RQ.shift();if(!n){stopRead();return;}
@@ -275,16 +283,16 @@ function readLesson(){if(!CUR)return;if(READING){stopRead();return;}if(SY&&(SY.s
  step();}
 $("tts-play").onclick=readLesson;$("tts-stop").onclick=stopRead;
 $("tts-auto").onchange=e=>{TTS.auto=e.target.checked;LS.set("gtts",TTS);if($("st-auto"))$("st-auto").checked=TTS.auto;};
-$("q-say").onclick=()=>{if(!QZ)return;const q=QZ.items[QZ.i].q;if(SY&&(SY.speaking||SY.pending))SY.cancel();say(clean(q[0],true)+" . Choix : "+q[1].join(", ou, "));};
+$("q-say").onclick=()=>{if(!QZ)return;const q=QZ.items[QZ.i].q;hush();say(clean(q[0],true)+" . Choix : "+q[1].join(", ou, "));};
 function ttsSettings(){diag("prêt");$("st-auto").checked=TTS.auto;$("st-rate").value=TTS.rate;$("st-rate-v").textContent="×"+(+TTS.rate).toFixed(2).replace(".",",");loadVoices();}
 $("st-auto").onchange=e=>{TTS.auto=e.target.checked;LS.set("gtts",TTS);};
 $("st-rate").oninput=e=>{TTS.rate=+e.target.value;LS.set("gtts",TTS);$("st-rate-v").textContent="×"+TTS.rate.toFixed(2).replace(".",",");};
 $("st-voice").onchange=e=>{TTS.voice=e.target.value;TTS.locked=true;LS.set("gtts",TTS);};
 $("st-beep").onclick=()=>{const was=SOUND;SOUND=true;SFX.win();SOUND=was;diag("bip joué (si tu ne l’entends pas : mode silencieux ou volume)");};
-$("st-test").onclick=()=>{if(SY&&(SY.speaking||SY.pending))SY.cancel();say("Bonjour Charles. Je lirai tes leçons de grammaire avec cette voix.");};
+$("st-test").onclick=()=>{hush();say("Bonjour Charles. Je lirai tes leçons de grammaire avec cette voix.");};
 /* ---------- quiz ---------- */
 let QZ=null;
-function startQuiz(items,mode){if(!items.length)return;QZ={items,i:0,ok:0,mode,again:items.slice()};go("quiz");showQ();}
+function startQuiz(items,mode){if(!items.length)return;QZ={items,i:0,ok:0,mode,miss:[]};go("quiz");showQ();}
 function fill(t,ans){const parts=t.split(/(…|\([^)]*\))/);let used=false;return parts.map(p=>{if(!used&&(p==="…"||/^\(.*\)$/.test(p))){used=true;return `<span class="gap">${ans!=null?esc(ans):(p==="…"?"&nbsp;":esc(p.slice(1,-1)))}</span>`;}return esc(p);}).join("");}
 function showQ(){const it=QZ.items[QZ.i],q=it.q;
  $("q-bar").style.width=(QZ.i/QZ.items.length*100)+"%";$("q-count").textContent=`Question ${QZ.i+1} sur ${QZ.items.length}`;$("q-les").textContent=it.l.t;
@@ -295,10 +303,10 @@ $("q-opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b|
  document.querySelectorAll(".opt").forEach(o=>{o.disabled=true;if(+o.dataset.i===q[2])o.classList.add("good");});if(!good)b.classList.add("bad");
  $("q-text").innerHTML=fill(q[0],q[1][q[2]]);const gp=document.querySelector("#q-text .gap");if(gp)gp.classList.add(good?"ok":"ko");
  $("q-fb").className="fb "+(good?"ok":"ko");$("q-fb").innerHTML=`<b>${good?"✅ Bravo !":"❌ La bonne réponse : "+esc(q[1][q[2]])}</b>${esc(q[3])}`;
- grade(it.k,good);if(good){QZ.ok++;S.xp+=10;floatXP();SFX.ok();const r=b.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2);}else{SFX.ko();try{navigator.vibrate&&navigator.vibrate(60);}catch(x){}}
+ grade(it.k,good);if(good){QZ.ok++;S.xp+=10;floatXP();SFX.ok();const r=b.getBoundingClientRect();sparks(r.left+r.width/2,r.top+r.height/2);}else{QZ.miss.push(it);SFX.ko();try{navigator.vibrate&&navigator.vibrate(60);}catch(x){}}
  save();$("q-next").classList.add("on");$("q-next").scrollIntoView({behavior:"smooth",block:"nearest"});});
-$("q-next").onclick=()=>{SFX.next();QZ.i++;if(QZ.i<QZ.items.length)showQ();else finish();};
-$("q-x").onclick=()=>{if(confirm("Quitter l'exercice ?"))go("home");};
+$("q-next").onclick=()=>{hush();SFX.next();QZ.i++;if(QZ.i<QZ.items.length)showQ();else finish();};
+$("q-x").onclick=()=>{if(confirm("Quitter l'exercice ?")){hush();go("home");}};
 function grade(k,good){const c=S.cards[k]||{b:0,due:0,miss:0};if(good){c.b=Math.min(5,(c.b<0?0:c.b)+1);}else{c.b=0;c.miss=(c.miss||0)+1;c.lastMiss=Date.now();}
  c.due=Date.now()+DAYS[c.b]*86400000;S.cards[k]=c;const d=S.days[today()]=S.days[today()]||{ok:0,n:0};d.n++;if(good)d.ok++;
  if(S.last!==today()){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last===dkey(y)?S.streak+1:1;S.last=today();}}
@@ -308,7 +316,11 @@ function finish(){const n=QZ.items.length,p=QZ.ok/n;$("q-bar").style.width="100%
  $("r-score").textContent=QZ.ok+" / "+n;$("r-emoji").textContent=p===1?"🏆":p>=.7?"🎉":p>=.4?"💪":"📚";
  $("r-sub").textContent=p===1?"Sans faute, parfait !":p>=.7?"Très bien, continue comme ça.":p>=.4?"Pas mal, les erreurs reviendront en révision.":"Relis les règles puis réessaie : tu vas progresser vite.";
  const st=p===1?3:p>=.7?2:p>=.4?1:0;document.querySelectorAll("#r-stars span").forEach((s,i)=>s.classList.toggle("on",i<st));
- go("result");if(p>=.7){confetti();SFX.win();}else SFX.next();}
+ missList();go("result");if(p>=.7){confetti();SFX.win();}else SFX.next();}
+/* écran de résultat : les phrases ratées corrigées, avec l'explication, à reprendre tout de suite */
+function missList(){const M=QZ.miss,b=$("r-redo");b.style.display=M.length?"":"none";b.textContent=M.length>1?`🔁 Reprendre mes ${M.length} erreurs`:"🔁 Reprendre mon erreur";
+ $("r-miss").innerHTML=M.length?`<div class="card"><h3>📌 À retenir</h3>${M.map(it=>`<div class="mi"><small class="sub">${esc(it.l.t)}</small><div class="ph">${fill(it.q[0],it.q[1][it.q[2]])}${/…|\([^)]*\)/.test(it.q[0])?"":` <span class="gap">${esc(it.q[1][it.q[2]])}</span>`}</div><div class="sub">${esc(it.q[3])}</div></div>`).join("")}</div>`:"";}
+$("r-redo").onclick=()=>startQuiz(shuffle(QZ.miss),"redo");
 $("r-again").onclick=()=>startQuiz(shuffle(QZ.items),QZ.mode);
 function confetti(){const c=["#FF6B4A","#FFC93C","#22C3A6","#4D9DFF","#8E7CFF"],sh=["50%","2px","0"];for(let i=0;i<80;i++){const d=document.createElement("i");d.className="confetti";const z=6+Math.random()*8;d.style.width=z+"px";d.style.height=(i%3===2?z*1.6:z)+"px";d.style.borderRadius=sh[i%3];d.style.left=Math.random()*100+"vw";d.style.top="-20px";d.style.background=c[i%5];d.style.setProperty("--dx",(Math.random()*160-80)+"px");d.style.setProperty("--r",(Math.random()*720)+"deg");d.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2300);}}
 
