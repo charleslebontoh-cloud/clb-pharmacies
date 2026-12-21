@@ -1,5 +1,5 @@
 const K="bdl-v1.2.0";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(K).then(c=>c.addAll(["./","index.html","manifest.json","logo.jpg","icon-192.png"]).catch(()=>{})));});
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(K).then(c=>c.addAll(["./","index.html","manifest.json","logo.jpg","icon-192.png","chart.umd.js?v=4.4.1"]).catch(()=>{})));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("bdl-")&&k!==K).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET")return;
  const same=u.origin===location.origin;
