@@ -933,6 +933,7 @@ function render(){
  ({point:renderPoint,stock:renderStock,ventes:renderVentes,prix:renderPrix,carte:renderCarte,reglages:renderReglages})[current]();
  document.getElementById("foot").textContent=current==="reglages"?"":`Bouchon de Liège · version ${VERSION}`;
 }
+if(/debug/.test(location.search)){window.addEventListener("error",e=>{document.getElementById("foot").textContent+=" [ERR "+e.message+" @"+e.lineno+"]"});window.addEventListener("unhandledrejection",e=>{document.getElementById("foot").textContent+=" [REJ "+(e.reason&&e.reason.message)+"]"});window.addEventListener("load",()=>{document.getElementById("foot").textContent+=" [Chart "+(window.Chart?Chart.version:"absent")+", charts "+Object.keys(charts).length+"]"})}
 S=load();importHash().then(()=>render());
 document.getElementById("splashv").textContent="Le luxe des grands crus · v"+VERSION;
 window.addEventListener("load",()=>{if(current==="point")renderPoint()});
