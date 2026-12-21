@@ -20,6 +20,11 @@ Toutes les applis suivent le format **MAJEURE.MINEURE.CORRECTIF** (ex. 7.1.2), a
 - **MAJEURE** (7.1.0 → 8.0.0) : refonte complète.
 Le nom du cache du service worker (sw.js) change à chaque version publiée.
 
+## Bouchon de Liège · Suivi des arrivages (dossier `bouchon/`) — version 1.0.0
+
+Suivi des vins et spiritueux importés pour Bouchon de Liège : stock par produit et par lot, envois et transport, coût de revient par bouteille (achat, transport réparti au litre ou à la bouteille, douane réelle, estimée ou comprise, frais locaux), prix de vente proposés à Abidjan (détail et gros, repères relevés chez Carrefour Côte d'Ivoire et sur Jiji), ventes, carte des vins et graphiques.
+- Les fiches produits sont dans la page ; les chiffres d'achat ne sont pas publiés dans le dépôt : ils arrivent par un lien de transfert (`#d=`) et restent sur le téléphone (localStorage). Export JSON et CSV dans Réglages.
+
 ## Aurum · Private Fragrance Collection (ex CLB Parfums, `parfums/`)
 Gestion de la collection de parfums de Charles : reconnaissance par photo (lecture du texte et code-barres), fiche, quantité et rachat, « Je me parfume » selon la météo (Open-Meteo), cocktails et découvertes.
 - Base olfactive : jeu de données Parfumo publié par TidyTuesday (2024-12-10), reconstruite par `tools/parfums_db.py` via le workflow `parfums-data` ; quelques parfums manquants ajoutés à partir de leurs pyramides publiées.

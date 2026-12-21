@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bouchon de Liège · Suivi des arrivages</title>
+<meta name="theme-color" content="#0E0909"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Bouchon de Liège">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<style>
+:root{--bg:#0E0909;--bg2:#160F0E;--card:#1A1211;--card2:#221715;--ink:#F3E8D6;--mu:#B8A68C;--mu2:#8C7B66;--gold:#C9A24A;--gold2:#E8CF8A;--goldg:linear-gradient(135deg,#F1DC9C 0%,#C9A24A 45%,#8E6A24 100%);--bx:#7A1628;--bx2:#9E2236;--line:rgba(201,162,74,.22);--line2:rgba(243,232,214,.08);--ok:#7FB77E;--warn:#E3B04B;--bad:#E07A6A;--serif:"Cormorant Garamond","Didot",Georgia,serif;--script:"Great Vibes","Snell Roundhand",cursive;--sans:"Montserrat",-apple-system,system-ui,"Segoe UI",sans-serif;--safe:env(safe-area-inset-bottom);--safet:env(safe-area-inset-top)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+body{background:radial-gradient(1200px 600px at 50% -200px,rgba(122,22,40,.45),transparent 70%),radial-gradient(800px 500px at 100% 110%,rgba(201,162,74,.10),transparent 70%),var(--bg);background-attachment:fixed;min-height:100vh;padding-bottom:calc(96px + var(--safe))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gold2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+/* Splash */
+#splash{position:fixed;inset:0;z-index:100;background:#0B0707;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .7s ease}
+#splash img{width:min(62vw,300px);border-radius:12px;animation:rise 1.2s ease both}
+#splash .v{color:var(--mu2);font-size:12px;letter-spacing:.2em;text-transform:uppercase;animation:rise 1.2s .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Header */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(14,9,9,.78);border-bottom:1px solid var(--line);padding-top:var(--safet)}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px}
+header img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font:400 30px/1 var(--script);background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.brand span{display:block;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mu);margin-top:3px}
+.icobtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.icobtn svg{width:20px;height:20px;stroke:var(--gold2);fill:none;stroke-width:1.6}
+/* Nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(18,12,11,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe))}
+nav .in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{background:none;border:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mu2);font-size:10.5px;letter-spacing:.04em;cursor:pointer}
+nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.5}
+nav button.on{color:var(--gold2)}
+nav button.on svg{filter:drop-shadow(0 0 6px rgba(232,207,138,.45))}
+/* Sections */
+main{padding-top:14px}
+.view{display:none;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2.t{font:600 26px/1.15 var(--serif);margin:10px 0 4px;letter-spacing:.01em}
+h2.t em{font:400 34px var(--script);font-style:normal;color:var(--gold2);margin-right:4px}
+p.sub{color:var(--mu);margin:0 0 14px;font-size:13px}
+h3.s{font:600 19px/1.2 var(--serif);color:var(--gold2);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h3.s:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 20px 40px -28px rgba(0,0,0,.9)}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:1fr 1fr}}
+.kpi{padding:14px}
+.kpi small{display:block;color:var(--mu);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.kpi b{display:block;font:600 25px/1.15 var(--serif);margin-top:6px;color:var(--ink)}
+.kpi i{display:block;font-style:normal;color:var(--mu2);font-size:11.5px;margin-top:2px}
+.kpi.gold b{background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chart{position:relative;height:270px}
+.chart.tall{height:340px}
+.ctitle{font:600 16px var(--serif);color:var(--ink);margin:0 0 2px}
+.cnote{color:var(--mu2);font-size:11.5px;margin:0 0 10px}
+.alerts{display:flex;flex-direction:column;gap:8px}
+.al{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:rgba(227,176,75,.07);border:1px solid rgba(227,176,75,.25);font-size:13px}
+.al.bad{background:rgba(224,122,106,.08);border-color:rgba(224,122,106,.3)}
+.al.ok{background:rgba(127,183,126,.07);border-color:rgba(127,183,126,.28)}
+.al .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);margin-top:6px;flex:none}
+.al.bad .dot{background:var(--bad)}.al.ok .dot{background:var(--ok)}
+.insight{font:500 16.5px/1.55 var(--serif);color:var(--ink)}
+.insight p{margin:0 0 9px}
+.insight b{color:var(--gold2);font-weight:700}
+/* Product rows */
+.prod{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line2);margin-bottom:10px;cursor:pointer}
+.prod:hover{border-color:var(--line)}
+.thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#140d0c;border:1px solid var(--line2)}
+.pn{font:600 16.5px/1.2 var(--serif)}
+.pm{color:var(--mu);font-size:12px;margin-top:2px}
+.pr{text-align:right;font-size:12px;color:var(--mu)}
+.pr b{display:block;font:600 18px var(--serif);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line2);color:var(--mu)}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.t-rouge{background:#8E1B2E}.t-blanc{background:#E6D58E}.t-rose{background:#E59A9A}.t-whisky{background:#B5762B}.t-vermouth{background:#C85C46}
+.lots{margin:6px 0 0;padding:0;list-style:none;grid-column:1/-1}
+.lots li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-top:1px dashed var(--line2);font-size:12.5px;color:var(--mu)}
+.lots li b{color:var(--ink);font-weight:600}
+.st{font-size:10px;padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.st.recu{background:rgba(127,183,126,.16);color:#A9D6A8}.st.transit{background:rgba(201,162,74,.16);color:var(--gold2)}.st.a_recuperer{background:rgba(224,122,106,.16);color:#F0A598}.st.a_completer{background:rgba(184,166,140,.14);color:var(--mu)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;padding:10px 16px;border:1px solid var(--line);background:var(--card2);color:var(--gold2);font-weight:600;font-size:13px;cursor:pointer}
+.btn.pri{background:var(--goldg);color:#24170A;border:0}
+.btn.bx{background:linear-gradient(135deg,var(--bx2),var(--bx));color:#F8E9D0;border:0}
+.btn.sm{padding:7px 12px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+/* Prix cards */
+.pcard{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line2);margin-bottom:12px}
+.pcard .hd{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.pcard .thumb{width:56px;height:56px}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+@media(min-width:700px){.pgrid{grid-template-columns:repeat(4,1fr)}}
+.cell{background:rgba(255,255,255,.025);border:1px solid var(--line2);border-radius:12px;padding:9px 10px}
+.cell small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu2)}
+.cell b{display:block;font:600 17px var(--serif);margin-top:3px}
+.cell i{display:block;font-style:normal;font-size:11px;color:var(--mu2)}
+.cell.hl{border-color:var(--line);background:rgba(201,162,74,.07)}
+.cell.hl b{color:var(--gold2)}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;display:flex;margin-top:10px}
+.bar span{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--mu2)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.flag{font-size:11.5px;margin-top:8px;color:var(--warn)}
+.flag.bad{color:var(--bad)}
+.alt{font-size:11.5px;color:var(--mu2);margin-top:6px}
+.inline{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.inline label{font-size:11px;color:var(--mu);letter-spacing:.08em;text-transform:uppercase}
+.inline input{width:110px;background:#120c0b;border:1px solid var(--line);border-radius:10px;padding:7px 9px;text-align:right}
+/* Carte */
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.filters button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mu);border-radius:999px;padding:7px 13px;font-size:12px;cursor:pointer}
+.filters button.on{background:var(--goldg);color:#24170A;border-color:transparent;font-weight:600}
+.wine{display:grid;grid-template-columns:1fr;gap:0;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin-bottom:16px}
+@media(min-width:760px){.wine{grid-template-columns:260px 1fr}}
+.wine .ph{position:relative;min-height:220px;background:#120b0a}
+.wine .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wine .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(14,9,9,.85))}
+.wine .ph .tag{position:absolute;left:12px;bottom:12px;z-index:2}
+.wine .bd{padding:16px 18px}
+.wine h4{font:600 24px/1.1 var(--serif);margin:0}
+.wine .ap{color:var(--gold2);font:italic 500 16px var(--serif);margin:3px 0 10px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;margin:10px 0;font-size:12.5px}
+.facts div small{display:block;color:var(--mu2);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.tn{font:500 15.5px/1.5 var(--serif);color:var(--ink);margin:8px 0}
+.tn b{color:var(--gold2);font-weight:600;font-family:var(--sans);font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-right:6px}
+.conseil{margin-top:10px;padding:10px 12px;border-left:2px solid var(--gold);background:rgba(201,162,74,.06);border-radius:0 10px 10px 0;font-size:13px;color:var(--ink)}
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+th{color:var(--mu2);font-weight:600;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+td.n,th.n{text-align:right;white-space:nowrap}
+/* Modal */
+#sheet{position:fixed;inset:0;z-index:60;display:none;background:rgba(5,3,3,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#sheet.on{display:block}
+#sheet .pan{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#221715,#170F0E);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(22px + var(--safe));max-width:720px;margin:0 auto;animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.pan h3{font:600 22px var(--serif);margin:0 0 12px;color:var(--gold2)}
+.f{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.f .full{grid-column:1/-1}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.f input,.f select,.f textarea{background:#120c0b;border:1px solid var(--line);border-radius:11px;padding:10px 11px;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.f textarea{min-height:64px;resize:vertical}
+.f .chk{display:flex;flex-wrap:wrap;gap:6px}
+.f .chk label{flex-direction:row;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink);background:#120c0b;border:1px solid var(--line2);padding:6px 9px;border-radius:999px}
+.hint{font-size:11.5px;color:var(--mu2);grid-column:1/-1;margin:-2px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(92px + var(--safe));transform:translateX(-50%) translateY(20px);opacity:0;z-index:80;background:var(--goldg);color:#24170A;padding:11px 16px;border-radius:14px;font-weight:600;font-size:13px;box-shadow:0 16px 40px -12px rgba(0,0,0,.8);transition:.35s;max-width:90vw;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.empty{padding:22px;text-align:center;color:var(--mu)}
+.foot{color:var(--mu2);font-size:11px;text-align:center;margin:26px 0 10px}
+.muted{color:var(--mu)}
+.nowrap{white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="splash"><img src="logo.jpg" alt="Bouchon de Liège"><div class="v" id="splashv"></div></div>
+
+<header><div class="wrap">
+ <img src="logo.jpg" alt="">
+ <div class="brand"><b>Bouchon de Liège</b><span>Suivi des arrivages · Abidjan</span></div>
+ <button class="icobtn" id="btnSet" aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+
+<main class="wrap">
+ <section class="view on" id="v-point"></section>
+ <section class="view" id="v-stock"></section>
+ <section class="view" id="v-ventes"></section>
+ <section class="view" id="v-prix"></section>
+ <section class="view" id="v-carte"></section>
+ <section class="view" id="v-reglages"></section>
+ <div class="foot" id="foot"></div>
+</main>
+
+<nav><div class="in">
+ <button data-v="point" class="on"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Point</button>
+ <button data-v="stock"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stock</button>
+ <button data-v="ventes"><svg viewBox="0 0 24 24"><path d="M3 12h4l3 7 4-14 3 7h4"/></svg>Ventes</button>
+ <button data-v="prix"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Prix</button>
+ <button data-v="carte"><svg viewBox="0 0 24 24"><path d="M8 2h8l-1 7a3 3 0 0 1-6 0zM12 12v8M8 22h8"/></svg>Carte</button>
+</div></nav>
+
+<div id="sheet"><div class="pan" id="pan"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const VERSION="1.0.0";
+const NOUVEAUTES="Version 1.0.0 : stock, coûts de revient, prix de vente à Abidjan, carte des vins et graphiques.";
+const KEY="bdl.data.v1";
+
+/* ---------- Catalogue (fiches produits, sans données d'achat) ---------- */
+const PAYSDOC={min:3990,max:4900,note:"Rouges IGP Pays d'Oc chez Carrefour Côte d'Ivoire : 3 990 à 4 800 FCFA (foire aux vins du 24 sept. au 7 oct. 2026) ; 4 900 FCFA relevé en nov. 2025 (lecture incertaine du catalogue)."};
+const CATALOGUE=[
+{id:"haussmann-cab",photo:"haussmann-cab",nom:"By Haussmann Cabernet Sauvignon",maison:"Nathalie Haussmann",type:"rouge",appellation:"IGP Pays d'Oc",millesime:2021,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Cabernet sauvignon",origine:"Languedoc-Roussillon, France",
+ infos:"Mis en bouteille à la propriété. Exploitation certifiée Haute Valeur Environnementale (logo HVE sur le carton).",
+ robe:"Rouge grenat profond.",nez:"Cassis et mûre, une touche de poivron et de réglisse, typiques du cabernet du Sud.",bouche:"Charpentée sans dureté, tanins mûrs, finale sur les fruits noirs.",
+ temp:"16 à 17 °C",carafe:"Ouvrir 30 minutes avant le service.",garde:"À boire maintenant, idéalement avant fin 2027.",
+ accords:"Brochettes de bœuf, choukouya de mouton, poulet braisé, côte de bœuf, fromages à pâte pressée.",
+ service:"Verre à bordeaux, 12 cl par verre : 6 verres par bouteille.",
+ conseil:"Rouge d'entrée de gamme régulier et rassurant. Parfait au verre pour les restaurants et maquis chics, et pour les buffets de mariage.",marche:PAYSDOC},
+{id:"fauvert-cab",photo:"fauvert-cab",nom:"Chevalier de Fauvert Cabernet Sauvignon",maison:"Chevalier de Fauvert",type:"rouge",appellation:"IGP Pays d'Oc",millesime:2020,cl:75,parCarton:6,degre:"13 % sur le millésime 2021 (à vérifier sur le 2020)",cepages:"100 % cabernet sauvignon",origine:"Languedoc-Roussillon, France",
+ infos:"Carton de 6 × 75 cl, 7,01 kg d'après l'étiquette du carton.",
+ robe:"Rouge sombre aux reflets tuilés.",nez:"Fruits noirs, épices douces, une pointe de cuir avec l'âge.",bouche:"Ronde et fruitée, tanins assouplis par six ans de bouteille.",
+ temp:"15 à 17 °C",carafe:"Aérer 15 à 20 minutes.",garde:"À son meilleur aujourd'hui : à boire d'ici fin 2027.",
+ accords:"Bœuf bourguignon, filet de bœuf grillé, gigot d'agneau, lasagnes, chili con carne, kedjenou de poulet.",
+ service:"Verre à bordeaux, 12 cl par verre.",
+ conseil:"Le vin le moins cher à l'achat de la gamme, donc celui qui dégage la plus forte marge. Idéal pour les volumes : événements, ravitaillement de bars.",marche:PAYSDOC},
+{id:"fauvert-merlot",photo:"fauvert-merlot",nom:"Chevalier de Fauvert Merlot",maison:"Chevalier de Fauvert",type:"rouge",appellation:"IGP Pays d'Oc",millesime:2020,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Merlot",origine:"Languedoc-Roussillon, France",
+ infos:"Carton de 6 × 75 cl.",
+ robe:"Rouge rubis soutenu.",nez:"Prune, cerise noire, notes de cacao.",bouche:"Souple et gourmande, tanins soyeux, très peu d'amertume.",
+ temp:"15 à 16 °C",carafe:"Inutile, servir directement.",garde:"À boire maintenant, avant fin 2027.",
+ accords:"Poulet braisé, pintade, sauce arachide au poulet, pizzas, pâtes à la bolognaise, charcuterie.",
+ service:"Verre à vin rouge, 12 cl par verre.",
+ conseil:"Le rouge le plus facile à faire aimer : il plaît aux personnes qui boivent peu de vin rouge. Bon choix pour les dégustations.",marche:PAYSDOC},
+{id:"haussmann-sauv",photo:"haussmann-sauv",nom:"By Haussmann Sauvignon",maison:"Nathalie Haussmann",type:"blanc",appellation:"IGP Pays d'Oc",millesime:2021,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Sauvignon blanc",origine:"Languedoc-Roussillon, France",
+ infos:"Carton de 6 × 750 ml. Capsule CRD (droits français acquittés).",
+ robe:"Jaune pâle aux reflets verts.",nez:"Pamplemousse, citron vert, fleurs blanches, buis.",bouche:"Sèche et vive, finale citronnée.",
+ temp:"8 à 10 °C",carafe:"Non. Garder la bouteille au frais, en seau à glace.",garde:"À boire vite : un sauvignon de 2021 perd peu à peu sa fraîcheur.",
+ accords:"Poisson braisé, attiéké poisson, crevettes grillées, salades composées, fromage de chèvre, apéritif.",
+ service:"Verre à vin blanc, 12 cl par verre.",
+ conseil:"À écouler en priorité vu le millésime. Fort potentiel chez les traiteurs pour les buffets de poisson.",
+ marche:{min:3600,max:5890,note:"Blancs chez Carrefour Côte d'Ivoire : Entre-deux-Mers sec 4 990 à 5 890 FCFA (sept.-oct. 2026) ; Chardonnay Pays d'Oc 3 600 à 4 900 FCFA (nov. 2025, lecture incertaine)."}},
+{id:"bdx-sup",photo:"bdx-sup",nom:"Bordeaux Supérieur",maison:"Grand vin de Bordeaux (producteur à relever sur la contre-étiquette)",type:"rouge",appellation:"AOP Bordeaux Supérieur",millesime:2020,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Assemblage bordelais : merlot et cabernets",origine:"Bordeaux, France",
+ infos:"Le Bordeaux Supérieur suit des règles plus strictes que le Bordeaux simple : rendements plus bas et élevage plus long.",
+ robe:"Rouge pourpre profond.",nez:"Fruits noirs mûrs, touche boisée et épicée.",bouche:"Équilibrée, tanins fondus après six ans, finale de longueur moyenne.",
+ temp:"16 à 17 °C",carafe:"Carafer 30 à 45 minutes.",garde:"Jusqu'en 2028.",
+ accords:"Entrecôte, agneau grillé, canard, fromages affinés.",
+ service:"Verre à bordeaux, 12 cl par verre.",
+ conseil:"Le nom « Bordeaux » rassure la clientèle : mettez l'appellation en avant sur l'étiquette prix.",
+ marche:{min:4790,max:6490,note:"Bordeaux Supérieur chez Carrefour Côte d'Ivoire, prix normaux du 24 sept. au 7 oct. 2026 : 4 790 (Réserve de Fonbenoy), 5 900 (Cave d'Augustin Florent 2023), 6 490 FCFA (Château Canteloudette 2019)."}},
+{id:"anjou",photo:"anjou",nom:"Cabernet d'Anjou rosé",maison:"L'Âme du Terroir, mis en bouteille par Lacheteau (Mouzillon)",type:"rose",appellation:"AOP Cabernet d'Anjou",millesime:2021,cl:75,parCarton:6,degre:"11 % vol. (carton)",cepages:"Cabernet franc et cabernet sauvignon",origine:"Val de Loire (Anjou), France",
+ infos:"Rosé tendre, dit demi-sec : l'appellation impose au moins 10 g de sucres résiduels par litre.",
+ robe:"Saumon à rose corail.",nez:"Fraise, framboise, bonbon acidulé.",bouche:"Douce et fraîche à la fois, légère.",
+ temp:"8 à 10 °C",carafe:"Non, servir bien frais.",garde:"À boire rapidement : les rosés se boivent jeunes et celui-ci date de 2021.",
+ accords:"Apéritif, plats pimentés (le sucre calme le piment), poulet DG, alloco, desserts aux fruits rouges, fromage de chèvre frais.",
+ service:"Verre à vin blanc, 12 cl par verre.",
+ conseil:"Le profil doux plaît beaucoup lors des mariages et baptêmes. À vendre en priorité vu le millésime.",
+ marche:{min:4890,max:7500,note:"Rosés chez Carrefour Côte d'Ivoire : Bordeaux rosé 4 890 à 6 000 FCFA (sept.-oct. 2026) ; Haussmann Bordeaux rosé 6 990 à 7 500 FCFA (nov. 2025, lecture incertaine)."}},
+{id:"charmilles",photo:"charmilles",nom:"Château Les Charmilles",maison:"Château Les Charmilles",type:"rouge",appellation:"AOC Blaye Côtes de Bordeaux",millesime:2021,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Merlot en majorité sur Blaye, avec cabernets et malbec (assemblage exact à relever)",origine:"Bordeaux rive droite, France",
+ infos:"Exploitation HVE (logo sur le carton). Capsule marquée Bouey.",
+ robe:"Rouge rubis brillant.",nez:"Fruits rouges mûrs, prune, notes florales.",bouche:"Ronde, tanins souples, belle fraîcheur.",
+ temp:"16 °C",carafe:"Aérer 20 à 30 minutes.",garde:"Jusqu'en 2028-2029.",
+ accords:"Rôti de porc, poulet fumé, pintade, burgers, fromages doux.",
+ service:"Verre à bordeaux, 12 cl par verre.",
+ conseil:"Un « château » à prix d'entrée : argument fort pour les hôtels et les cadeaux d'entreprise.",
+ marche:{min:4990,max:8790,note:"Blaye Côtes de Bordeaux chez Carrefour Côte d'Ivoire, sept.-oct. 2026 : 6 550 (Cave d'Augustin Florent 2023, 4 990 en promotion), 7 490 (Château Jussas 2022), 8 790 FCFA (Château Haut Lalande 2023)."}},
+{id:"pey-berland",photo:"pey-berland",nom:"Le Pavillon de Pey Berland",maison:"Vin de récoltant, mis en bouteille à la propriété",type:"rouge",appellation:"AOC Bordeaux",millesime:2018,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Assemblage bordelais (à relever)",origine:"Bordeaux, France",
+ infos:"Médaille sur l'étiquette (concours à identifier). Le carton illustre l'hôtel de ville de Talence.",
+ robe:"Rouge grenat aux reflets d'évolution.",nez:"Fruits noirs confiturés, sous-bois, épices douces.",bouche:"Tanins assouplis par huit ans de garde, la générosité d'un millésime chaud.",
+ temp:"16 à 17 °C",carafe:"Carafer 30 minutes en laissant le dépôt dans la bouteille.",garde:"À boire d'ici 2028.",
+ accords:"Agneau, gibier, entrecôte sauce au poivre, fromages affinés.",
+ service:"Verre à bordeaux, 12 cl par verre.",
+ conseil:"Un 2018 médaillé se vend comme un vin de garde : à mettre en vitrine et à proposer en cadeau.",
+ marche:{min:4950,max:8990,note:"Bordeaux AOP chez Carrefour Côte d'Ivoire, prix normaux sept.-oct. 2026 : de 4 950 (Richaumont 2024) à 8 990 FCFA (Château des Combes 2019)."}},
+{id:"trieux",photo:"trieux",nom:"Château Les Trieux",maison:"Vignobles Rémi Lacombe, Civrac-en-Médoc (carton Maison Ginestet)",type:"rouge",appellation:"AOC Médoc",millesime:2019,cl:75,parCarton:6,degre:"13,2 % sur le millésime 2021 (à vérifier sur le 2019)",cepages:"Cabernet sauvignon, merlot, petit verdot (fiche du millésime 2021)",origine:"Médoc, Bordeaux rive gauche, France",
+ infos:"Le millésime 2021 de ce château a reçu une médaille d'or au Concours mondial de Bruxelles 2026.",
+ robe:"Rouge pourpre dense.",nez:"Cassis, mûre, cèdre, touche fumée.",bouche:"Structurée, tanins fins, finale persistante.",
+ temp:"17 à 18 °C",carafe:"Carafer 1 heure.",garde:"Jusqu'en 2030.",
+ accords:"Côte de bœuf, magret de canard, gigot, gibier, fromages à pâte dure.",
+ service:"Grand verre à bordeaux, 12 cl par verre.",
+ conseil:"Le haut de gamme de votre cave en vin : l'appellation Médoc et la médaille du domaine justifient un prix premium auprès des hôtels.",
+ marche:{min:6925,max:11490,note:"Chez Carrefour Côte d'Ivoire, prix normaux sept.-oct. 2026 : Médoc 6 925 FCFA (Cave d'Augustin Florent 2022), Haut-Médoc cru bourgeois 11 490 FCFA (Château Bel Air Gloria 2022)."}},
+{id:"grants",photo:"grants",nom:"Grant's Triple Wood",maison:"William Grant & Sons, Écosse",type:"whisky",appellation:"Blended Scotch Whisky",millesime:null,cl:100,parCarton:null,degre:"40 %",cepages:"Whiskies de malt et de grain vieillis en trois fûts : chêne neuf, chêne américain, ex-bourbon",origine:"Écosse",
+ infos:"Format 1 L à confirmer sur l'étiquette.",
+ robe:"Ambre doré.",nez:"Poire, fruits d'été, vanille douce.",bouche:"Ronde, vanillée, maltée et légèrement florale ; finale longue, pointe de fumée et de bois épicé.",
+ temp:"Température ambiante ou sur glace",carafe:"Sans objet.",garde:"Se garde des années bouteille fermée, debout, à l'abri de la lumière.",
+ accords:"Apéritif, grillades, chocolat noir.",
+ service:"Nature ou avec 2 ou 3 glaçons ; en long drink : 4 cl de whisky pour 12 cl de soda, ginger ale ou cola. Environ 25 doses de 4 cl par litre.",
+ conseil:"Marque connue en Côte d'Ivoire, facile à vendre aux bars et pour les fêtes de fin d'année.",
+ marche:{min:13300,max:13300,note:"Grant's 75 cl à 10 000 FCFA sur Jiji.co.ci (annonce, date non affichée), soit environ 13 300 FCFA ramené au litre."}},
+{id:"label5",photo:"label5",nom:"Label 5 Classic Black",maison:"First Blending Company, Bathgate (Écosse)",type:"whisky",appellation:"Blended Scotch Whisky",millesime:null,cl:150,parCarton:null,degre:"40 %",cepages:"Blend de whiskies écossais vieillis en fût de chêne",origine:"Écosse",
+ infos:"Grand format 1,5 L (mention 150 cl lue sur l'étiquette, à confirmer).",
+ robe:"Or ambré.",nez:"Floral et fruité, touche boisée et légèrement fumée.",bouche:"Équilibrée et douce, finale fruitée.",
+ temp:"Sur glace",carafe:"Sans objet.",garde:"Se garde des années bouteille fermée.",
+ accords:"Apéritif, soirées, cocktails simples.",
+ service:"Sur glace, avec cola ou soda. Environ 37 doses de 4 cl par bouteille de 1,5 L.",
+ conseil:"Le grand format se vend bien pour les fêtes et les événements : à proposer aux traiteurs.",
+ marche:{min:20000,max:22000,note:"Pas de prix Label 5 trouvé en Côte d'Ivoire. Whiskies du même segment en 75 cl sur Jiji.co.ci : 10 000 FCFA (Clan Campbell), 11 000 FCFA (J&B), soit 20 000 à 22 000 FCFA ramené à 1,5 L."}},
+{id:"bianco",photo:"bianco",nom:"Martini Bianco",maison:"Martini & Rossi, Italie",type:"vermouth",appellation:"Vermouth blanc",millesime:null,cl:100,parCarton:null,degre:"14,5 %",cepages:"Vin blanc aromatisé aux plantes et aux épices",origine:"Italie",
+ infos:"Bouteille de 1 L.",
+ robe:"Blanc paille.",nez:"Rose et violette.",bouche:"Douce, notes de vanille et d'agrumes.",
+ temp:"Bien frais, sur glace",carafe:"Sans objet.",garde:"Après ouverture : au réfrigérateur, à finir en quelques semaines.",
+ accords:"Apéritif, amuse-bouches, fruits secs.",
+ service:"Sur glace avec une rondelle de citron, en spritz, ou allongé au tonic.",
+ conseil:"Apéritif léger et simple à servir en soirée.",
+ marche:{min:null,max:null,note:"Aucun prix fiable trouvé en Côte d'Ivoire : à relever en magasin (Carrefour, Prosuma, cavistes)."}},
+{id:"rosato",photo:"rosato",nom:"Martini Rosato",maison:"Martini & Rossi, Italie",type:"vermouth",appellation:"Vermouth rosé",millesime:null,cl:100,parCarton:null,degre:"14,4 %",cepages:"Vins rouge et blanc aromatisés aux épices",origine:"Italie",
+ infos:"Bouteille de 1 L.",
+ robe:"Rose cuivré.",nez:"Clou de girofle, muscade, cannelle.",bouche:"Épices douces et notes florales.",
+ temp:"Bien frais, sur glace",carafe:"Sans objet.",garde:"Après ouverture : au réfrigérateur, à finir en quelques semaines.",
+ accords:"Apéritif, tapas, fruits rouges.",
+ service:"Rosato Spritz : 7,5 cl de Martini Rosato, 5 cl de prosecco, 2,5 cl de soda, glaçons, rondelle de citron et framboises. Ou simplement sur glace.",
+ conseil:"Le spritz rosé fait de l'effet sur un bar de mariage ou d'événement.",
+ marche:{min:null,max:null,note:"Aucun prix fiable trouvé en Côte d'Ivoire : à relever en magasin."}}
+];
+const TYPES={rouge:"Rouge",blanc:"Blanc",rose:"Rosé",whisky:"Whisky",vermouth:"Vermouth"};
+const STATUTS={recu:"Reçu",transit:"En transit",a_recuperer:"À récupérer",a_completer:"À compléter"};
+const CANAUX={detail:"Détail",gros:"Gros",chr:"Hôtel, restaurant, bar",traiteur:"Traiteur, événement"};
+const DEFAUTS={taux:655.957,marge:45,remiseGros:12,arrondi:500,position:95,alloc:"litres",douaneMode:"inclus",douaneTaux:133};
+
+/* ---------- Stockage ---------- */
+function blank(){return{v:1,settings:{...DEFAUTS},produits:JSON.parse(JSON.stringify(CATALOGUE)),lots:[],envois:[],ventes:[]}}
+function b64d(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)))}
+function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+let S;
+function load(){
+ let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+ if(!d)d=blank();
+ d.settings={...DEFAUTS,...(d.settings||{})};
+ d.produits=d.produits||[];d.lots=d.lots||[];d.envois=d.envois||[];d.ventes=d.ventes||[];
+ CATALOGUE.forEach(c=>{if(!d.produits.find(p=>p.id===c.id))d.produits.push(JSON.parse(JSON.stringify(c)))});
+ return d;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Enregistrement impossible sur cet appareil")}}
+function importHash(){
+ const m=location.hash.match(/[#&]d=([A-Za-z0-9_-]+)/);if(!m)return;
+ const sig=m[1].length+":"+m[1].slice(-24);if(localStorage.getItem("bdl.lien")===sig)return;
+ try{
+  const inc=JSON.parse(b64d(m[1]));
+  const vide=!S.lots.length&&!S.envois.length&&!S.ventes.length;
+  if(!vide&&!confirm("Ce lien contient des données. Remplacer celles déjà présentes sur cet appareil ?"))return;
+  ["lots","envois","ventes"].forEach(k=>{if(inc[k])S[k]=inc[k]});
+  if(inc.settings)S.settings={...S.settings,...inc.settings};
+  if(inc.produits)inc.produits.forEach(ip=>{const i=S.produits.findIndex(p=>p.id===ip.id);if(i>=0)S.produits[i]={...S.produits[i],...ip};else S.produits.push(ip)});
+  save();localStorage.setItem("bdl.lien",sig);toast("Données chargées sur cet appareil");
+ }catch(e){toast("Lien de données illisible")}
+}
+
+/* ---------- Formats ---------- */
+const nf=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0});
+const nf2=new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const F=n=>n==null||isNaN(n)?"—":nf.format(Math.round(n))+" FCFA";
+const Fk=n=>n==null||isNaN(n)?"—":nf.format(Math.round(n));
+const E=n=>n==null||isNaN(n)?"—":nf2.format(n)+" €";
+const P=n=>n==null||isNaN(n)?"—":nf.format(Math.round(n))+" %";
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>v===""||v==null||isNaN(+v)?null:+v;
+const dfr=d=>{if(!d)return"—";const [y,m,j]=d.split("-");return j&&m&&y?`${j}/${m}/${y}`:d};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ceilR=(n,r)=>Math.ceil(n/r)*r, floorR=(n,r)=>Math.floor(n/r)*r, roundR=(n,r)=>Math.round(n/r)*r;
+const prod=id=>S.produits.find(p=>p.id===id);
+const fmtVol=cl=>cl>=100?(cl/100).toLocaleString("fr-FR")+" L":cl+" cl";
+
+/* ---------- Calculs ---------- */
+function lotBt(l,p){if(num(l.bt)!=null)return +l.bt;if(num(l.cartons)!=null&&p&&p.parCarton)return l.cartons*p.parCarton;return null}
+function lotNet(l){const b=num(l.prixBrut);if(b==null)return null;return b-(num(l.remise)||0)}
+function compute(){
+ const st=S.settings,T=st.taux,R={};
+ S.produits.forEach(p=>{R[p.id]={p,bt:0,btPrix:0,achatEur:0,lots:[],inconnu:false,aRecup:0,transportEur:0,douaneF:0,fraisF:0,vendu:0,ca:0}});
+ S.lots.forEach(l=>{const r=R[l.produit];if(!r)return;const b=lotBt(l,r.p);r.lots.push(l);
+  if(l.statut==="a_recuperer"){r.aRecup+=b||0;return}
+  if(b==null){r.inconnu=true;return}
+  r.bt+=b;const n=lotNet(l);if(n==null)r.inconnu=true;else{r.btPrix+=b;r.achatEur+=n}});
+ S.envois.forEach(e=>{
+  const ids=(e.produits||[]).filter(id=>R[id]&&R[id].bt>0);
+  const w=id=>st.alloc==="bouteilles"?R[id].bt:R[id].bt*(R[id].p.cl||75)/100;
+  const tot=ids.reduce((s,id)=>s+w(id),0);if(!tot)return;
+  ids.forEach(id=>{const k=w(id)/tot;R[id].transportEur+=(num(e.montant)||0)*k;R[id].douaneF+=(num(e.douane)||0)*k;R[id].fraisF+=(num(e.frais)||0)*k});
+ });
+ S.ventes.forEach(v=>{const r=R[v.produit];if(!r)return;r.vendu+=+v.qte||0;r.ca+=(+v.qte||0)*(+v.prix||0)});
+ Object.values(R).forEach(r=>{
+  const p=r.p;
+  r.achatBt=r.btPrix?r.achatEur/r.btPrix*T:null;
+  r.transBt=r.bt?r.transportEur/r.bt*T:0;
+  r.fraisBt=r.bt?r.fraisF/r.bt:0;
+  const caf=r.achatBt!=null?r.achatBt+r.transBt:null;
+  r.douaneEstBt=caf!=null?caf*st.douaneTaux/100:null;
+  r.douaneReelBt=r.bt?r.douaneF/r.bt:0;
+  r.douaneBt=st.douaneMode==="estime"?r.douaneEstBt:st.douaneMode==="reel"?r.douaneReelBt:0;
+  r.cout=r.achatBt!=null?r.achatBt+r.transBt+(r.douaneBt||0)+r.fraisBt:null;
+  r.coutInclus=r.achatBt!=null?r.achatBt+r.transBt+r.fraisBt:null;
+  r.coutEstime=r.achatBt!=null?r.achatBt+r.transBt+r.fraisBt+(r.douaneEstBt||0):null;
+  const pr=propose(r.cout,p);Object.assign(r,pr);
+  r.altProp=propose(st.douaneMode==="estime"?r.coutInclus:r.coutEstime,p);
+  r.prixRetenu=num(p.prixDetail)!=null?+p.prixDetail:r.propDetail;
+  r.grosRetenu=num(p.prixGros)!=null?+p.prixGros:r.propGros;
+  r.marge=r.prixRetenu!=null&&r.cout!=null?r.prixRetenu-r.cout:null;
+  r.tauxMarque=r.marge!=null&&r.prixRetenu?r.marge/r.prixRetenu*100:null;
+  r.coef=r.cout&&r.prixRetenu?r.prixRetenu/r.cout:null;
+  r.restant=r.bt-r.vendu;
+ });
+ return R;
+}
+function propose(cout,p){
+ const st=S.settings,m=p.marche||{},ar=+st.arrondi||500;
+ const mid=m.min!=null&&m.max!=null?(m.min+m.max)/2:null;
+ const base=cout!=null?ceilR(cout*(1+st.marge/100),ar):null;
+ const cible=mid!=null?floorR(mid*st.position/100,ar):null;
+ let d=null,src="";
+ if(base!=null&&cible!=null){d=Math.max(base,cible);src=d===cible&&cible>base?"aligné sur le marché":"coût + marge cible"}
+ else if(base!=null){d=base;src="coût + marge cible"}
+ else if(cible!=null){d=cible;src="repère marché (coût inconnu)"}
+ let g=d!=null?roundR(d*(1-st.remiseGros/100),100):null;
+ if(g!=null&&cout!=null&&g<cout*1.15)g=ceilR(cout*1.15,100);
+ const audessus=base!=null&&m.max!=null&&base>m.max;
+ return{propDetail:d,propGros:g,propSrc:src,audessus};
+}
+
+/* ---------- UI helpers ---------- */
+function toast(t,ms){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("on"),ms||2600)}
+function chip(t){return`<span class="chip"><i class="t-${t}"></i>${TYPES[t]||t}</span>`}
+function img(p,cls){return`<img class="${cls||"thumb"}" src="photos/${esc(p.photo||"x")}.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`}
+let current="point";
+function go(v){current=v;document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render();scrollTo({top:0,behavior:"instant"})}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.getElementById("btnSet").onclick=()=>go("reglages");
+
+/* ---------- Charts ---------- */
+const charts={};
+function chart(id,cfg){if(!window.Chart){return}const el=document.getElementById(id);if(!el)return;if(charts[id])charts[id].destroy();charts[id]=new Chart(el,cfg)}
+const COL={rouge:"#8E1B2E",blanc:"#E6D58E",rose:"#E59A9A",whisky:"#B5762B",vermouth:"#C85C46"};
+const PAL=["#C9A24A","#8E1B2E","#E8CF8A","#B5762B","#E59A9A","#6E2B3A","#D9B76A","#A8433F","#F1DC9C","#5A1A24","#C85C46","#9C7A3C","#E6D58E"];
+function chartDefaults(){if(!window.Chart)return;Chart.defaults.color="#B8A68C";Chart.defaults.font.family="Montserrat, system-ui, sans-serif";Chart.defaults.font.size=11;Chart.defaults.borderColor="rgba(243,232,214,.07)";Chart.defaults.plugins.tooltip.backgroundColor="#221715";Chart.defaults.plugins.tooltip.borderColor="rgba(201,162,74,.4)";Chart.defaults.plugins.tooltip.borderWidth=1;Chart.defaults.plugins.tooltip.titleColor="#E8CF8A";Chart.defaults.plugins.legend.labels.boxWidth=10}
+const short=n=>n.replace("Chevalier de Fauvert","Fauvert").replace("By Haussmann","Haussmann").replace("Château ","Ch. ").replace("Le Pavillon de ","").replace(" Classic Black","").replace(" Triple Wood"," TW").replace(" rosé","");
+
+/* ---------- Vue Point ---------- */
+function renderPoint(){
+ const R=compute(),rs=Object.values(R),st=S.settings;
+ const known=rs.filter(r=>r.bt>0);
+ const bt=rs.reduce((s,r)=>s+r.bt,0),rest=rs.reduce((s,r)=>s+r.restant,0);
+ const achatE=rs.reduce((s,r)=>s+r.achatEur,0),transE=S.envois.reduce((s,e)=>s+(num(e.montant)||0),0);
+ const priced=rs.filter(r=>r.cout!=null&&r.bt>0);
+ const btP=priced.reduce((s,r)=>s+r.bt,0);
+ const coutTot=priced.reduce((s,r)=>s+r.cout*r.bt,0);
+ const caPot=priced.reduce((s,r)=>s+(r.prixRetenu||0)*r.restant,0);
+ const margePot=priced.reduce((s,r)=>s+(r.marge||0)*r.restant,0);
+ const caReal=rs.reduce((s,r)=>s+r.ca,0);
+ const sansPrix=S.produits.filter(p=>!R[p.id].btPrix).length;
+ const recup=rs.filter(r=>r.aRecup>0);
+ const tva=S.lots.reduce((s,l)=>s+(num(l.tva)||0),0);
+ let al=[];
+ recup.forEach(r=>al.push(["",`<b>${r.aRecup} bouteilles</b> de ${esc(r.p.nom)} restent à récupérer (${esc(r.lots.filter(l=>l.statut==="a_recuperer").map(l=>l.ref||l.fournisseur).join(", "))}).`]));
+ if(sansPrix)al.push(["",`<b>${sansPrix} produits</b> n'ont pas encore de prix d'achat ou de quantité : complète-les dans Stock pour obtenir leur coût de revient.`]);
+ S.envois.forEach(e=>{if(!e.paye||e.paye==="inconnu")al.push(["",`Envoi ${esc(e.transitaire)} n° ${esc(e.ref)} : paiement des ${E(num(e.montant))} non renseigné.`]);
+  if(e.produits&&e.produits.length===S.produits.length)al.push(["",`Envoi n° ${esc(e.ref)} : indique quels produits voyagent dedans. Pour l'instant, le transport est réparti sur tous les produits dont la quantité est connue.`])});
+ if(st.douaneMode==="inclus")al.push(["bad",`Douane : le calcul suppose que le dédouanement est compris dans le prix du transitaire. À confirmer avec Challenge Transit, sinon le coût de revient change beaucoup (voir l'onglet Prix).`]);
+ if(!al.length)al.push(["ok","Rien à signaler."]);
+ const top=priced.slice().sort((a,b)=>(b.marge||0)*b.restant-(a.marge||0)*a.restant)[0];
+ const transPart=coutTot?priced.reduce((x,r)=>x+r.transBt*r.bt,0)/coutTot*100:null;
+ let ins="";
+ if(priced.length){
+  ins+=`<p>Tu as engagé <b>${E(achatE)}</b> d'achats et <b>${E(transE)}</b> de transport. Pour les <b>${nf.format(btP)} bouteilles</b> dont le prix d'achat est connu, cela représente <b>${F(coutTot)}</b> de coût de revient.</p>`;
+  ins+=`<p>Le coût de revient moyen ressort à <b>${F(coutTot/btP)}</b> la bouteille${st.douaneMode==="inclus"?", hors droits de douane":""}. Le transport en représente <b>${P(transPart)}</b> : c'est le premier levier pour baisser ce coût sur les prochains envois.</p>`;
+  ins+=`<p>Aux prix retenus, ce stock peut rapporter <b>${F(caPot)}</b> de chiffre d'affaires et <b>${F(margePot)}</b> de marge brute${top?`, dont la plus grosse part vient du <b>${esc(top.p.nom)}</b>`:""}.</p>`;
+  if(tva)ins+=`<p>Les tickets de caisse incluent <b>${E(tva)}</b> de TVA française. Avec une facture d'export au nom de l'entreprise, le magasin peut en principe vendre hors taxes : à voir avec lui ou avec un comptable avant les prochains achats.</p>`;
+ }else ins=`<p>Ajoute tes lots dans l'onglet Stock (ou ouvre le lien qui contient tes reçus) pour voir le point complet.</p>`;
+ document.getElementById("v-point").innerHTML=`
+ <h2 class="t"><em>Le</em> point</h2><p class="sub">Arrivage Europe → Abidjan, mis à jour à chaque saisie.</p>
+ <div class="grid kpis">
+  <div class="card kpi gold"><small>Bouteilles</small><b>${nf.format(bt)}</b><i>${nf.format(rest)} en stock · ${nf.format(bt-rest)} vendues</i></div>
+  <div class="card kpi"><small>Investi</small><b>${E(achatE+transE)}</b><i>${F((achatE+transE)*st.taux)}</i></div>
+  <div class="card kpi"><small>Coût de revient moyen</small><b>${btP?F(coutTot/btP):"—"}</b><i>par bouteille${st.douaneMode==="inclus"?", hors douane":""}</i></div>
+  <div class="card kpi gold"><small>Marge brute potentielle</small><b>${F(margePot)}</b><i>sur ${F(caPot)} de ventes${caReal?` · ${F(caReal)} déjà encaissés`:""}</i></div>
+ </div>
+ <h3 class="s">Lecture</h3><div class="card insight">${ins}</div>
+ <h3 class="s">À traiter</h3><div class="alerts">${al.map(a=>`<div class="al ${a[0]}"><span class="dot"></span><div>${a[1]}</div></div>`).join("")}</div>
+ <h3 class="s">Graphiques</h3>
+ <div class="grid two">
+  <div class="card"><p class="ctitle">Où est passé l'argent</p><p class="cnote">Achats et transport par produit, en FCFA</p><div class="chart"><canvas id="c1"></canvas></div></div>
+  <div class="card"><p class="ctitle">Coût, prix et marché</p><p class="cnote">Par bouteille : coût de revient, prix retenu et repère du marché à Abidjan</p><div class="chart"><canvas id="c2"></canvas></div></div>
+  <div class="card"><p class="ctitle">Ce qui compose le coût</p><p class="cnote">Achat, transport, douane et frais locaux, par bouteille</p><div class="chart"><canvas id="c3"></canvas></div></div>
+  <div class="card"><p class="ctitle">Stock par produit</p><p class="cnote">Bouteilles en stock et vendues</p><div class="chart tall"><canvas id="c4"></canvas></div></div>
+ </div>
+ <div class="card" style="margin-top:12px"><p class="ctitle">Répartition par famille</p><p class="cnote">Bouteilles par type de boisson (quantités connues)</p><div class="chart"><canvas id="c5"></canvas></div></div>`;
+ chartDefaults();
+ const inv=rs.filter(r=>r.achatEur>0||r.transportEur>0);
+ chart("c1",{type:"doughnut",data:{labels:inv.map(r=>short(r.p.nom)),datasets:[{data:inv.map(r=>Math.round((r.achatEur+r.transportEur)*st.taux)),backgroundColor:inv.map((r,i)=>PAL[i%PAL.length]),borderColor:"#1A1211",borderWidth:2}]},options:{maintainAspectRatio:false,cutout:"62%",plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>`${c.label} : ${F(c.raw)}`}}}}});
+ const pr=rs.filter(r=>r.prixRetenu!=null);
+ chart("c2",{type:"bar",data:{labels:pr.map(r=>short(r.p.nom)),datasets:[
+  {label:"Coût de revient",data:pr.map(r=>r.cout!=null?Math.round(r.cout):null),backgroundColor:"#6E2B3A",borderRadius:4},
+  {label:"Prix retenu",data:pr.map(r=>r.prixRetenu),backgroundColor:"#C9A24A",borderRadius:4},
+  {label:"Marché (milieu)",data:pr.map(r=>r.p.marche&&r.p.marche.min!=null?Math.round((r.p.marche.min+r.p.marche.max)/2):null),backgroundColor:"rgba(232,207,138,.28)",borderColor:"#E8CF8A",borderWidth:1,borderRadius:4}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>`${c.dataset.label} : ${F(c.raw)}`}}},scales:{x:{ticks:{maxRotation:60,minRotation:40}},y:{ticks:{callback:v=>nf.format(v)}}}}});
+ const cs=rs.filter(r=>r.cout!=null);
+ chart("c3",{type:"bar",data:{labels:cs.map(r=>short(r.p.nom)),datasets:[
+  {label:"Achat",data:cs.map(r=>Math.round(r.achatBt)),backgroundColor:"#8E1B2E"},
+  {label:"Transport",data:cs.map(r=>Math.round(r.transBt)),backgroundColor:"#C9A24A"},
+  {label:"Douane",data:cs.map(r=>Math.round(r.douaneBt||0)),backgroundColor:"#E59A9A"},
+  {label:"Frais locaux",data:cs.map(r=>Math.round(r.fraisBt)),backgroundColor:"#B8A68C"}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>`${c.dataset.label} : ${F(c.raw)}`}}},scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>nf.format(v)}}}}});
+ chart("c4",{type:"bar",data:{labels:known.map(r=>short(r.p.nom)),datasets:[
+  {label:"En stock",data:known.map(r=>r.restant),backgroundColor:"#C9A24A",borderRadius:3},
+  {label:"Vendues",data:known.map(r=>r.vendu),backgroundColor:"#8E1B2E",borderRadius:3}]},
+  options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{position:"bottom"}},scales:{x:{stacked:true},y:{stacked:true}}}});
+ const fam={};known.forEach(r=>fam[r.p.type]=(fam[r.p.type]||0)+r.bt);
+ const fk=Object.keys(fam);
+ chart("c5",{type:"polarArea",data:{labels:fk.map(k=>TYPES[k]),datasets:[{data:fk.map(k=>fam[k]),backgroundColor:fk.map(k=>COL[k]+"CC"),borderColor:"#1A1211"}]},options:{maintainAspectRatio:false,plugins:{legend:{position:"right"}},scales:{r:{ticks:{display:false},grid:{color:"rgba(243,232,214,.08)"}}}}});
+}
+
+/* ---------- Vue Stock ---------- */
+function renderStock(){
+ const R=compute();
+ const rows=S.produits.map(p=>{const r=R[p.id];
+  const lots=r.lots.map(l=>{const b=lotBt(l,p),n=lotNet(l);return`<li data-lot="${l.id}"><span><span class="st ${l.statut}">${STATUTS[l.statut]||l.statut}</span> ${esc(l.fournisseur||"—")} · ${dfr(l.date)}${l.ref?` · ${esc(l.ref)}`:""}</span><span class="nowrap"><b>${b!=null?b+" bt":"? bt"}</b> · ${n!=null?E(n):"prix ?"}</span></li>`}).join("");
+  const cart=p.parCarton&&r.bt?` · ${nf2.format(r.bt/p.parCarton).replace(",00","")} cartons`:"";
+  return`<div class="prod" data-p="${p.id}">${img(p)}<div><div class="pn">${esc(p.nom)}</div><div class="pm">${chip(p.type)} ${p.millesime||""} · ${fmtVol(p.cl)}${p.parCarton?` · carton de ${p.parCarton}`:""}</div></div>
+  <div class="pr"><b>${r.bt?nf.format(r.restant):"?"}</b>${r.bt?`en stock${cart}`:"à compléter"}</div>
+  ${lots?`<ul class="lots">${lots}</ul>`:`<ul class="lots"><li><span class="muted">Aucun lot saisi</span><span></span></li></ul>`}</div>`}).join("");
+ const env=S.envois.map(e=>{const ps=(e.produits||[]).map(id=>prod(id)).filter(Boolean);
+  return`<div class="card" style="margin-bottom:10px;cursor:pointer" data-env="${e.id}"><div class="row"><div class="pn">${esc(e.transitaire)} · n° ${esc(e.ref)}</div><span class="sp"></span><b class="nowrap" style="font:600 19px var(--serif);color:var(--gold2)">${E(num(e.montant))}</b></div>
+  <div class="pm">${dfr(e.date)} · ${esc(e.trajet||"")} · ${esc(e.colis||"")}</div>
+  <div class="pm">Paiement : ${e.paye==="paye"?"payé":e.paye==="partiel"?`acompte de ${E(num(e.acompte))}`:"non renseigné"} · Douane : ${num(e.douane)!=null?F(num(e.douane)):"non renseignée"} · Frais locaux : ${num(e.frais)!=null?F(num(e.frais)):"—"}</div>
+  <div class="pm">Produits concernés : ${ps.length===S.produits.length?"tous (à préciser)":ps.map(p=>esc(short(p.nom))).join(", ")||"aucun"}</div>${e.note?`<div class="pm" style="margin-top:4px">${esc(e.note)}</div>`:""}</div>`}).join("");
+ document.getElementById("v-stock").innerHTML=`
+ <h2 class="t"><em>Le</em> stock</h2><p class="sub">Touche un produit pour le modifier, un lot pour compléter cartons, quantités ou prix.</p>
+ <div class="row" style="margin-bottom:12px"><button class="btn pri" id="addLot">+ Lot d'achat</button><button class="btn" id="addProd">+ Produit</button></div>
+ ${rows}
+ <h3 class="s">Envois et transport</h3>
+ <div class="row" style="margin-bottom:10px"><button class="btn" id="addEnv">+ Envoi</button></div>
+ ${env||`<div class="empty">Aucun envoi saisi.</div>`}`;
+ const v=document.getElementById("v-stock");
+ v.querySelectorAll("[data-lot]").forEach(li=>li.onclick=ev=>{ev.stopPropagation();editLot(li.dataset.lot)});
+ v.querySelectorAll(".prod").forEach(el=>el.onclick=()=>editProd(el.dataset.p));
+ v.querySelectorAll("[data-env]").forEach(el=>el.onclick=()=>editEnv(el.dataset.env));
+ v.querySelector("#addLot").onclick=()=>editLot(null);
+ v.querySelector("#addProd").onclick=()=>editProd(null);
+ v.querySelector("#addEnv").onclick=()=>editEnv(null);
+}
+
+/* ---------- Vue Ventes ---------- */
+function renderVentes(){
+ const R=compute();
+ const vs=S.ventes.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ const ca=vs.reduce((s,v)=>s+v.qte*v.prix,0);
+ const mg=vs.reduce((s,v)=>{const r=R[v.produit];return s+(r&&r.cout!=null?(v.prix-r.cout)*v.qte:0)},0);
+ const q=vs.reduce((s,v)=>s+(+v.qte),0);
+ const byM={};vs.forEach(v=>{const m=(v.date||"").slice(0,7);byM[m]=(byM[m]||0)+v.qte*v.prix});
+ const ms=Object.keys(byM).sort();
+ document.getElementById("v-ventes").innerHTML=`
+ <h2 class="t"><em>Les</em> ventes</h2><p class="sub">Chaque vente sort du stock et alimente la marge réelle.</p>
+ <div class="grid kpis"><div class="card kpi gold"><small>Chiffre d'affaires</small><b>${F(ca)}</b></div><div class="card kpi"><small>Bouteilles vendues</small><b>${nf.format(q)}</b></div><div class="card kpi"><small>Marge brute</small><b>${F(mg)}</b></div><div class="card kpi"><small>Taux de marque</small><b>${ca?P(mg/ca*100):"—"}</b></div></div>
+ <div class="row" style="margin:14px 0"><button class="btn pri" id="addV">+ Enregistrer une vente</button></div>
+ ${ms.length?`<div class="card" style="margin-bottom:12px"><p class="ctitle">Ventes par mois</p><div class="chart"><canvas id="c6"></canvas></div></div>`:""}
+ ${vs.length?`<div class="card" style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Produit</th><th>Canal</th><th class="n">Qté</th><th class="n">Prix</th><th class="n">Total</th></tr></thead><tbody>${vs.map(v=>{const p=prod(v.produit);return`<tr data-v="${v.id}" style="cursor:pointer"><td>${dfr(v.date)}</td><td>${esc(p?short(p.nom):"?")}${v.client?`<div class="muted" style="font-size:11px">${esc(v.client)}</div>`:""}</td><td>${CANAUX[v.canal]||""}</td><td class="n">${v.qte}</td><td class="n">${Fk(v.prix)}</td><td class="n">${Fk(v.qte*v.prix)}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty card">Aucune vente pour l'instant. La première arrivera vite.</div>`}`;
+ const v=document.getElementById("v-ventes");
+ v.querySelector("#addV").onclick=()=>editVente(null);
+ v.querySelectorAll("tr[data-v]").forEach(tr=>tr.onclick=()=>editVente(tr.dataset.v));
+ if(ms.length){chartDefaults();chart("c6",{type:"line",data:{labels:ms.map(m=>{const[y,mm]=m.split("-");return mm+"/"+y}),datasets:[{label:"CA",data:ms.map(m=>byM[m]),borderColor:"#C9A24A",backgroundColor:"rgba(201,162,74,.15)",fill:true,tension:.35,pointBackgroundColor:"#E8CF8A"}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:x=>nf.format(x)}}}}})}
+}
+
+/* ---------- Vue Prix ---------- */
+function renderPrix(){
+ const R=compute(),st=S.settings;
+ const modeTxt={inclus:"dédouanement supposé compris chez le transitaire",reel:"droits réellement payés, saisis dans l'envoi",estime:`droits estimés à ${st.douaneTaux} % de la valeur rendue Abidjan`}[st.douaneMode];
+ const cards=S.produits.map(p=>{const r=R[p.id],m=p.marche||{};
+  const parts=r.cout?[[r.achatBt,"#8E1B2E"],[r.transBt,"#C9A24A"],[r.douaneBt||0,"#E59A9A"],[r.fraisBt,"#B8A68C"]]:[];
+  const tot=parts.reduce((s,x)=>s+x[0],0)||1;
+  return`<div class="pcard" data-p="${p.id}"><div class="hd">${img(p)}<div><div class="pn">${esc(p.nom)}</div><div class="pm">${chip(p.type)} ${p.millesime||""} · ${fmtVol(p.cl)}</div></div></div>
+  <div class="pgrid">
+   <div class="cell"><small>Coût de revient</small><b>${F(r.cout)}</b><i>${r.cout!=null?`achat ${Fk(r.achatBt)} · transport ${Fk(r.transBt)}${r.douaneBt?` · douane ${Fk(r.douaneBt)}`:""}`:"prix d'achat à compléter"}</i></div>
+   <div class="cell"><small>Marché Abidjan</small><b>${m.min!=null?(m.min===m.max?Fk(m.min):Fk(m.min)+" à "+Fk(m.max)):"—"}</b><i>${m.min!=null?"FCFA, prix observés":"à relever"}</i></div>
+   <div class="cell hl"><small>Prix proposé détail</small><b>${F(r.propDetail)}</b><i>${esc(r.propSrc||"")}</i></div>
+   <div class="cell"><small>Prix proposé gros</small><b>${F(r.propGros)}</b><i>remise de ${st.remiseGros} %</i></div>
+  </div>
+  ${parts.length?`<div class="bar">${parts.map(x=>`<span style="width:${x[0]/tot*100}%;background:${x[1]}"></span>`).join("")}</div>`:""}
+  <div class="inline"><label>Prix retenu</label><input type="number" inputmode="numeric" step="100" data-pd="${p.id}" placeholder="${r.propDetail||""}" value="${num(p.prixDetail)!=null?p.prixDetail:""}"><label>Gros</label><input type="number" inputmode="numeric" step="100" data-pg="${p.id}" placeholder="${r.propGros||""}" value="${num(p.prixGros)!=null?p.prixGros:""}"></div>
+  ${r.marge!=null?`<div class="alt">Marge : <b style="color:var(--ink)">${F(r.marge)}</b> par bouteille · taux de marque ${P(r.tauxMarque)} · coefficient ${nf2.format(r.coef)}</div>`:""}
+  ${r.audessus?`<div class="flag bad">Au prix coûtant + marge cible, ce produit dépasse le haut du marché (${Fk(m.max)} FCFA).</div>`:""}
+  ${r.altProp&&r.altProp.propDetail!=null&&r.cout!=null?`<div class="alt">${st.douaneMode==="estime"?"Si le dédouanement est compris":"Avec droits estimés"} : coût ${F(st.douaneMode==="estime"?r.coutInclus:r.coutEstime)}, prix proposé ${F(r.altProp.propDetail)}${r.altProp.audessus?" (au-dessus du marché)":""}.</div>`:""}
+  <div class="alt" style="font-style:italic">${esc(m.note||"")}</div>
+ </div>`}).join("");
+ document.getElementById("v-prix").innerHTML=`
+ <h2 class="t"><em>Les</em> prix</h2><p class="sub">Calcul : ${modeTxt}. Taux 1 € = ${st.taux.toLocaleString("fr-FR",{maximumFractionDigits:3})} FCFA. Marge cible ${st.marge} % sur le coût, positionnement à ${st.position} % du milieu de marché. Tout se règle dans les réglages.</p>
+ <div class="legend" style="margin-bottom:12px"><span><i style="background:#8E1B2E"></i>Achat</span><span><i style="background:#C9A24A"></i>Transport</span><span><i style="background:#E59A9A"></i>Douane</span><span><i style="background:#B8A68C"></i>Frais locaux</span></div>
+ ${cards}`;
+ const v=document.getElementById("v-prix");
+ v.querySelectorAll("input[data-pd]").forEach(i=>i.onchange=()=>{prod(i.dataset.pd).prixDetail=num(i.value);save();toast("Prix retenu enregistré");renderPrix()});
+ v.querySelectorAll("input[data-pg]").forEach(i=>i.onchange=()=>{prod(i.dataset.pg).prixGros=num(i.value);save();toast("Prix de gros enregistré");renderPrix()});
+}
+
+/* ---------- Vue Carte ---------- */
+let filtre="tous";
+function renderCarte(){
+ const R=compute();
+ const fl=[["tous","Tout"],["rouge","Rouges"],["blanc","Blancs"],["rose","Rosés"],["whisky","Whiskies"],["vermouth","Vermouths"]];
+ const ps=S.produits.filter(p=>filtre==="tous"||p.type===filtre);
+ document.getElementById("v-carte").innerHTML=`
+ <h2 class="t"><em>La</em> carte</h2><p class="sub">Fiche de chaque boisson : profil, service, accords et argument de vente.</p>
+ <div class="filters">${fl.map(f=>`<button data-f="${f[0]}" class="${filtre===f[0]?"on":""}">${f[1]}</button>`).join("")}</div>
+ ${ps.map(p=>{const r=R[p.id];return`<article class="wine"><div class="ph">${img(p,"")}<div class="tag">${chip(p.type)}</div></div><div class="bd">
+  <h4>${esc(p.nom)}</h4><div class="ap">${esc(p.appellation)}${p.millesime?" · "+p.millesime:""}</div>
+  <div class="facts">
+   <div><small>Maison</small>${esc(p.maison)}</div><div><small>Origine</small>${esc(p.origine||"")}</div>
+   <div><small>${p.type==="whisky"||p.type==="vermouth"?"Composition":"Cépages"}</small>${esc(p.cepages)}</div><div><small>Degré</small>${esc(p.degre)}</div>
+   <div><small>Contenance</small>${fmtVol(p.cl)}${p.parCarton?` · carton de ${p.parCarton}`:""}</div><div><small>Service</small>${esc(p.temp)}</div>
+   <div><small>Aération</small>${esc(p.carafe)}</div><div><small>Garde</small>${esc(p.garde)}</div>
+  </div>
+  ${p.infos?`<div class="tn" style="font-size:14px;color:var(--mu)">${esc(p.infos)}</div>`:""}
+  <div class="tn"><b>Robe</b>${esc(p.robe)}</div><div class="tn"><b>Nez</b>${esc(p.nez)}</div><div class="tn"><b>Bouche</b>${esc(p.bouche)}</div>
+  <div class="tn"><b>Accords</b>${esc(p.accords)}</div><div class="tn"><b>Comment le servir</b>${esc(p.service)}</div>
+  <div class="conseil">${esc(p.conseil)}${r.prixRetenu?` <span class="muted">Prix conseillé : ${F(r.prixRetenu)}.</span>`:""}</div>
+ </div></article>`}).join("")}`;
+ document.querySelectorAll("#v-carte [data-f]").forEach(b=>b.onclick=()=>{filtre=b.dataset.f;renderCarte()});
+}
+
+/* ---------- Réglages ---------- */
+function renderReglages(){
+ const st=S.settings;
+ document.getElementById("v-reglages").innerHTML=`
+ <h2 class="t"><em>Les</em> réglages</h2><p class="sub">Les calculs de toute l'appli suivent ces paramètres.</p>
+ <div class="card"><div class="f">
+  <label>Taux euro → FCFA<input type="number" step="0.001" id="s-taux" value="${st.taux}"></label>
+  <label>Marge cible sur le coût (%)<input type="number" id="s-marge" value="${st.marge}"></label>
+  <label>Remise prix de gros (%)<input type="number" id="s-rg" value="${st.remiseGros}"></label>
+  <label>Arrondi du prix détail (FCFA)<input type="number" id="s-ar" value="${st.arrondi}"></label>
+  <label>Positionnement marché (%)<input type="number" id="s-pos" value="${st.position}"></label>
+  <label>Répartir le transport<select id="s-al"><option value="litres"${st.alloc==="litres"?" selected":""}>Au litre</option><option value="bouteilles"${st.alloc==="bouteilles"?" selected":""}>À la bouteille</option></select></label>
+  <label class="full">Droits de douane dans le coût<select id="s-dm"><option value="inclus"${st.douaneMode==="inclus"?" selected":""}>Compris dans le prix du transitaire</option><option value="reel"${st.douaneMode==="reel"?" selected":""}>Montants réels saisis dans les envois</option><option value="estime"${st.douaneMode==="estime"?" selected":""}>Estimation au taux ci-dessous</option></select></label>
+  <label>Taux estimé des droits (%)<input type="number" id="s-dt" value="${st.douaneTaux}"></label>
+  <p class="hint">1 € = 655,957 FCFA est la parité fixe garantie, confirmée par la BCEAO en octobre 2026. Le positionnement place le prix proposé à ce pourcentage du milieu de la fourchette observée en magasin à Abidjan. Le taux de 133 % vient de l'exemple chiffré du rapport USDA de 2024 sur le vin en Côte d'Ivoire : douane 20 %, redevance statistique 1 %, surtaxe sur l'alcool 25 %, droit d'accises 35 % (40 % pour les vins effervescents), prélèvements communautaires 1,5 % et TVA 18 %, calculés en cascade sur la valeur rendue Abidjan. Ce taux n'a pas été confirmé par la douane ivoirienne pour 2026 : demande le montant exact à ton transitaire.</p>
+ </div><div class="row" style="margin-top:12px"><button class="btn pri" id="s-save">Enregistrer</button></div></div>
+ <h3 class="s">Données</h3>
+ <div class="card"><p class="muted" style="margin-top:0">Tes chiffres restent sur cet appareil. Garde une copie de temps en temps.</p>
+ <div class="row"><button class="btn" id="d-exp">Exporter (fichier)</button><button class="btn" id="d-csv">Tableau CSV</button><label class="btn" style="position:relative;overflow:hidden">Importer<input type="file" id="d-imp" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label><button class="btn" id="d-link">Copier un lien de transfert</button><button class="btn bx" id="d-reset">Tout effacer</button></div></div>
+ <h3 class="s">Sources des repères de prix</h3>
+ <div class="card muted" style="font-size:12.5px"><p style="margin-top:0">Vins : catalogue « Foire aux vins » de Carrefour Côte d'Ivoire, du 24 septembre au 7 octobre 2026 (prix normaux et promotions), et catalogue de novembre 2025 pour quelques références. Whiskies : annonces sur Jiji.co.ci (date non affichée). Martini : aucun prix ivoirien fiable trouvé. Fiches : étiquettes et cartons photographiés, fiches de revendeurs (Leclerc, Whisky.fr, Viniou), site Martini, Concours mondial de Bruxelles 2026, Guide Hachette, règles de l'appellation Cabernet d'Anjou.</p></div>
+ <div class="foot" style="margin-top:14px">Bouchon de Liège · Suivi des arrivages · version ${VERSION}<br>${esc(NOUVEAUTES)}</div>`;
+ const g=id=>document.getElementById(id);
+ g("s-save").onclick=()=>{Object.assign(S.settings,{taux:num(g("s-taux").value)||DEFAUTS.taux,marge:num(g("s-marge").value)??DEFAUTS.marge,remiseGros:num(g("s-rg").value)??DEFAUTS.remiseGros,arrondi:num(g("s-ar").value)||DEFAUTS.arrondi,position:num(g("s-pos").value)||DEFAUTS.position,alloc:g("s-al").value,douaneMode:g("s-dm").value,douaneTaux:num(g("s-dt").value)??DEFAUTS.douaneTaux});save();toast("Réglages enregistrés")};
+ g("d-exp").onclick=()=>dl(`bouchon-de-liege-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S,null,1),"application/json");
+ g("d-csv").onclick=()=>{const R=compute();const h=["Produit","Type","Millésime","Contenance (cl)","Bouteilles","En stock","Achat (€)","Transport (€)","Coût de revient (FCFA/bt)","Prix détail (FCFA)","Prix gros (FCFA)","Marge (FCFA/bt)"];
+  const L=[h].concat(S.produits.map(p=>{const r=R[p.id];return[p.nom,TYPES[p.type],p.millesime||"",p.cl,r.bt,r.restant,r.achatEur.toFixed(2),r.transportEur.toFixed(2),r.cout!=null?Math.round(r.cout):"",r.prixRetenu||"",r.grosRetenu||"",r.marge!=null?Math.round(r.marge):""]}));
+  dl("bouchon-de-liege-stock.csv","\ufeff"+L.map(x=>x.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n"),"text/csv")};
+ g("d-imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.produits)throw 0;localStorage.setItem(KEY,JSON.stringify(d));S=load();toast("Données importées");go("point")}catch(x){toast("Fichier non reconnu")}};rd.readAsText(f)};
+ g("d-link").onclick=async()=>{const u=location.href.split("#")[0]+"#d="+b64e(JSON.stringify({lots:S.lots,envois:S.envois,ventes:S.ventes,settings:S.settings,produits:S.produits.map(p=>({id:p.id,prixDetail:p.prixDetail??null,prixGros:p.prixGros??null}))}));try{await navigator.clipboard.writeText(u);toast("Lien copié : ouvre-le sur l'autre appareil")}catch(e){prompt("Copie ce lien",u)}};
+ g("d-reset").onclick=()=>{if(confirm("Effacer toutes les données de cet appareil ?")){localStorage.removeItem(KEY);S=blank();save();toast("Données effacées");go("point")}};
+}
+function dl(name,txt,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ---------- Formulaires ---------- */
+function sheet(html,onReady){const s=document.getElementById("sheet"),p=document.getElementById("pan");p.innerHTML=html;s.classList.add("on");s.onclick=e=>{if(e.target===s)close()};if(onReady)onReady(p)}
+function close(){document.getElementById("sheet").classList.remove("on")}
+const opt=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${k===v?" selected":""}>${esc(t)}</option>`).join("");
+const prodOpts=v=>S.produits.map(p=>`<option value="${p.id}"${p.id===v?" selected":""}>${esc(p.nom)}${p.millesime?" "+p.millesime:""}</option>`).join("");
+function val(p,id){const el=p.querySelector("#"+id);return el?el.value.trim():""}
+function editLot(id){
+ const l=id?S.lots.find(x=>x.id===id):{id:uid(),produit:S.produits[0].id,statut:"recu",date:new Date().toISOString().slice(0,10)};
+ sheet(`<h3>${id?"Modifier le lot":"Nouveau lot d'achat"}</h3><div class="f">
+  <label class="full">Produit<select id="l-p">${prodOpts(l.produit)}</select></label>
+  <label>Fournisseur<input id="l-f" value="${esc(l.fournisseur||"")}" placeholder="Carrefour, Lidl…"></label>
+  <label>Date<input type="date" id="l-d" value="${esc(l.date||"")}"></label>
+  <label>Cartons<input type="number" inputmode="numeric" id="l-c" value="${l.cartons??""}"></label>
+  <label>Bouteilles<input type="number" inputmode="numeric" id="l-b" value="${l.bt??""}"></label>
+  <p class="hint">Si tu ne remplis que les cartons, l'appli compte les bouteilles d'après le format du carton.</p>
+  <label>Prix total avant remise (€)<input type="number" step="0.01" inputmode="decimal" id="l-pb" value="${l.prixBrut??""}"></label>
+  <label>Remise (€)<input type="number" step="0.01" inputmode="decimal" id="l-r" value="${l.remise??""}"></label>
+  <label>TVA incluse (€)<input type="number" step="0.01" inputmode="decimal" id="l-t" value="${l.tva??""}"></label>
+  <label>Statut<select id="l-s">${opt(STATUTS,l.statut)}</select></label>
+  <label class="full">Référence<input id="l-ref" value="${esc(l.ref||"")}" placeholder="Ticket, bon de commande…"></label>
+  <label class="full">Note<textarea id="l-n">${esc(l.note||"")}</textarea></label>
+ </div><div class="row" style="margin-top:14px"><button class="btn pri" id="ok">Enregistrer</button><button class="btn" id="ko">Annuler</button><span class="sp"></span>${id?`<button class="btn bx sm" id="del">Supprimer</button>`:""}</div>`,p=>{
+  p.querySelector("#ko").onclick=close;
+  if(id)p.querySelector("#del").onclick=()=>{if(confirm("Supprimer ce lot ?")){S.lots=S.lots.filter(x=>x.id!==id);save();close();render()}};
+  p.querySelector("#ok").onclick=()=>{Object.assign(l,{produit:val(p,"l-p"),fournisseur:val(p,"l-f"),date:val(p,"l-d"),cartons:num(val(p,"l-c")),bt:num(val(p,"l-b")),prixBrut:num(val(p,"l-pb")),remise:num(val(p,"l-r")),tva:num(val(p,"l-t")),statut:val(p,"l-s"),ref:val(p,"l-ref"),note:val(p,"l-n")});
+   if(!id)S.lots.push(l);save();close();render();toast("Lot enregistré")};
+ });
+}
+function editEnv(id){
+ const e=id?S.envois.find(x=>x.id===id):{id:uid(),transitaire:"",ref:"",date:new Date().toISOString().slice(0,10),produits:S.produits.map(p=>p.id),paye:"inconnu"};
+ sheet(`<h3>${id?"Modifier l'envoi":"Nouvel envoi"}</h3><div class="f">
+  <label>Transitaire<input id="e-t" value="${esc(e.transitaire||"")}"></label>
+  <label>N° de bon<input id="e-r" value="${esc(e.ref||"")}"></label>
+  <label>Date<input type="date" id="e-d" value="${esc(e.date||"")}"></label>
+  <label>Trajet<input id="e-tr" value="${esc(e.trajet||"")}" placeholder="Europe → Abidjan"></label>
+  <label class="full">Colis<input id="e-c" value="${esc(e.colis||"")}" placeholder="2 cartons 80 × 50"></label>
+  <label>Montant (€)<input type="number" step="0.01" inputmode="decimal" id="e-m" value="${e.montant??""}"></label>
+  <label>Paiement<select id="e-p">${opt({inconnu:"Non renseigné",paye:"Payé",partiel:"Acompte versé"},e.paye)}</select></label>
+  <label>Acompte (€)<input type="number" step="0.01" inputmode="decimal" id="e-a" value="${e.acompte??""}"></label>
+  <label>Douane payée (FCFA)<input type="number" inputmode="numeric" id="e-dn" value="${e.douane??""}"></label>
+  <label>Frais locaux (FCFA)<input type="number" inputmode="numeric" id="e-fr" value="${e.frais??""}" placeholder="Livraison, manutention"></label>
+  <label class="full">Produits dans cet envoi<div class="chk">${S.produits.map(p=>`<label><input type="checkbox" value="${p.id}"${(e.produits||[]).includes(p.id)?" checked":""}>${esc(short(p.nom))}</label>`).join("")}</div></label>
+  <p class="hint">Le transport, la douane et les frais locaux de l'envoi sont répartis entre ces produits, au litre ou à la bouteille selon les réglages.</p>
+  <label class="full">Note<textarea id="e-n">${esc(e.note||"")}</textarea></label>
+ </div><div class="row" style="margin-top:14px"><button class="btn pri" id="ok">Enregistrer</button><button class="btn" id="ko">Annuler</button><span class="sp"></span>${id?`<button class="btn bx sm" id="del">Supprimer</button>`:""}</div>`,p=>{
+  p.querySelector("#ko").onclick=close;
+  if(id)p.querySelector("#del").onclick=()=>{if(confirm("Supprimer cet envoi ?")){S.envois=S.envois.filter(x=>x.id!==id);save();close();render()}};
+  p.querySelector("#ok").onclick=()=>{Object.assign(e,{transitaire:val(p,"e-t"),ref:val(p,"e-r"),date:val(p,"e-d"),trajet:val(p,"e-tr"),colis:val(p,"e-c"),montant:num(val(p,"e-m")),paye:val(p,"e-p"),acompte:num(val(p,"e-a")),douane:num(val(p,"e-dn")),frais:num(val(p,"e-fr")),note:val(p,"e-n"),produits:[...p.querySelectorAll(".chk input:checked")].map(i=>i.value)});
+   if(!id)S.envois.push(e);save();close();render();toast("Envoi enregistré")};
+ });
+}
+function editVente(id){
+ const R=compute();
+ const v=id?S.ventes.find(x=>x.id===id):{id:uid(),produit:S.produits[0].id,date:new Date().toISOString().slice(0,10),qte:1,canal:"detail"};
+ const pv=pid=>{const r=R[pid];return r?(r.prixRetenu||""):""};
+ sheet(`<h3>${id?"Modifier la vente":"Nouvelle vente"}</h3><div class="f">
+  <label class="full">Produit<select id="v-p">${prodOpts(v.produit)}</select></label>
+  <label>Date<input type="date" id="v-d" value="${esc(v.date||"")}"></label>
+  <label>Canal<select id="v-c">${opt(CANAUX,v.canal)}</select></label>
+  <label>Bouteilles<input type="number" inputmode="numeric" id="v-q" value="${v.qte??1}"></label>
+  <label>Prix unitaire (FCFA)<input type="number" inputmode="numeric" id="v-pr" value="${v.prix??pv(v.produit)}"></label>
+  <label class="full">Client (facultatif)<input id="v-cl" value="${esc(v.client||"")}"></label>
+ </div><div class="row" style="margin-top:14px"><button class="btn pri" id="ok">Enregistrer</button><button class="btn" id="ko">Annuler</button><span class="sp"></span>${id?`<button class="btn bx sm" id="del">Supprimer</button>`:""}</div>`,p=>{
+  p.querySelector("#ko").onclick=close;
+  p.querySelector("#v-p").onchange=()=>{const R2=compute(),r=R2[val(p,"v-p")];const c=val(p,"v-c");p.querySelector("#v-pr").value=r?((c==="gros"||c==="chr")?r.grosRetenu:r.prixRetenu)||"":""};
+  p.querySelector("#v-c").onchange=p.querySelector("#v-p").onchange;
+  if(id)p.querySelector("#del").onclick=()=>{if(confirm("Supprimer cette vente ?")){S.ventes=S.ventes.filter(x=>x.id!==id);save();close();render()}};
+  p.querySelector("#ok").onclick=()=>{const q=num(val(p,"v-q")),pr=num(val(p,"v-pr"));if(!q||q<0||pr==null){toast("Indique la quantité et le prix");return}
+   Object.assign(v,{produit:val(p,"v-p"),date:val(p,"v-d"),canal:val(p,"v-c"),qte:q,prix:pr,client:val(p,"v-cl")});
+   const r=compute()[v.produit];if(r&&r.bt&&r.restant<0)toast("Attention : le stock de ce produit passe en négatif",3500);else toast("Vente enregistrée");
+   if(!id)S.ventes.push(v);save();close();render()};
+ });
+}
+function editProd(id){
+ const p=id?prod(id):{id:"p-"+uid(),type:"rouge",cl:75,parCarton:6,marche:{min:null,max:null,note:""}};
+ const m=p.marche||{};
+ const fld=(k,lab,full,ta)=>`<label class="${full?"full":""}">${lab}${ta?`<textarea id="p-${k}">${esc(p[k]||"")}</textarea>`:`<input id="p-${k}" value="${esc(p[k]??"")}">`}</label>`;
+ sheet(`<h3>${id?esc(p.nom):"Nouveau produit"}</h3><div class="f">
+  ${fld("nom","Nom",1)}${fld("maison","Maison / producteur",1)}
+  <label>Type<select id="p-type">${opt(TYPES,p.type)}</select></label>
+  ${fld("appellation","Appellation")}${fld("millesime","Millésime")}
+  <label>Contenance (cl)<input type="number" id="p-cl" value="${p.cl??""}"></label>
+  <label>Bouteilles par carton<input type="number" id="p-parCarton" value="${p.parCarton??""}"></label>
+  ${fld("degre","Degré")}${fld("cepages","Cépages / composition",1)}${fld("origine","Origine",1)}
+  <label>Marché min (FCFA)<input type="number" id="m-min" value="${m.min??""}"></label>
+  <label>Marché max (FCFA)<input type="number" id="m-max" value="${m.max??""}"></label>
+  <label class="full">Source du repère<textarea id="m-note">${esc(m.note||"")}</textarea></label>
+  ${fld("infos","Informations",1,1)}${fld("robe","Robe",1)}${fld("nez","Nez",1,1)}${fld("bouche","Bouche",1,1)}
+  ${fld("temp","Température")}${fld("carafe","Aération")}${fld("garde","Garde",1)}${fld("accords","Accords",1,1)}${fld("service","Comment le servir",1,1)}${fld("conseil","Argument de vente",1,1)}
+ </div><div class="row" style="margin-top:14px"><button class="btn pri" id="ok">Enregistrer</button><button class="btn" id="ko">Annuler</button><span class="sp"></span>${id&&!CATALOGUE.find(c=>c.id===id)?`<button class="btn bx sm" id="del">Supprimer</button>`:""}</div>`,pn=>{
+  pn.querySelector("#ko").onclick=close;
+  const d=pn.querySelector("#del");if(d)d.onclick=()=>{if(confirm("Supprimer ce produit et ses lots ?")){S.produits=S.produits.filter(x=>x.id!==id);S.lots=S.lots.filter(l=>l.produit!==id);save();close();render()}};
+  pn.querySelector("#ok").onclick=()=>{["nom","maison","appellation","degre","cepages","origine","infos","robe","nez","bouche","temp","carafe","garde","accords","service","conseil"].forEach(k=>p[k]=val(pn,"p-"+k));
+   if(!p.nom){toast("Donne un nom au produit");return}
+   p.type=val(pn,"p-type");p.millesime=num(val(pn,"p-millesime"))??(val(pn,"p-millesime")||null);p.cl=num(val(pn,"p-cl"))||75;p.parCarton=num(val(pn,"p-parCarton"));
+   p.marche={min:num(val(pn,"m-min")),max:num(val(pn,"m-max")),note:val(pn,"m-note")};if(p.marche.min!=null&&p.marche.max==null)p.marche.max=p.marche.min;if(p.marche.max!=null&&p.marche.min==null)p.marche.min=p.marche.max;
+   if(!id)S.produits.push(p);save();close();render();toast("Produit enregistré")};
+ });
+}
+
+/* ---------- Rendu ---------- */
+function render(){
+ ({point:renderPoint,stock:renderStock,ventes:renderVentes,prix:renderPrix,carte:renderCarte,reglages:renderReglages})[current]();
+ document.getElementById("foot").textContent=current==="reglages"?"":`Bouchon de Liège · version ${VERSION}`;
+}
+S=load();importHash();
+document.getElementById("splashv").textContent="Le luxe des grands crus · v"+VERSION;
+window.addEventListener("load",()=>{if(current==="point")renderPoint()});
+render();
+setTimeout(()=>{const s=document.getElementById("splash");s.style.opacity=0;setTimeout(()=>s.remove(),700);
+ if(localStorage.getItem("bdl.vu")!==VERSION){localStorage.setItem("bdl.vu",VERSION);setTimeout(()=>toast("Nouveau · "+NOUVEAUTES,5200),500)}},1300);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
