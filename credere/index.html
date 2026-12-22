@@ -133,9 +133,11 @@ mark{background:#F7E7B6;border-radius:3px;padding:0 1px}
 .prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);margin-top:6px}
 
 /* 1.3.1 : écran figé, partage, retour/avancer */
-html,body{overflow-x:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;max-width:100%}
+html,body{overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;max-width:100%}
+html{overscroll-behavior:none}
+@supports not (overflow-x:clip){html{overflow-x:visible}body{overflow-x:hidden}}
 body{overflow-wrap:break-word;position:relative}
-.sec{max-width:100%;overflow-x:hidden}
+.sec{max-width:100%;overflow-x:clip}
 input,select,textarea,.f{font-size:16px!important}
 *{-webkit-tap-highlight-color:transparent}
 img,svg{max-width:100%}
@@ -155,6 +157,7 @@ body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
 .ill .c1{background:#EEF2F6}.ill .c1 i{background:var(--nv)}
 .ill .c2{background:#FCEDEA}.ill .c2 i{background:var(--ko)}
 .ill .c3{background:#E9F6F0}.ill .c3 i{background:var(--ok)}
+.sheet{max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .card.rem h4{margin:12px 0 4px;color:var(--nv)}.card.rem p,.card.rem li{font-size:14px;line-height:1.55}
 </style>
 </head>
@@ -195,7 +198,7 @@ body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
 <script>
 /* empêcher le zoom à deux doigts sur iPhone (le double-tap est coupé par touch-action) */
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+if("ongesturestart" in window)document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 </script>
 </body>
 </html>
