@@ -81,7 +81,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(142,27,58,.25);bo
 const NOMS={"haussmann-cab":"By Haussmann Cabernet Sauvignon","fauvert-cab":"Chevalier de Fauvert Cabernet Sauvignon","fauvert-merlot":"Chevalier de Fauvert Merlot","haussmann-sauv":"By Haussmann Sauvignon (blanc)","bdx-sup":"Bordeaux Supérieur 2020","anjou":"Cabernet d'Anjou rosé","charmilles":"Château Les Charmilles","pey-berland":"Le Pavillon de Pey Berland 2018","trieux":"Château Les Trieux, Médoc 2019","grants":"Grant's Triple Wood 1 L","label5":"Label 5 Classic Black 1,5 L","bianco":"Martini Bianco 1 L","rosato":"Martini Rosato 1 L"};
 const WEB={"anjou":1,"bianco":1,"grants":1,"haussmann-cab":1,"label5":1,"pey-berland":1,"rosato":1,"trieux":1};
 const SPIR={"grants":1,"label5":1,"bianco":1,"rosato":1};
-const DEF={c:["fauvert-merlot","haussmann-sauv","bdx-sup","anjou","charmilles","pey-berland","trieux"],p:["fauvert-merlot","haussmann-sauv","bdx-sup","anjou","charmilles","pey-berland","trieux","grants","label5","bianco","rosato"],o:[]};
+const DEF={c:[],p:[],o:[]};
 const APP=new URL("./",location.href).href;
 const KEYD="bdl.achats.brouillon";
 function hashList(k){const m=location.hash.match(new RegExp("[#&]"+k+"=([^&]*)"));return m?decodeURIComponent(m[1]).split(",").filter(id=>NOMS[id]):null}
@@ -101,6 +101,7 @@ const g1=ids.filter(id=>!SPIR[id]),g2=ids.filter(id=>SPIR[id]);
 if(g1.length)h+=`<h2>Vins</h2>`+g1.map(card).join("");
 if(g2.length)h+=`<h2>Whiskies et Martini</h2>`+g2.map(card).join("");
 document.getElementById("q").innerHTML=h;
+if(!ids.length)document.querySelector(".intro").textContent="Il ne manque plus qu'une information : le paiement du transitaire. Tes réponses restent sur ce téléphone tant que tu n'as pas validé.";
 const trS=document.getElementById("tr-s");
 trS.onchange=()=>{document.getElementById("tr-more").style.display=trS.value==="paye"||trS.value==="partiel"?"grid":"none";save()};
 function collect(){const r={};document.querySelectorAll("[data-id]").forEach(cd=>{const o={};cd.querySelectorAll("[data-f]").forEach(i=>{const f=i.dataset.f,v=i.value.trim();if(!v)return;if(f==="c"||f==="x"){const n=num(v);if(n!=null&&n>=0)o[f]=Math.round(n)}else if(f==="p"){const n=num(v);if(n!=null&&n>0)o.p=Math.round(n*100)/100}else o[f]=v.slice(0,60)});if(Object.keys(o).length)r[cd.dataset.id]=o});

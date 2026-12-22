@@ -284,12 +284,13 @@ h3.s{color:#7A1628}
 
 <script>
 "use strict";
-const VERSION="1.3.2";
-const NOUVEAUTES="Version 1.3 : formulaire à envoyer à l'acheteur pour compléter cartons et prix d'achat, appli mise à jour d'un toucher. Version 1.2 : thème clair, tableau de bord animé (jauges, carte de rentabilité, courbe de retour sur investissement), partage de l'appli et des fiches, photo modifiable depuis ton téléphone, vins marqués livrés, spiritueux vendus à l'unité.";
+const VERSION="1.4.0";
+const NOUVEAUTES="Version 1.4.0 : point limité aux boissons des tickets de caisse (By Haussmann Cabernet Sauvignon chez Carrefour, Chevalier de Fauvert Cabernet Sauvignon chez Lidl). Les autres boissons sont mises de côté et peuvent être remises depuis les Réglages.";
 const KEY="bdl.data.v1";
 
 /* ---------- Catalogue (fiches produits, sans données d'achat) ---------- */
 const PAYSDOC={min:3990,max:4900,note:"Rouges IGP Pays d'Oc chez Carrefour Côte d'Ivoire : 3 990 à 4 800 FCFA (foire aux vins du 24 sept. au 7 oct. 2026) ; 4 900 FCFA relevé en nov. 2025 (lecture incertaine du catalogue)."};
+const RECUS=["haussmann-cab","fauvert-cab"];
 const CATALOGUE=[
 {id:"haussmann-cab",photo:"haussmann-cab",web:"web-haussmann-cab",nom:"By Haussmann Cabernet Sauvignon",maison:"Nathalie Haussmann",type:"rouge",appellation:"IGP Pays d'Oc",millesime:2021,cl:75,parCarton:6,degre:"À relever sur l'étiquette",cepages:"Cabernet sauvignon",origine:"Languedoc-Roussillon, France",
  infos:"Mis en bouteille à la propriété. Exploitation certifiée Haute Valeur Environnementale (logo HVE sur le carton).",
@@ -409,9 +410,14 @@ function load(){
  if(!d)d=blank();
  d.settings={...DEFAUTS,...(d.settings||{})};
  d.produits=d.produits||[];d.lots=d.lots||[];d.envois=d.envois||[];d.ventes=d.ventes||[];
- CATALOGUE.forEach(c=>{const p=d.produits.find(p=>p.id===c.id);if(!p){d.produits.push(JSON.parse(JSON.stringify(c)));return}
+ CATALOGUE.forEach(c=>{const p=d.produits.find(p=>p.id===c.id);if(!p){if(RECUS.includes(c.id)&&!(d.retires&&d.retires.produits.some(x=>x.id===c.id)))d.produits.push(JSON.parse(JSON.stringify(c)));return}
   p.web=c.web||null;if(p.id==="rosato"&&p.degre==="14,4 %")p.degre=c.degre;if(p.id==="grants"&&p.infos==="Format 1 L à confirmer sur l'étiquette.")p.infos=c.infos});
  delete d.settings.douaneMode;delete d.settings.douaneTaux;
+ if(!d.migr140){const out=id=>!RECUS.includes(id);
+  const outIds=[...new Set([...d.produits.map(p=>p.id),...d.lots.map(l=>l.produit)].filter(out))];
+  d.retires={produits:outIds.map(id=>d.produits.find(p=>p.id===id)||JSON.parse(JSON.stringify(CATALOGUE.find(c=>c.id===id)||{id,nom:id,type:"rouge"}))),lots:d.lots.filter(l=>out(l.produit)),ventes:d.ventes.filter(v=>out(v.produit)),le:new Date().toISOString().slice(0,10)};
+  d.produits=d.produits.filter(p=>!out(p.id));d.lots=d.lots.filter(l=>!out(l.produit));d.ventes=d.ventes.filter(v=>!out(v.produit));
+  d.envois.forEach(e=>{e.produits=(e.produits||[]).filter(id=>!out(id));e.produitsOk=true});d.migr140=true}
  if(!d.migr120){d.lots.forEach(l=>{if(l.statut==="transit"||l.statut==="a_recuperer"||l.statut==="a_completer")l.statut="recu"});d.migr120=true}
  return d;
 }
@@ -605,7 +611,7 @@ function renderPoint(){
  if(sansPrix)al.push(["",`<b>${sansPrix} produit${sansPrix>1?"s":""}</b> ${sansPrix>1?"n'ont":"n'a"} aucun prix d'achat${S.lots.length?" : ni ticket, ni prix trouvé en ligne dans les magasins français":""} (${esc(S.produits.filter(p=>R[p.id].achatBt==null).map(p=>short(p.nom)).join(", "))}). Saisis le prix du ticket dans Stock.`]);
  if(relev.length)al.push(["",`<b>${relev.length} produit${relev.length>1?"s":""}</b> ${relev.length>1?"sont calculés":"est calculé"} avec un prix relevé en magasin en France, faute de ticket : ${esc(relev.map(p=>short(p.nom)).join(", "))}. Remplace-le par le vrai prix dès que tu retrouves le ticket.`]);
  S.envois.forEach(e=>{if(!e.paye||e.paye==="inconnu")al.push(["",`Envoi ${esc(e.transitaire)} n° ${esc(e.ref)} : paiement des ${E(num(e.montant))} non renseigné.`]);
-  if(e.produits&&e.produits.length===S.produits.length)al.push(["",`Envoi n° ${esc(e.ref)} : indique quels produits voyagent dedans. Pour l'instant, le transport est réparti sur tous les produits dont la quantité est connue.`])});
+  if(!e.produitsOk&&e.produits&&e.produits.length===S.produits.length)al.push(["",`Envoi n° ${esc(e.ref)} : indique quels produits voyagent dedans. Pour l'instant, le transport est réparti sur tous les produits dont la quantité est connue.`])});
  if(S.acheteur){const dt=new Date(S.acheteur.t);al.unshift(["ok",`Réponses de l'acheteur reçues le ${isNaN(dt)?"":dt.toLocaleDateString("fr-FR")} : ${S.acheteur.nb} produit${S.acheteur.nb>1?"s":""} mis à jour.${S.acheteur.n?` Son message : « ${esc(S.acheteur.n)} »`:""}`])}
  if(mq.length||sansPrix)al.push(["",`<button class="btn sm" data-ach>Envoyer le formulaire à l'acheteur</button>`]);
  if(!al.length)al.push(["ok","Rien à signaler."]);
@@ -793,7 +799,7 @@ function renderPrix(){
 let filtre="tous";
 function renderCarte(){
  const R=compute();
- const fl=[["tous","Tout"],["rouge","Rouges"],["blanc","Blancs"],["rose","Rosés"],["whisky","Whiskies"],["vermouth","Vermouths"]];
+ const fl=[["tous","Tout"],["rouge","Rouges"],["blanc","Blancs"],["rose","Rosés"],["whisky","Whiskies"],["vermouth","Vermouths"]].filter(f=>f[0]==="tous"||S.produits.some(p=>p.type===f[0]));
  const ps=S.produits.filter(p=>filtre==="tous"||p.type===filtre);
  document.getElementById("v-carte").innerHTML=`
  <h2 class="t"><em>La</em> carte</h2><p class="sub">Fiche de chaque boisson : profil, service, accords et argument de vente.</p>
@@ -829,6 +835,9 @@ function renderReglages(){
   <label>Répartir le transport<select id="s-al"><option value="litres"${st.alloc==="litres"?" selected":""}>Au litre</option><option value="bouteilles"${st.alloc==="bouteilles"?" selected":""}>À la bouteille</option></select></label>
   <p class="hint">1 € = 655,957 FCFA est la parité fixe garantie, confirmée par la BCEAO en octobre 2026. Le positionnement place le prix proposé à ce pourcentage du milieu de la fourchette observée en magasin à Abidjan. Frais : seul le transitaire est payé (340 € pour l'envoi Challenge Transit), sans douane ni autres frais, comme tu l'as indiqué le 21 décembre 2026. Le montant est réparti entre les produits de l'envoi.</p>
  </div><div class="row" style="margin-top:12px"><button class="btn pri" id="s-save">Enregistrer</button></div></div>
+ ${S.retires&&S.retires.produits.length?`<h3 class="s">Boissons mises de côté</h3>
+ <div class="card"><p class="muted" style="margin-top:0">Le point ne compte que les boissons vues sur les tickets de caisse. Ces ${S.retires.produits.length} boissons, sans ticket, sont gardées à part : ${esc(S.retires.produits.map(p=>short(p.nom)).join(", "))}.</p>
+ <div class="row"><button class="btn" id="d-remet">Les remettre dans le point</button></div></div>`:""}
  <h3 class="s">Formulaire de l'acheteur</h3>
  <div class="card"><p class="muted" style="margin-top:0">Envoie ce lien à la personne qui fait les achats. Elle remplit seulement les cartons, les prix payés et le transitaire, sans voir tes marges ni tes prix de vente. Quand elle valide, elle t'envoie un lien par WhatsApp : touche-le et l'appli se met à jour.</p>
  <div class="row"><button class="btn pri share" id="d-ach">${ICO_SHARE}Envoyer le formulaire</button></div>${S.acheteur?`<p class="hint">Dernières réponses reçues le ${new Date(S.acheteur.t).toLocaleDateString("fr-FR")}.</p>`:""}</div>
@@ -845,7 +854,7 @@ function renderReglages(){
  <div class="foot" style="margin-top:14px">Bouchon de Liège · Suivi des arrivages · version ${VERSION}<br>${esc(NOUVEAUTES)}</div>`;
  const g=id=>document.getElementById(id);
  g("s-save").onclick=()=>{Object.assign(S.settings,{taux:num(g("s-taux").value)||DEFAUTS.taux,marge:num(g("s-marge").value)??DEFAUTS.marge,remiseGros:num(g("s-rg").value)??DEFAUTS.remiseGros,arrondi:num(g("s-ar").value)||DEFAUTS.arrondi,position:num(g("s-pos").value)||DEFAUTS.position,alloc:g("s-al").value});save();toast("Réglages enregistrés")};
- g("d-share").onclick=()=>shareApp();g("d-ach").onclick=()=>shareAcheteur();
+ g("d-share").onclick=()=>shareApp();if(g("d-remet"))g("d-remet").onclick=()=>{if(!confirm("Remettre les boissons sans ticket dans le point ?"))return;const R0=S.retires;S.produits.push(...R0.produits);S.lots.push(...R0.lots);S.ventes.push(...R0.ventes);S.envois.forEach(e=>{e.produits=[...new Set([...(e.produits||[]),...R0.produits.map(p=>p.id)])]});S.retires=null;save();render();toast("Boissons remises dans le point")};g("d-ach").onclick=()=>shareAcheteur();
  g("d-exp").onclick=()=>dl(`bouchon-de-liege-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(S,null,1),"application/json");
  g("d-csv").onclick=()=>{const R=compute();const h=["Produit","Type","Millésime","Contenance (cl)","Bouteilles par carton","Bouteilles","En stock","Cartons en stock","Achat (€)","Transitaire (€)","Coût de revient (FCFA/bt)","Prix détail (FCFA/bt)","Prix gros (FCFA/bt)","Carton détail (FCFA)","Carton gros (FCFA)","Marge (FCFA/bt)"];
   const L=[h].concat(S.produits.map(p=>{const r=R[p.id];return[p.nom,TYPES[p.type],p.millesime||"",p.cl,p.parCarton||"",r.bt,r.restant,r.cartons??"",r.achatEur.toFixed(2),r.transportEur.toFixed(2),r.cout!=null?Math.round(r.cout):"",r.prixRetenu||"",r.grosRetenu||"",r.cartonDetail!=null?Math.round(r.cartonDetail):"",r.cartonGros!=null?Math.round(r.cartonGros):"",r.marge!=null?Math.round(r.marge):""]}));
