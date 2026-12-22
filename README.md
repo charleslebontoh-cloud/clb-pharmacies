@@ -91,3 +91,6 @@ Module d'écoute de Sourdine qui reconnaît la voix de Charles. Il crée une emp
 - Modèles libres qui tournent sur l'appareil via transformers.js 4.3.2 : `Xenova/wavlm-base-plus-sv` (empreinte), `onnx-community/whisper-base` ou `whisper-small` (transcription). Téléchargés une fois (environ 180 Mo, 350 Mo en qualité précise), puis gardés dans le cache du navigateur.
 - Aucun compte, aucune clé. Le son n'est jamais gardé ni envoyé : seuls l'empreinte (une suite de nombres), les réglages et la dernière écoute en texte restent dans le localStorage.
 - Sur iPhone, l'écran doit rester allumé et la page ouverte pendant l'écoute.
+
+## Éros (dossier `eros/`) — version 1.0.0
+Porte-parole IA de rencontre, transparent : profil de style d'écriture, conversations où chaque message de l'IA porte la mention « Assistant IA de Charles », récap par contact, entraînement où l'IA joue la femme avec note et conseils. L'appli tourne comme artefact Claude (IA via le compte Claude, données privées) ; `eros/index.html` redirige vers elle.
