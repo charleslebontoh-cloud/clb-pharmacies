@@ -1,7 +1,7 @@
 /* CREDERE · Académie du chargé d'affaires — logique principale.
    Progression stockée uniquement sur le téléphone (localStorage). */
 "use strict";
-const VERSION = "1.6.2";
+const VERSION = "1.6.3";
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = {get:(k,d)=>{try{const v=localStorage.getItem("cre-"+k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem("cre-"+k,JSON.stringify(v))}catch(e){}}};
@@ -25,6 +25,18 @@ document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{if(window.ARE
 $("av").onclick=()=>show("me");
 const R={};
 
+/* ---------- mise à jour automatique : recharge quand une nouvelle version est en ligne ---------- */
+async function checkUpdate(){
+ if(!window.fetch||!navigator.onLine)return;
+ try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});const v=(await r.json()).v;
+  if(!v||v===VERSION)return;
+  if(sessionStorage.getItem("cre-rl")===v)return;
+  if(document.querySelector("#opts")||document.querySelector(".sheet.on")){toast("Nouvelle version "+v+" : elle s'installera à la fin du test");return}
+  sessionStorage.setItem("cre-rl",v);
+  try{const g=await navigator.serviceWorker.getRegistration();if(g)await g.update()}catch(e){}
+  location.reload();
+ }catch(e){}
+}
 /* ---------- chargement ---------- */
 async function load(){
  $("sp-v").textContent="Version "+VERSION;
@@ -34,6 +46,7 @@ async function load(){
  C.mods.forEach(m=>m.quiz.forEach((q,k)=>QB.push(Object.assign({m:m.id,k,id:m.id+":"+k},q))));
  C.mods.forEach(m=>m.lessons.forEach((l,i)=>LZ.push({m:m.id,i})));
  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+ setTimeout(checkUpdate,4000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
  const u=new URLSearchParams(location.search);
  if(u.get("arene")){show("arena");if(typeof Arena!=="undefined")Arena.joinFromLink(u.get("arene").toUpperCase())}else show("home");
  if(!P.name) setTimeout(askName,1200);

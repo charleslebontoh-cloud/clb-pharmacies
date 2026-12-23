@@ -335,6 +335,7 @@ const Gate = (() => {
   $("s-home").innerHTML = `<h1 class="t">${P.name ? "Bonjour " + esc(P.name) : "Espace formateur"}</h1><div class="mu" style="margin:0 4px">Tu suis tes stagiaires et tu lances leurs tests de fin de module.</div>
   <div class="card hero" style="margin-top:12px"><div class="k">◆ ESPACE FORMATEUR</div><div class="big">${allTrainees().filter(x => !x.out).length} stagiaire(s) inscrit(s)</div><p>${t.length} promotion(s). ${al.length ? esc(al[0].t) : "Aucune alerte pour l'instant."}</p><button class="btn g w" style="margin-top:10px" onclick="show('test')">Suivre mes stagiaires</button></div>
   ${t.length ? `<h2>Mes promotions</h2><div class="card">${rows}</div>` : `<div class="card"><h3>Première étape</h3><div class="mu" style="font-size:13.5px">Crée ta promotion pour obtenir son code et son code QR.</div><button class="btn w" style="margin-top:10px" onclick="show('test')">Créer ma promotion</button></div>`}
+  ${allTrainees().filter(x => !x.out).length ? `<h2>Niveau de mes stagiaires</h2><div class="card">${allTrainees().filter(x => !x.out).map(({ s }) => `<div class="pl"><span>${esc(s.name)}</span><b style="text-align:right;font-weight:600;font-size:13px">${esc(lvTxt(s).replace(/^Niveau : /, ""))}</b></div>`).join("")}</div>` : ""}
   ${al.length ? `<h2>Dernières alertes</h2><div class="card">${al.slice(0, 5).map(a => `<div class="pl"><span>${a.big ? "🔔 " : ""}${esc(a.t)}</span></div>`).join("")}</div>` : ""}
   <h2>Outils du formateur</h2><div class="tiles">
    <button class="tile" onclick="show('arena')"><i>🏆</i><b>L'Arène</b><span>Compétition chronométrée en direct</span></button>
@@ -343,7 +344,9 @@ const Gate = (() => {
    <button class="tile" onclick="show('tools')"><i>🧮</i><b>Calculateurs</b><span>Échéancier, TEG, BFR, garanties</span></button></div>`;
  }
  function savePromo(p) { const t = tpromos().map(x => x.code === p.code ? p : x); LS.set("tpromos", t); }
+ function oldApp(s) { const a = String(s.v || "0").split(".").map(Number), b = "1.6.2".split(".").map(Number); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== b[i]) return (a[i] || 0) < b[i]; } return false; }
  function lvTxt(s) {
+  if ((!s.lv || !s.lv.l) && oldApp(s)) return "Appli pas à jour (version " + (s.v || "ancienne") + ") : le stagiaire doit fermer et rouvrir CREDERE";
   const v = s.lv; if (!v || !v.l) return "Test de niveau pas encore passé";
   return "Niveau : " + v.l + (v.sc != null ? " · " + fmt(v.sc, 1) + "/20" : "") + (v.at ? " le " + new Date(v.at).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : "");
  }
@@ -457,7 +460,7 @@ const Gate = (() => {
   <div class="card" style="margin-top:10px"><h3>${m.ic} ${esc(m.t)}</h3>${ts.map(s => `<div class="pl"><span>${esc(s.name)}<br><small class="mu">vu ${new Date(s.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span>${cell(p, s, mid)}</div>`).join("") || '<div class="mu">Personne pour l\'instant.</div>'}</div>
   ${launchBox}
   <h2>Vue d'ensemble</h2><div class="card">${ts.map(s => { const v = C.mods.filter(x => s.gate && s.gate[x.id] && s.gate[x.id].ok).length; return `<div class="pl"><span>${esc(s.name)}<br><small class="mu">${esc(lvTxt(s))}</small></span><b>${v}/${C.mods.length} modules validés</b></div>`; }).join("") || '<div class="mu">–</div>'}</div>
-  <h2>Tests de niveau</h2><div class="card">${ts.map(s => { const v = s.lv; return `<div class="pl"><span>${esc(s.name)}${v && v.r ? `<br><small class="mu">${v.r.map((x, i) => LV[i] + " " + Math.round(x * 100) + " %").join(" · ")}</small>` : ""}</span><b class="${v && v.l ? "" : "mu"}">${v && v.l ? esc(v.l) + (v.sc != null ? " · " + fmt(v.sc, 1) + "/20" : "") : "Pas encore passé"}</b></div>`; }).join("") || '<div class="mu">–</div>'}</div>
+  <h2>Tests de niveau</h2><div class="card">${ts.map(s => { const v = s.lv; return `<div class="pl"><span>${esc(s.name)}${v && v.r ? `<br><small class="mu">${v.r.map((x, i) => LV[i] + " " + Math.round(x * 100) + " %").join(" · ")}</small>` : ""}</span><b class="${v && v.l ? "" : "mu"}">${v && v.l ? esc(v.l) + (v.sc != null ? " · " + fmt(v.sc, 1) + "/20" : "") : oldApp(s) ? "Appli à mettre à jour" : "Pas encore passé"}</b></div>`; }).join("") || '<div class="mu">–</div>'}</div>
   <div class="row" style="margin-top:10px"><button class="btn l" onclick="Gate.results('${p.code}')">Partager les résultats</button><button class="btn l" onclick="Gate.manage('${p.code}')">Gérer les stagiaires</button></div>
 `;
   drawQR("qp", link);
@@ -625,6 +628,11 @@ const Gate = (() => {
     const ok = lvq.filter(x => x.ok).length;
     P.lvr = { l: P.level, sc: Math.round(ok / lvq.length * 200) / 10, ok, n: lvq.length, r: levelFrom(lvq).r.map(x => Math.round(x * 100) / 100), at: Date.now() };
     save(); pushStatus();
+    const p = promo(), box = document.createElement("div");
+    box.className = "note"; box.id = "lvsent"; box.style.marginTop = "10px";
+    if (!p) box.textContent = "Ton formateur ne voit pas encore ton niveau : rejoins ta promotion avec son code (Accueil, « Ma promotion »).";
+    else box.textContent = ready ? "✅ Ton niveau a été envoyé à ton formateur." : "Ton niveau partira vers ton formateur dès que tu seras connecté à internet.";
+    const h = $("s-test").querySelector(".card.hero") || $("s-test").querySelector("h1"); if (h) h.after(box);
    }
   };
   const _an = window.answer; window.answer = function (j) { if (QZ && QZ.kind === "gate") return gAnswer(j); return _an(j); };
