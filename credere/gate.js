@@ -73,7 +73,7 @@ const Gate = (() => {
  function status() {
   const p = promo(); if (!p) return null;
   const rd = {}; C.mods.forEach(m => { const n = nread(m.id); if (n) rd[m.id] = n; });
-  return { pid: p.pid, name: p.name, j: p.j, v: VERSION, rd, done: P.done, gate: P.gate, at: Date.now() };
+  return { pid: p.pid, name: p.name, j: p.j, v: VERSION, rd, done: P.done, gate: P.gate, lv: P.lvr || (P.level ? { l: P.level } : null), at: Date.now() };
  }
  let pushT = null;
  function pushStatus() {
@@ -268,6 +268,8 @@ const Gate = (() => {
  function alerts(code, prev, d) {
   const t = tpromos().find(x => x.code === code); if (!t || (t.out || []).includes(d.pid)) return;
   const newly = Object.keys(d.done || {}).filter(mid => !(prev && prev.done && prev.done[mid]));
+  const lv = d.lv, plv = prev && prev.lv;
+  if (lv && lv.at && (prev ? !(plv && plv.at === lv.at) : Date.now() - lv.at < 2 * 864e5)) notify(`${d.name} a fini le test de niveau : ${lv.l}${lv.sc != null ? " (" + fmt(lv.sc, 1) + "/20)" : ""}`);
   if (!prev && !newly.length) return;
   const ids = () => Object.keys(TP[code]).filter(pid => !(t.out || []).includes(pid));
   newly.forEach(mid => {
@@ -341,6 +343,10 @@ const Gate = (() => {
    <button class="tile" onclick="show('tools')"><i>🧮</i><b>Calculateurs</b><span>Échéancier, TEG, BFR, garanties</span></button></div>`;
  }
  function savePromo(p) { const t = tpromos().map(x => x.code === p.code ? p : x); LS.set("tpromos", t); }
+ function lvTxt(s) {
+  const v = s.lv; if (!v || !v.l) return "Test de niveau pas encore passé";
+  return "Niveau : " + v.l + (v.sc != null ? " · " + fmt(v.sc, 1) + "/20" : "") + (v.at ? " le " + new Date(v.at).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : "");
+ }
  function allTrainees() {
   const rows = [];
   tpromos().forEach(p => Object.values(TP[p.code] || LS.get("tp_" + p.code, {})).forEach(s => rows.push({ s, p, out: (p.out || []).includes(s.pid) })));
@@ -353,7 +359,7 @@ const Gate = (() => {
   return `<div class="card">${rows.map(({ s, p, out }) => {
    const v = C.mods.filter(m => s.gate && s.gate[m.id] && s.gate[m.id].ok).length, cm = C.mods.find(m => !(s.gate && s.gate[m.id] && s.gate[m.id].ok));
    const L = cm ? cm.lessons.length : 0, r = cm ? ((s.rd || {})[cm.id] || 0) : 0;
-   return `<div class="li" onclick="Gate.openPromo('${p.code}')" style="${out ? "opacity:.5" : ""}"><div class="ic">👤</div><div class="tx"><b>${esc(s.name)}${out ? " (retiré)" : ""}</b><span>${esc(p.title)} · inscrit le ${d(s.j || s.first)}<br>${v}/${C.mods.length} modules validés${cm ? ` · en cours : ${cm.ic} ${esc(cm.t)} (${r}/${L} leçons)` : " · parcours terminé"}</span></div></div>`;
+   return `<div class="li" onclick="Gate.openPromo('${p.code}')" style="${out ? "opacity:.5" : ""}"><div class="ic">👤</div><div class="tx"><b>${esc(s.name)}${out ? " (retiré)" : ""}</b><span>${esc(p.title)} · inscrit le ${d(s.j || s.first)}<br>${esc(lvTxt(s))}<br>${v}/${C.mods.length} modules validés${cm ? ` · en cours : ${cm.ic} ${esc(cm.t)} (${r}/${L} leçons)` : " · parcours terminé"}</span></div></div>`;
   }).join("")}</div>`;
  }
  function drawAdmin() {
@@ -450,7 +456,8 @@ const Gate = (() => {
   <label class="lb">Module suivi</label><select class="f" id="pm" onchange="Gate.focus(this.value)">${C.mods.map(x => `<option value="${x.id}" ${x.id === mid ? "selected" : ""}>${x.ic} ${esc(x.t)}</option>`).join("")}</select>
   <div class="card" style="margin-top:10px"><h3>${m.ic} ${esc(m.t)}</h3>${ts.map(s => `<div class="pl"><span>${esc(s.name)}<br><small class="mu">vu ${new Date(s.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span>${cell(p, s, mid)}</div>`).join("") || '<div class="mu">Personne pour l\'instant.</div>'}</div>
   ${launchBox}
-  <h2>Vue d'ensemble</h2><div class="card">${ts.map(s => { const v = C.mods.filter(x => s.gate && s.gate[x.id] && s.gate[x.id].ok).length; return `<div class="pl"><span>${esc(s.name)}</span><b>${v}/${C.mods.length} modules validés</b></div>`; }).join("") || '<div class="mu">–</div>'}</div>
+  <h2>Vue d'ensemble</h2><div class="card">${ts.map(s => { const v = C.mods.filter(x => s.gate && s.gate[x.id] && s.gate[x.id].ok).length; return `<div class="pl"><span>${esc(s.name)}<br><small class="mu">${esc(lvTxt(s))}</small></span><b>${v}/${C.mods.length} modules validés</b></div>`; }).join("") || '<div class="mu">–</div>'}</div>
+  <h2>Tests de niveau</h2><div class="card">${ts.map(s => { const v = s.lv; return `<div class="pl"><span>${esc(s.name)}${v && v.r ? `<br><small class="mu">${v.r.map((x, i) => LV[i] + " " + Math.round(x * 100) + " %").join(" · ")}</small>` : ""}</span><b class="${v && v.l ? "" : "mu"}">${v && v.l ? esc(v.l) + (v.sc != null ? " · " + fmt(v.sc, 1) + "/20" : "") : "Pas encore passé"}</b></div>`; }).join("") || '<div class="mu">–</div>'}</div>
   <div class="row" style="margin-top:10px"><button class="btn l" onclick="Gate.results('${p.code}')">Partager les résultats</button><button class="btn l" onclick="Gate.manage('${p.code}')">Gérer les stagiaires</button></div>
 `;
   drawQR("qp", link);
@@ -468,7 +475,7 @@ const Gate = (() => {
  }
  function results(code) {
   const p = tpromos().find(x => x.code === code), ts = trainees(p);
-  const lines = ts.map(s => s.name + " : " + C.mods.filter(m => resOf(p, s.pid, m.id) || (s.gate && s.gate[m.id] && s.gate[m.id].old)).map(m => { const r = resOf(p, s.pid, m.id) || s.gate[m.id]; return m.t + " " + fmt(r.sc, 1) + "/20" + (r.ok ? "" : " (non validé)"); }).join(" ; ")).join("\n");
+  const lines = ts.map(s => s.name + (s.lv && s.lv.l ? " (niveau " + s.lv.l + (s.lv.sc != null ? ", " + fmt(s.lv.sc, 1) + "/20" : "") + ")" : "") + " : " + C.mods.filter(m => resOf(p, s.pid, m.id) || (s.gate && s.gate[m.id] && s.gate[m.id].old)).map(m => { const r = resOf(p, s.pid, m.id) || s.gate[m.id]; return m.t + " " + fmt(r.sc, 1) + "/20" + (r.ok ? "" : " (non validé)"); }).join(" ; ")).join("\n");
   const t = `CREDERE · ${p.title}\nRésultats aux tests de fin de module, au ${new Date().toLocaleDateString("fr-FR")}\n\n${lines || "Aucun résultat"}`;
   out(t, "Résultats CREDERE", "Résultats copiés");
  }
@@ -610,7 +617,16 @@ const Gate = (() => {
   window.daily = function () { const z = LZ.filter(x => unlocked(x.m)), d = Math.floor(Date.now() / 864e5); return z[(d * 7) % z.length] || LZ[0]; };
   const _sq = window.startQuiz; window.startQuiz = function (o) { if (QZ) clearInterval(QZ.tm); return _sq(o); };
   const _eq = window.endQuiz;
-  window.endQuiz = function () { if (QZ && QZ.kind === "gate") { clearInterval(QZ.tm); submit(); return; } _eq(); };
+  window.endQuiz = function () {
+   if (QZ && QZ.kind === "gate") { clearInterval(QZ.tm); submit(); return; }
+   const lvq = QZ && QZ.level ? QZ.ans.slice() : null;
+   _eq();
+   if (lvq && lvq.length) {
+    const ok = lvq.filter(x => x.ok).length;
+    P.lvr = { l: P.level, sc: Math.round(ok / lvq.length * 200) / 10, ok, n: lvq.length, r: levelFrom(lvq).r.map(x => Math.round(x * 100) / 100), at: Date.now() };
+    save(); pushStatus();
+   }
+  };
   const _an = window.answer; window.answer = function (j) { if (QZ && QZ.kind === "gate") return gAnswer(j); return _an(j); };
   const _lr = R.learn;
   R.learn = () => {
