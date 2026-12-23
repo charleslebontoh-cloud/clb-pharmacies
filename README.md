@@ -54,10 +54,11 @@ Esquisses de maisons à partir de la surface, du terrain et des demandes (assist
 
 https://charleslebontoh-cloud.github.io/clb-pharmacies/archi/
 
-## CREDERE · Académie du chargé d'affaires (dossier `credere/`) — version 1.6.4
+## CREDERE · Académie du chargé d'affaires (dossier `credere/`) — version 1.7.0
 
 Appli de formation au métier de chargé d'affaires entreprise, à donner aux stagiaires : 12 modules (bases de la banque : compte, chèque, remise, virement, effets, carte ; métier, états financiers SYSCOHADA, dépouillement, analyse financière, types de crédit, adaptation du crédit, dossier, garanties AUS, réglementation BCEAO, suivi, recouvrement AUPSRVE 2023 et AUPCAP), 45 leçons, 128 questions sur 4 niveaux, une section « Monter un dossier » (11 étapes, check-list des pièces, modèle de note de crédit), test de niveau, examen chronométré, rattrapage ciblé sur les lacunes, leçon du jour, 5 cas pratiques fictifs corrigés, 2 dépouillements guidés, analyse de liasse et 6 calculateurs (amortissement, capacité d'emprunt, TEG et usure, BFR normatif, couverture des garanties, classement des créances).
 
+- **Version 1.7.0** : notes et niveaux des tests passés avant les mises à jour, retrouvés dans l'historique du téléphone ; fiche de chaque stagiaire avec toutes ses notes ; planning des leçons fixé par le formateur (date de début, rythme, week-ends), date limite sur chaque leçon, retards, rappel envoyé aux retardataires (dans l'appli et par message), rappels quotidiens et fichier agenda (.ics) avec alarmes à 8 h et 18 h ; emojis animés.
 - **Version 1.6.4** : suivi des stagiaires branché sur trois serveurs MQTT publics à la fois (HiveMQ, EMQX, Eclipse sur le port 443), doublons ignorés ; indicateur « Suivi en ligne ».
 - **Version 1.6.3** : mise à jour automatique dès qu'une nouvelle version est en ligne ; niveau des stagiaires sur l'accueil du formateur ; stagiaire à l'appli pas à jour signalé ; le stagiaire voit que son niveau est parti.
 - **Version 1.6.2** : le formateur reçoit le résultat du test de niveau de chaque stagiaire (niveau, note /20, taux par niveau), avec une alerte et une section « Tests de niveau » dans la promotion.

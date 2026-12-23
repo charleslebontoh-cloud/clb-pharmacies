@@ -74,7 +74,7 @@ const Gate = (() => {
  function subscribeAll(only) {
   const list = only ? [only] : clis.filter(c => c.ok);
   list.forEach(cl => {
-   const p = promo(); if (p) { cl.subscribe(ROOT + p.code + "/go", { qos: 1 }); cl.subscribe(ROOT + p.code + "/res/" + p.pid, { qos: 1 }); }
+   const p = promo(); if (p) { cl.subscribe(ROOT + p.code + "/go", { qos: 1 }); cl.subscribe(ROOT + p.code + "/res/" + p.pid, { qos: 1 }); cl.subscribe(ROOT + p.code + "/plan", { qos: 1 }); cl.subscribe(ROOT + p.code + "/nudge", { qos: 1 }); }
    if (admin()) tpromos().forEach(t => cl.subscribe(ROOT + t.code + "/st/+", { qos: 1 }));
   });
  }
@@ -89,7 +89,14 @@ const Gate = (() => {
  function status() {
   const p = promo(); if (!p) return null;
   const rd = {}; C.mods.forEach(m => { const n = nread(m.id); if (n) rd[m.id] = n; });
-  return { pid: p.pid, name: p.name, j: p.j, v: VERSION, rd, done: P.done, gate: P.gate, lv: P.lvr || (P.level ? { l: P.level } : null), at: Date.now() };
+  return { pid: p.pid, name: p.name, j: p.j, v: VERSION, rd, done: P.done, gate: P.gate, lv: lvInfo(), tests: (P.hist || []).slice(0, 25).map(h => ({ t: h.title, k: h.kind, sc: h.sc, ok: h.ok, n: h.n, d: h.d })), late: lateList().length, at: Date.now() };
+ }
+ /* niveau : le dernier test de niveau, même passé avant la 1.6.2 (note retrouvée dans l'historique du téléphone) */
+ function lvInfo() {
+  if (P.lvr) return P.lvr;
+  const h = (P.hist || []).find(x => x.kind === "niveau");
+  if (h) return { l: P.level || "Non calculé", sc: h.sc, ok: h.ok, n: h.n, at: Date.parse(h.d) || null, old: 1 };
+  return P.level ? { l: P.level } : null;
  }
  let pushT = null;
  function pushStatus() {
@@ -107,6 +114,8 @@ const Gate = (() => {
    }
    return;
   }
+  if (parts[1] === "plan") { const p = promo(); if (!p || p.code !== code) return; const old = JSON.stringify(LS.get("plan_" + code, null)); LS.set("plan_" + code, d.plan || null); if (old !== JSON.stringify(d.plan || null)) { if (d.plan) toast("📅 Ton formateur a fixé ton planning de leçons"); if (CUR === "home") R.home(); pushStatus(); } return; }
+  if (parts[1] === "nudge") { const p = promo(); if (!p || p.code !== code || !(d.pids || []).includes(p.pid) || LS.get("nudge_at", 0) >= d.at) return; LS.set("nudge_at", d.at); LS.set("nudge", d); remindNow("🔔 Rappel de ton formateur : " + (d.msg || "tu as des leçons en retard sur ton planning.")); if (CUR === "home") R.home(); return; }
   if (parts[1] === "res") { const p = promo(); if (!p || p.code !== code || parts[2] !== p.pid) return; gotResults(d.res || {}); return; }
   if (parts[1] === "st" && admin()) {
    const prev = (TP[code] || {})[d.pid];
@@ -129,6 +138,7 @@ const Gate = (() => {
   const nxt = admin() ? "" : (promo() ? " Ton formateur est prévenu : il lancera le test quand toute la promotion aura terminé." : " Rejoins ta promotion (accueil) pour que ton formateur puisse lancer le test.");
   sheet(`<h3>🎓 Cours terminé</h3><p>Tu as lu et vérifié toutes les leçons de « ${esc(mod(mid).t)} ».${nxt}</p><button class="btn w" onclick="unsheet()">D'accord</button>`);
   if (typeof confetti === "function") confetti();
+  burst(["🎓", "🎉", "✨", "🚀", "💪"]);
  }
  function start(mid, via) {
   const m = mod(mid), g = GO[mid];
@@ -253,6 +263,7 @@ const Gate = (() => {
   });
   if (!got) return;
   save(); pushStatus();
+  if (P.gate[got] && P.gate[got].ok) burst(["🏆", "🎉", "🥳", "✨", "🚀"], 18);
   const g = P.gate[got], m = mod(got), nx = C.mods[idx(got) + 1];
   sheet(`<h3>📬 Ta copie corrigée est arrivée</h3><p><b>${esc(m.t)}</b> : <b class="${g.ok ? "ok" : "ko"}">${fmt(g.sc, 1)}/20</b></p>
    <p class="mu">${g.ok ? (nx ? `Module validé. « ${esc(nx.t)} » est ouvert.` : "Module validé.") : `Il fallait ${PASS}/20. L'appli t'a préparé une formation de rattrapage sur tes erreurs, puis un test que tu passes seul.`}</p>
@@ -286,7 +297,7 @@ const Gate = (() => {
   const t = tpromos().find(x => x.code === code); if (!t || (t.out || []).includes(d.pid)) return;
   const newly = Object.keys(d.done || {}).filter(mid => !(prev && prev.done && prev.done[mid]));
   const lv = d.lv, plv = prev && prev.lv;
-  if (lv && lv.at && (prev ? !(plv && plv.at === lv.at) : Date.now() - lv.at < 2 * 864e5)) notify(`${d.name} a fini le test de niveau : ${lv.l}${lv.sc != null ? " (" + fmt(lv.sc, 1) + "/20)" : ""}`);
+  if (lv && lv.at && (prev ? !(plv && plv.at === lv.at && plv.sc === lv.sc) : Date.now() - lv.at < 2 * 864e5)) notify(lv.old ? `${d.name} : niveau ${lv.l}${lv.sc != null ? " (" + fmt(lv.sc, 1) + "/20)" : ""}, test passé le ${new Date(lv.at).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}` : `${d.name} a fini le test de niveau : ${lv.l}${lv.sc != null ? " (" + fmt(lv.sc, 1) + "/20)" : ""}`);
   if (!prev && !newly.length) return;
   const ids = () => Object.keys(TP[code]).filter(pid => !(t.out || []).includes(pid));
   newly.forEach(mid => {
@@ -476,7 +487,8 @@ const Gate = (() => {
   <label class="lb">Module suivi</label><select class="f" id="pm" onchange="Gate.focus(this.value)">${C.mods.map(x => `<option value="${x.id}" ${x.id === mid ? "selected" : ""}>${x.ic} ${esc(x.t)}</option>`).join("")}</select>
   <div class="card" style="margin-top:10px"><h3>${m.ic} ${esc(m.t)}</h3>${ts.map(s => `<div class="pl"><span>${esc(s.name)}<br><small class="mu">vu ${new Date(s.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span>${cell(p, s, mid)}</div>`).join("") || '<div class="mu">Personne pour l\'instant.</div>'}</div>
   ${launchBox}
-  <h2>Vue d'ensemble</h2><div class="card">${ts.map(s => { const v = C.mods.filter(x => s.gate && s.gate[x.id] && s.gate[x.id].ok).length; return `<div class="pl"><span>${esc(s.name)}<br><small class="mu">${esc(lvTxt(s))}</small></span><b>${v}/${C.mods.length} modules validés</b></div>`; }).join("") || '<div class="mu">–</div>'}</div>
+  ${planCard(p, ts)}
+  <h2>Vue d'ensemble</h2><div class="mu" style="margin:0 4px 6px;font-size:12.5px">Touche un stagiaire pour voir toutes ses notes.</div><div class="card">${ts.map(s => { const v = C.mods.filter(x => s.gate && s.gate[x.id] && s.gate[x.id].ok).length; return `<div class="pl" style="cursor:pointer" onclick="Gate.tInfo('${p.code}','${s.pid}')"><span>👤 ${esc(s.name)}<br><small class="mu">${esc(lvTxt(s))}</small></span><b>${v}/${C.mods.length} modules validés</b></div>`; }).join("") || '<div class="mu">–</div>'}</div>
   <h2>Tests de niveau</h2><div class="card">${ts.map(s => { const v = s.lv; return `<div class="pl"><span>${esc(s.name)}${v && v.r ? `<br><small class="mu">${v.r.map((x, i) => LV[i] + " " + Math.round(x * 100) + " %").join(" · ")}</small>` : ""}</span><b class="${v && v.l ? "" : "mu"}">${v && v.l ? esc(v.l) + (v.sc != null ? " · " + fmt(v.sc, 1) + "/20" : "") : oldApp(s) ? "Appli à mettre à jour" : "Pas encore passé"}</b></div>`; }).join("") || '<div class="mu">–</div>'}</div>
   <div class="row" style="margin-top:10px"><button class="btn l" onclick="Gate.results('${p.code}')">Partager les résultats</button><button class="btn l" onclick="Gate.manage('${p.code}')">Gérer les stagiaires</button></div>
 `;
@@ -513,6 +525,127 @@ const Gate = (() => {
   p.out = p.out.includes(pid) ? p.out.filter(x => x !== pid) : p.out.concat(pid); savePromo(p); manage(code); drawPromo();
  }
 
+
+ /* ---------- 1.7.0 : planning des leçons, rappels, notes des stagiaires ---------- */
+ const RYTHMES = [[0.5, "2 leçons par jour"], [1, "1 leçon par jour"], [2, "1 leçon tous les 2 jours"], [3, "1 leçon tous les 3 jours"]];
+ const isWE = d => d.getUTCDay() === 0 || d.getUTCDay() === 6;
+ function dueOf(pl, k) {
+  const d = new Date(pl.start + "T00:00:00Z");
+  while (pl.we && isWE(d)) d.setUTCDate(d.getUTCDate() + 1);
+  let n = Math.ceil((k + 1) * pl.dpl) - 1;
+  while (n > 0) { d.setUTCDate(d.getUTCDate() + 1); if (pl.we && isWE(d)) continue; n--; }
+  return d.toISOString().slice(0, 10);
+ }
+ const dfr = k => new Date(k + "T12:00:00Z").toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" });
+ const myPlan = () => { const p = promo(); return p ? LS.get("plan_" + p.code, null) : null; };
+ const gk = (mid, i) => LZ.findIndex(x => x.m === mid && x.i === i);
+ function lateList() {
+  const pl = myPlan(); if (!pl || admin()) return [];
+  const t = dayKey();
+  return LZ.map((x, k) => ({ x, k })).filter(({ x, k }) => unlocked(x.m) && !P.read[x.m + ":" + x.i] && dueOf(pl, k) < t).map(({ x, k }) => ({ m: x.m, i: x.i, due: dueOf(pl, k) }));
+ }
+ function nextDue() {
+  const pl = myPlan(); if (!pl) return null;
+  const k = LZ.findIndex(x => unlocked(x.m) && !P.read[x.m + ":" + x.i]); if (k < 0) return null;
+  return { m: LZ[k].m, i: LZ[k].i, due: dueOf(pl, k) };
+ }
+ function planBox() {
+  const pl = myPlan(); if (!pl) return "";
+  const late = lateList(), nx = nextDue(), nd = LS.get("nudge", null), t = dayKey();
+  let h = "";
+  if (late.length) h += `<div class="warnbox">⏰ ${late.length} leçon${late.length > 1 ? "s" : ""} en retard sur ton planning, la plus ancienne était à finir le ${dfr(late[0].due)}.</div>`;
+  else if (nx) h += `<div class="note">📅 Prochaine leçon : « ${esc(mod(nx.m).lessons[nx.i].t)} », à finir ${nx.due === t ? "aujourd'hui" : "avant le " + dfr(nx.due)}.</div>`;
+  else h += `<div class="note">✅ Tu es à jour sur ton planning.</div>`;
+  if (nd && Date.now() - nd.at < 3 * 864e5) h += `<div class="mu" style="font-size:12.5px;margin-top:6px">🔔 Rappel de ton formateur le ${new Date(nd.at).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}</div>`;
+  const nb = window.Notification && Notification.permission === "default";
+  return `<div style="margin-top:10px">${h}<div class="sh">${nb ? `<button class="btn l" onclick="Gate.askNotif()">🔔 Activer les rappels</button>` : ""}<button class="btn l" onclick="Gate.ics()">📆 Rappels dans mon agenda</button></div></div>`;
+ }
+ function remindNow(msg) {
+  toast(msg);
+  try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+  try { if (window.Notification && Notification.permission === "granted" && navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r => r && r.showNotification("CREDERE", { body: msg, icon: "icon-192.png", tag: "rappel" })); } catch (e) {}
+ }
+ function dailyRemind() {
+  if (admin() || !promo() || !myPlan()) return;
+  const key = "rem_" + dayKey(); if (LS.get(key, 0)) return;
+  const late = lateList(), nx = nextDue(); let m = "";
+  if (late.length) m = `⏰ Tu as ${late.length} leçon${late.length > 1 ? "s" : ""} en retard sur ton planning CREDERE.`;
+  else if (nx && nx.due === dayKey()) m = `📅 Aujourd'hui : « ${mod(nx.m).lessons[nx.i].t} » à finir.`;
+  if (!m) return;
+  LS.set(key, 1); remindNow(m);
+ }
+ function ics() {
+  const pl = myPlan(); if (!pl) { toast("Ton formateur n'a pas encore fixé de planning"); return; }
+  const t = dayKey(), by = {};
+  LZ.forEach((x, k) => { if (P.read[x.m + ":" + x.i]) return; const d = dueOf(pl, k); if (d < t) return; (by[d] = by[d] || []).push(mod(x.m).lessons[x.i].t); });
+  const days = Object.keys(by).sort().slice(0, 90); if (!days.length) { toast("Aucune leçon à venir"); return; }
+  const z = s => s.replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
+  const st = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const ev = days.map(d => { const a = d.replace(/-/g, ""), e = new Date(d + "T00:00:00Z"); e.setUTCDate(e.getUTCDate() + 1); const b = e.toISOString().slice(0, 10).replace(/-/g, "");
+   return ["BEGIN:VEVENT", "UID:credere-" + promo().code + "-" + a + "@credere", "DTSTAMP:" + st, "DTSTART;VALUE=DATE:" + a, "DTEND;VALUE=DATE:" + b, "SUMMARY:" + z("📚 CREDERE : " + by[d].length + " leçon" + (by[d].length > 1 ? "s" : "") + " à finir"), "DESCRIPTION:" + z(by[d].join("\n")),
+    "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + z("CREDERE : " + by[d][0]), "TRIGGER:PT8H", "END:VALARM", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + z("CREDERE : as-tu fini ta leçon ?"), "TRIGGER:PT18H", "END:VALARM", "END:VEVENT"].join("\r\n"); });
+  const txt = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CREDERE//Planning//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"].concat(ev, ["END:VCALENDAR"]).join("\r\n");
+  const blob = new Blob([txt], { type: "text/calendar" });
+  try { const f = new File([blob], "credere-planning.ics", { type: "text/calendar" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: "Planning CREDERE" }).catch(() => {}); return; } } catch (e) {}
+  if (!URL.createObjectURL) { toast("Ce téléphone ne permet pas d'ajouter les rappels"); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "credere-planning.ics"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  toast("Ouvre le fichier pour ajouter les rappels à ton agenda");
+ }
+ /* côté formateur */
+ function planCard(p, ts) {
+  const pl = p.plan, t = dayKey();
+  if (!pl || VIEW.editPlan) return `<h2>📅 Planning des leçons</h2><div class="card"><div class="mu" style="font-size:13.5px">Fixe une date de début et un rythme : chaque leçon reçoit une date limite, tes stagiaires sont relancés quand ils sont en retard.</div>
+   <label class="lb">Date de début</label><input type="date" class="f" id="pls" value="${pl ? pl.start : t}">
+   <label class="lb">Rythme</label><select class="f" id="plr">${RYTHMES.map(r => `<option value="${r[0]}" ${(pl ? pl.dpl : 1) === r[0] ? "selected" : ""}>${r[1]}</option>`).join("")}</select>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="plw" ${!pl || pl.we ? "checked" : ""}> Pas de leçon le samedi et le dimanche</label>
+   <button class="btn g w" style="margin-top:10px" onclick="Gate.setPlan('${p.code}')">${pl ? "Enregistrer le planning" : "Fixer le planning"}</button></div>`;
+  const late = ts.filter(s => s.late > 0), old = ts.filter(s => s.late == null);
+  return `<h2>📅 Planning des leçons</h2><div class="card">
+   <div class="pl"><span>Début</span><b>${dfr(pl.start)}</b></div><div class="pl"><span>Rythme</span><b>${(RYTHMES.find(r => r[0] === pl.dpl) || [0, ""])[1]}${pl.we ? ", hors week-end" : ""}</b></div><div class="pl"><span>Fin prévue</span><b>${dfr(dueOf(pl, LZ.length - 1))}</b></div>
+   ${late.length ? `<div class="warnbox" style="margin-top:8px">⏰ En retard : ${late.map(s => esc(s.name) + " (" + s.late + ")").join(", ")}</div><button class="btn g w" style="margin-top:8px" onclick="Gate.nudge('${p.code}')">🔔 Relancer les retardataires</button>` : `<div class="note" style="margin-top:8px">✅ Aucun stagiaire en retard pour l'instant.</div>`}
+   ${old.length ? `<div class="mu" style="font-size:12.5px;margin-top:6px">${old.map(s => esc(s.name)).join(", ")} : appli pas encore à jour, le retard s'affichera après sa mise à jour.</div>` : ""}
+   <button class="btn l w" style="margin-top:8px" onclick="Gate.editPlan()">Modifier le planning</button></div>`;
+ }
+ function setPlan(code) {
+  const p = tpromos().find(x => x.code === code); if (!p) return;
+  const start = $("pls").value || dayKey(), dpl = +$("plr").value || 1, we = $("plw").checked;
+  p.plan = { start, dpl, we, at: Date.now() }; savePromo(p); VIEW.editPlan = false;
+  const send = () => hub.publish(ROOT + code + "/plan", JSON.stringify({ plan: p.plan, at: Date.now() }), { qos: 1, retain: true });
+  ensure().then(h => { if (ready) send(); else h.once("connect", send); toast("📅 Planning envoyé à tes stagiaires"); }).catch(() => toast("Pas de connexion : réessaie"));
+  drawPromo();
+ }
+ function nudge(code) {
+  const p = tpromos().find(x => x.code === code); if (!p) return;
+  const late = trainees(p).filter(s => s.late > 0); if (!late.length) { toast("Personne n'est en retard"); return; }
+  const msg = "tu as des leçons en retard sur ton planning, rattrape-les dès aujourd'hui.";
+  const send = () => hub.publish(ROOT + code + "/nudge", JSON.stringify({ pids: late.map(s => s.pid), msg, at: Date.now() }), { qos: 1, retain: true });
+  ensure().then(h => { if (ready) send(); else h.once("connect", send); }).catch(() => {});
+  out(`📚 Rappel CREDERE · ${p.title}\n\n${late.map(s => "⏰ " + s.name + " : " + s.late + " leçon" + (s.late > 1 ? "s" : "") + " en retard").join("\n")}\n\nOuvrez CREDERE aujourd'hui pour rattraper votre planning.`, "Rappel CREDERE", "Rappel copié");
+  toast("🔔 Rappel envoyé dans l'appli de " + late.length + " stagiaire(s)");
+ }
+ function tInfo(code, pid) {
+  const s = (TP[code] || {})[pid]; if (!s) return;
+  const d = x => x ? new Date(x).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "";
+  const tests = (s.tests || []).filter(x => x.k !== "gate");
+  sheet(`<h3>👤 ${esc(s.name)}</h3><div class="pl"><span>🎯 Niveau</span><b>${esc(s.lv && s.lv.l ? s.lv.l + (s.lv.sc != null ? " · " + fmt(s.lv.sc, 1) + "/20" : "") : "pas encore évalué")}</b></div>
+   ${s.late != null ? `<div class="pl"><span>📅 Planning</span><b>${s.late ? "⏰ " + s.late + " leçon(s) en retard" : "✅ à jour"}</b></div>` : ""}
+   <h4 style="margin:12px 0 4px">📝 Ses tests</h4>${tests.length ? tests.map(x => `<div class="pl"><span>${esc(x.t)}<br><small class="mu">${d(x.d)}</small></span><b class="${x.sc >= 14 ? "ok" : x.sc >= 10 ? "gold" : "ko"}">${fmt(x.sc, 1)}/20</b></div>`).join("") : `<div class="mu" style="font-size:13px">${s.tests ? "Aucun test pour l'instant." : "Son appli n'est pas encore à jour : ses notes s'afficheront dès qu'il ouvrira CREDERE."}</div>`}
+   <button class="btn l w" style="margin-top:10px" onclick="unsheet()">Fermer</button>`);
+ }
+ /* emojis animés */
+ function burst(list, n) {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const N = n || 14, W = innerWidth, H = innerHeight;
+  for (let i = 0; i < N; i++) {
+   const e = document.createElement("span"); e.className = "emo-burst"; e.textContent = list[i % list.length];
+   e.style.left = (W / 2 - 15) + "px"; e.style.top = (H * 0.6) + "px";
+   e.style.setProperty("--dx", Math.round((Math.random() - 0.5) * W * 0.9) + "px");
+   e.style.setProperty("--dy", Math.round(-H * (0.25 + Math.random() * 0.45)) + "px");
+   e.style.setProperty("--r", Math.round((Math.random() - 0.5) * 120) + "deg");
+   e.style.animationDelay = (i * 25) + "ms";
+   document.body.appendChild(e); setTimeout(() => e.remove(), 1900);
+  }
+ }
 
  /* ---------- boutons Retour et Avancer ---------- */
  let H = [], HI = -1, REPLAY = false;
@@ -628,8 +761,10 @@ const Gate = (() => {
    _ol(id, i, d);
    const Ls = mod(id).lessons[i], lc = $("lsn");
    if (Ls && Ls.d && lc) { const dc = document.createElement("div"); dc.className = "card lesson deep"; dc.id = "ldp"; dc.innerHTML = `<h3>📖 Pour bien comprendre</h3>${Ls.d}`; lc.parentNode.insertBefore(dc, lc.nextSibling); if (typeof linkTerms === "function") linkTerms(dc); }
+   const pl = myPlan();
+   if (Ls && lc && pl && !admin()) { const k = gk(id, i), du = dueOf(pl, k), t = dayKey(), rd = P.read[id + ":" + i]; const b = document.createElement("div"); b.className = rd ? "note" : du < t ? "warnbox" : "note"; b.id = "ldue"; b.style.margin = "0 0 10px"; b.textContent = rd ? "✅ Leçon faite" : du < t ? "⏰ En retard : à finir avant le " + dfr(du) : du === t ? "📅 À finir aujourd'hui" : "📅 À finir avant le " + dfr(du); lc.parentNode.insertBefore(b, lc); }
    if (Ls && Ls.pre && lc) { const b = document.createElement("div"); b.className = "card pre"; b.innerHTML = `<b>📌 Mots utiles pour cette leçon</b><div class="mu" style="font-size:12.5px;margin-bottom:4px">Ils seront détaillés plus loin dans le parcours.</div>${Ls.pre.map(g => `<div style="font-size:13.5px;margin-top:5px"><b>${esc(g[0])}</b> : ${esc(g[1])}</div>`).join("")}`; lc.parentNode.insertBefore(b, lc); }
-   document.querySelectorAll("#lc .opt").forEach(b => b.addEventListener("click", () => afterRead(id)));
+   document.querySelectorAll("#lc .opt").forEach(b => b.addEventListener("click", () => { afterRead(id); setTimeout(() => { if (b.classList.contains("ok")) burst(["✅", "✨", "👏", "💡"], 7); }, 60); }));
   };
   const _st = window.showTerm;
   window.showTerm = function (t) { _st(t); const f = C.fiches && C.fiches[t]; if (f && $("sheet").classList.contains("on")) { const b = document.createElement("div"); b.className = "fiche"; b.innerHTML = `<h4 style="margin:12px 0 4px;color:var(--nv)">La fiche complète</h4><div style="font-size:14px;line-height:1.55;max-height:46vh;overflow-y:auto">${f}</div>`; const h = $("sheetc").querySelector("h1"); h.parentNode.insertBefore(b, h.nextSibling.nextSibling); } };
@@ -639,12 +774,13 @@ const Gate = (() => {
   const _eq = window.endQuiz;
   window.endQuiz = function () {
    if (QZ && QZ.kind === "gate") { clearInterval(QZ.tm); submit(); return; }
-   const lvq = QZ && QZ.level ? QZ.ans.slice() : null;
+   const lvq = QZ && QZ.level ? QZ.ans.slice() : null, all = QZ ? QZ.ans.slice() : [];
    _eq();
+   if (!lvq && all.length && all.filter(x => x.ok).length / all.length >= 0.7) burst(["🔥", "💯", "🎉", "✨", "🏅"]);
    if (lvq && lvq.length) {
     const ok = lvq.filter(x => x.ok).length;
     P.lvr = { l: P.level, sc: Math.round(ok / lvq.length * 200) / 10, ok, n: lvq.length, r: levelFrom(lvq).r.map(x => Math.round(x * 100) / 100), at: Date.now() };
-    save(); pushStatus();
+    save(); pushStatus(); burst(["🎯", "🎉", "✨", "🏆", "🚀"]);
     const p = promo(), box = document.createElement("div");
     box.className = "note"; box.id = "lvsent"; box.style.marginTop = "10px";
     if (!p) box.textContent = "Ton formateur ne voit pas encore ton niveau : rejoins ta promotion avec son code (Accueil, « Ma promotion »).";
@@ -680,7 +816,7 @@ const Gate = (() => {
    } else {
     const g = GO[cm.id], ready = complete(cm.id) && g && !P.tries[g.id] && !passed(cm.id);
     box.innerHTML = `<div class="card ${ready ? "hero" : ""}"><div class="k" style="font:700 11px system-ui;letter-spacing:.08em;opacity:.8">◆ MON PARCOURS · PROMOTION ${esc(p.code)}</div>${cnxHtml(ready ? "color:#fff" : "")}<h3 style="margin-top:6px">${cm.ic} ${esc(cm.t)}</h3>
-     <div class="mu" style="${ready ? "color:#fff" : ""}">${passed(cm.id) ? "Parcours terminé." : ready ? "Ton formateur a lancé le test." : gstate(cm.id) === "sub" ? "Copie rendue : ton formateur t'enverra ta note et la correction." : gstate(cm.id) === "ko" ? `Note reçue : ${fmt(P.gate[cm.id].sc, 1)}/20. Ta formation de rattrapage t'attend, puis un test que tu passes seul.` : complete(cm.id) ? "Cours terminé : ton formateur lancera le test quand toute la promotion aura fini." : nread(cm.id) + "/" + cm.lessons.length + " leçons lues et vérifiées."}</div>
+     <div class="mu" style="${ready ? "color:#fff" : ""}">${passed(cm.id) ? "Parcours terminé." : ready ? "Ton formateur a lancé le test." : gstate(cm.id) === "sub" ? "Copie rendue : ton formateur t'enverra ta note et la correction." : gstate(cm.id) === "ko" ? `Note reçue : ${fmt(P.gate[cm.id].sc, 1)}/20. Ta formation de rattrapage t'attend, puis un test que tu passes seul.` : complete(cm.id) ? "Cours terminé : ton formateur lancera le test quand toute la promotion aura fini." : nread(cm.id) + "/" + cm.lessons.length + " leçons lues et vérifiées."}</div>${planBox()}
      <button class="btn ${ready ? "g" : ""} w" style="margin-top:10px" onclick="${ready ? `Gate.start('${cm.id}')` : gstate(cm.id) === "ko" ? `Gate.remed('${cm.id}')` : `openModule('${cm.id}')`}">${ready ? "Commencer le test" : gstate(cm.id) === "ko" ? "Ma formation de rattrapage" : "Continuer le cours"}</button></div>`;
    }
    const s = $("s-home"), first = s.querySelector(".card");
@@ -701,10 +837,13 @@ const Gate = (() => {
   const u = new URLSearchParams(location.search);
   if (u.get("promo") && !admin()) setTimeout(() => joinSheet(u.get("promo").toUpperCase()), 1800);
   adminNav(); connectFor(); setTimeout(navHist, 0);
+  setTimeout(() => { dailyRemind(); pushStatus(); }, 5000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") dailyRemind(); });
+  const _sh = window.show; window.show = function (s) { _sh.apply(this, arguments); if (s === "home") { const h = document.querySelector("#s-home h1"); if (h && /^Bonjour/.test(h.textContent) && !h.querySelector(".wave")) h.insertAdjacentHTML("beforeend", ' <span class="wave">👋</span>'); } };
   if (CUR === "home") R.home(); else if (CUR === "test" && admin() && !document.querySelector("#s-test #opts")) drawAdmin();
  }
  const w = setInterval(() => { if (C && QB.length) { clearInterval(w); hook(); } }, 60);
 
- return { start, testEntry, useRescue, joinSheet, join, activate, deactivate, admin: drawAdmin, createPromo, openPromo, focus: mid => { VIEW.mid = mid; drawPromo(); }, launch, results, share, manage, toggleOut, askNotif, native, copy, myCopy, tCopy, sendCopies, remed, remSeen, remTest, install, qrSheet, _inst: () => ({ DEFER: !!DEFER, android: isAndroid, can: canInstall() }),
+ return { start, testEntry, useRescue, joinSheet, join, activate, deactivate, admin: drawAdmin, createPromo, openPromo, focus: mid => { VIEW.mid = mid; drawPromo(); }, launch, results, share, manage, toggleOut, askNotif, native, copy, myCopy, tCopy, sendCopies, remed, remSeen, remTest, install, qrSheet, setPlan, nudge, ics, tInfo, burst, editPlan: () => { VIEW.editPlan = true; drawPromo(); }, _late: () => lateList(), _due: dueOf, _plan: () => myPlan(), _lv: () => lvInfo(), _inst: () => ({ DEFER: !!DEFER, android: isAndroid, can: canInstall() }),
   back, fwd, _h: () => ({ H, HI }), _s: () => ({ GO, TP, ready, admin: admin(), promo: promo() }), _rescue: rescue, _unlocked: unlocked, _push: pushStatus };
 })();
