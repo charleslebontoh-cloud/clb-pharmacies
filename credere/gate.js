@@ -839,7 +839,9 @@ const Gate = (() => {
   adminNav(); connectFor(); setTimeout(navHist, 0);
   setTimeout(() => { dailyRemind(); pushStatus(); }, 5000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") dailyRemind(); });
-  const _sh = window.show; window.show = function (s) { _sh.apply(this, arguments); if (s === "home") { const h = document.querySelector("#s-home h1"); if (h && /^Bonjour/.test(h.textContent) && !h.querySelector(".wave")) h.insertAdjacentHTML("beforeend", ' <span class="wave">👋</span>'); } };
+  const wave = () => { const h = document.querySelector("#s-home h1"); if (h && /^Bonjour/.test(h.textContent) && !h.querySelector(".wave")) h.insertAdjacentHTML("beforeend", ' <span class="wave">👋</span>'); };
+  const _rh = R.home; R.home = function () { const r = _rh.apply(this, arguments); wave(); return r; };
+  const _sh = window.show; window.show = function (s) { _sh.apply(this, arguments); if (s === "home") wave(); };
   if (CUR === "home") R.home(); else if (CUR === "test" && admin() && !document.querySelector("#s-test #opts")) drawAdmin();
  }
  const w = setInterval(() => { if (C && QB.length) { clearInterval(w); hook(); } }, 60);
