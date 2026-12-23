@@ -1,4 +1,4 @@
-const C="credere-v1.6.3";
+const C="credere-v1.6.4";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","app.js","dyn.js","arene.js","gate.js","lib/qrcode.js","data/content.json","manifest.json","icon-192.png","icon-maskable-512.png","logo.jpg"]).catch(()=>{})))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("credere-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;

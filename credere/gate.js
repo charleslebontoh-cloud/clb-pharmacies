@@ -7,13 +7,13 @@
    (leçons lues, notes aux tests). Jamais de donnée de client. */
 "use strict";
 const Gate = (() => {
- const BROKERS = window.CREDERE_BROKERS || ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"];
+ const BROKERS = window.CREDERE_BROKERS || ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt"];
  const KEY_H = "3cf11a08902f29bee850488e32f13f13cea850869335bbd190a5c88b32582680";
  const SALT = "credere-secours-v1";
  const PASS = 14, NQ = 10, QSEC = 45;
  const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ";
  const ROOT = "credere/v1/p/";
- let cli = null, cliB = -1, ready = false;
+ let clis = [], started = false, ready = false, waiters = [];
  let TP = {}; // statuts reçus par le formateur : TP[code][pid] = statut
  let GO = LS.get("go", {}); // lancements reçus par le stagiaire : {mid:{id,at}}
  const rid = () => Math.random().toString(36).slice(2, 10);
@@ -46,21 +46,37 @@ const Gate = (() => {
  function loadLib() {
   return new Promise((res, rej) => { if (window.mqtt) return res(); const s = document.createElement("script"); s.src = "lib/mqtt.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
  }
- async function ensure(bi) {
-  if (cli && cliB === bi) return cli;
-  if (cli) { try { cli.end(true); } catch (e) {} cli = null; }
-  await loadLib();
-  cliB = bi; ready = false;
-  cli = mqtt.connect(BROKERS[bi], { clientId: "creg_" + rid(), keepalive: 30, clean: true, reconnectPeriod: 3000, connectTimeout: 8000, timerVariant: "native" });
-  cli.on("connect", () => { ready = true; subscribeAll(); pushStatus(); });
-  cli.on("close", () => { ready = false; });
-  cli.on("message", (tp, msg) => { let d; try { d = JSON.parse(msg.toString()); } catch (e) { return; } onMsg(tp, d); });
-  return cli;
+ /* 1.6.4 : connexion simultanée à tous les serveurs ; chaque message part sur chacun, les doublons sont ignorés.
+    Si un serveur est coupé ou bloqué par le réseau (wifi d'entreprise), les autres prennent le relais. */
+ const hub = {
+  publish(t, m, o) { clis.forEach(c => { try { c.publish(t, m, o); } catch (e) {} }); },
+  once(ev, f) { if (ready) f(); else waiters.push(f); }
+ };
+ const cnxHtml = (st) => `<div class="cnx mu" style="font-size:12.5px;margin-top:6px;${st || ""}">${clis.some(c => c.ok) ? "🟢 Suivi en ligne" : "⏳ Connexion au suivi…"}</div>`;
+ function setConn() {
+  const n = clis.filter(c => c.ok).length;
+  document.querySelectorAll(".cnx").forEach(e => { e.textContent = n ? "🟢 Suivi en ligne" : "🔴 Suivi hors ligne : vérifie internet, ou change de réseau"; });
  }
- function subscribeAll() {
-  if (!cli) return;
-  const p = promo(); if (p) { cli.subscribe(ROOT + p.code + "/go", { qos: 1 }); cli.subscribe(ROOT + p.code + "/res/" + p.pid, { qos: 1 }); }
-  if (admin()) tpromos().forEach(t => { if (+t.code.slice(-1) - 1 === cliB) cli.subscribe(ROOT + t.code + "/st/+", { qos: 1 }); });
+ async function ensure() {
+  if (started) return hub;
+  started = true;
+  try { await loadLib(); } catch (e) { started = false; throw e; }
+  BROKERS.forEach(u => {
+   const c = mqtt.connect(u, { clientId: "creg_" + rid(), keepalive: 30, clean: true, reconnectPeriod: 4000, connectTimeout: 10000, timerVariant: "native" });
+   c.on("connect", () => { c.ok = true; ready = true; subscribeAll(c); pushStatus(); setConn(); waiters.splice(0).forEach(f => { try { f(); } catch (e) {} }); });
+   c.on("close", () => { c.ok = false; ready = clis.some(x => x.ok); setConn(); });
+   c.on("error", () => {});
+   c.on("message", (tp, msg) => { let d; try { d = JSON.parse(msg.toString()); } catch (e) { return; } onMsg(tp, d); });
+   clis.push(c);
+  });
+  return hub;
+ }
+ function subscribeAll(only) {
+  const list = only ? [only] : clis.filter(c => c.ok);
+  list.forEach(cl => {
+   const p = promo(); if (p) { cl.subscribe(ROOT + p.code + "/go", { qos: 1 }); cl.subscribe(ROOT + p.code + "/res/" + p.pid, { qos: 1 }); }
+   if (admin()) tpromos().forEach(t => cl.subscribe(ROOT + t.code + "/st/+", { qos: 1 }));
+  });
  }
  function connectFor() {
   const p = promo(), t = tpromos();
@@ -78,7 +94,7 @@ const Gate = (() => {
  let pushT = null;
  function pushStatus() {
   clearTimeout(pushT);
-  pushT = setTimeout(() => { const p = promo(), s = status(); if (p && s && cli && ready) cli.publish(ROOT + p.code + "/st/" + p.pid, JSON.stringify(s), { qos: 1, retain: true }); }, 300);
+  pushT = setTimeout(() => { const p = promo(), s = status(); if (p && s && clis.length) hub.publish(ROOT + p.code + "/st/" + p.pid, JSON.stringify(s), { qos: 1, retain: true }); }, 300);
  }
  function onMsg(tp, d) {
   const parts = tp.slice(ROOT.length).split("/"), code = parts[0];
@@ -94,6 +110,7 @@ const Gate = (() => {
   if (parts[1] === "res") { const p = promo(); if (!p || p.code !== code || parts[2] !== p.pid) return; gotResults(d.res || {}); return; }
   if (parts[1] === "st" && admin()) {
    const prev = (TP[code] || {})[d.pid];
+   if (prev && prev.at && d.at && d.at <= prev.at) return;
    d.first = (prev && prev.first) || d.j || Date.now();
    (TP[code] = TP[code] || {})[d.pid] = d; LS.set("tp_" + code, TP[code]);
    alerts(code, prev, d);
@@ -333,7 +350,7 @@ const Gate = (() => {
    return `<div class="li" onclick="Gate.openPromo('${p.code}')"><div class="ic">👥</div><div class="tx"><b>${esc(p.title)}</b><span>${ts.length} stagiaire(s) · ${m.ic} ${esc(m.t)} : ${dn}/${ts.length} ont terminé</span></div>${ts.length && dn === ts.length && !((p.go || {})[m.id]) ? '<span class="badge gd">Test à lancer</span>' : ""}</div>`; }).join("");
   $("av").textContent = (P.name || "F").slice(0, 1).toUpperCase();
   $("s-home").innerHTML = `<h1 class="t">${P.name ? "Bonjour " + esc(P.name) : "Espace formateur"}</h1><div class="mu" style="margin:0 4px">Tu suis tes stagiaires et tu lances leurs tests de fin de module.</div>
-  <div class="card hero" style="margin-top:12px"><div class="k">◆ ESPACE FORMATEUR</div><div class="big">${allTrainees().filter(x => !x.out).length} stagiaire(s) inscrit(s)</div><p>${t.length} promotion(s). ${al.length ? esc(al[0].t) : "Aucune alerte pour l'instant."}</p><button class="btn g w" style="margin-top:10px" onclick="show('test')">Suivre mes stagiaires</button></div>
+  <div class="card hero" style="margin-top:12px"><div class="k">◆ ESPACE FORMATEUR</div><div class="big">${allTrainees().filter(x => !x.out).length} stagiaire(s) inscrit(s)</div><p>${t.length} promotion(s). ${al.length ? esc(al[0].t) : "Aucune alerte pour l'instant."}</p><button class="btn g w" style="margin-top:10px" onclick="show('test')">Suivre mes stagiaires</button>${cnxHtml("color:#fff;opacity:.85")}</div>
   ${t.length ? `<h2>Mes promotions</h2><div class="card">${rows}</div>` : `<div class="card"><h3>Première étape</h3><div class="mu" style="font-size:13.5px">Crée ta promotion pour obtenir son code et son code QR.</div><button class="btn w" style="margin-top:10px" onclick="show('test')">Créer ma promotion</button></div>`}
   ${allTrainees().filter(x => !x.out).length ? `<h2>Niveau de mes stagiaires</h2><div class="card">${allTrainees().filter(x => !x.out).map(({ s }) => `<div class="pl"><span>${esc(s.name)}</span><b style="text-align:right;font-weight:600;font-size:13px">${esc(lvTxt(s).replace(/^Niveau : /, ""))}</b></div>`).join("")}</div>` : ""}
   ${al.length ? `<h2>Dernières alertes</h2><div class="card">${al.slice(0, 5).map(a => `<div class="pl"><span>${a.big ? "🔔 " : ""}${esc(a.t)}</span></div>`).join("")}</div>` : ""}
@@ -368,7 +385,7 @@ const Gate = (() => {
  function drawAdmin() {
   const t = tpromos(), al = LS.get("alerts", []);
   $("s-test").innerHTML = `<h1 class="t">Mes stagiaires</h1>
-  <div class="mu" style="margin:0 4px 10px">Tu suis l'avancement de chaque stagiaire, tu es prévenu quand un cours est terminé et tu lances le test de fin de module quand toute la promotion a fini.</div>
+  <div class="mu" style="margin:0 4px 10px">Tu suis l'avancement de chaque stagiaire, tu es prévenu quand un cours est terminé et tu lances le test de fin de module quand toute la promotion a fini.</div>${cnxHtml("margin:0 4px 10px")}
   ${t.length ? "" : `<div class="note" style="margin-bottom:10px">Commence par créer ta promotion : tu obtiendras son code, son code QR et les boutons pour l'envoyer à tes stagiaires.</div>`}
   <div class="card"><h3>Créer une promotion</h3><label class="lb">Nom</label><input class="f" id="ptl" placeholder="Ex. Stagiaires janvier 2027"><button class="btn w" style="margin-top:10px" onclick="Gate.createPromo()">Créer et obtenir le code</button></div>
   ${t.length ? `<h2>Mes promotions</h2><div class="card">${t.map(p => { const n = Object.keys(LS.get("tp_" + p.code, {})).filter(x => !(p.out || []).includes(x)).length; return `<div class="li" onclick="Gate.openPromo('${p.code}')"><div class="ic">👥</div><div class="tx"><b>${esc(p.title)}</b><span>Code ${p.code} · ${n} stagiaire(s)</span></div></div>`; }).join("")}</div>` : ""}
@@ -430,7 +447,7 @@ const Gate = (() => {
   if (!n) { toast("Aucune copie à envoyer"); return; }
   if (!pids && !confirm(`Envoyer ${n} copie(s) corrigée(s) avec les notes ?`)) { return; }
   savePromo(p); unsheet();
-  const send = () => Object.keys(p.res).forEach(pid => cli.publish(ROOT + p.code + "/res/" + pid, JSON.stringify({ res: p.res[pid], at: Date.now() }), { qos: 1, retain: true }));
+  const send = () => Object.keys(p.res).forEach(pid => hub.publish(ROOT + p.code + "/res/" + pid, JSON.stringify({ res: p.res[pid], at: Date.now() }), { qos: 1, retain: true }));
   ensure(+p.code.slice(-1) - 1).then(c => { if (ready) send(); else c.once("connect", send); toast(n + " copie(s) envoyée(s)"); }).catch(() => toast("Pas de connexion : réessaie"));
   drawPromo();
  }
@@ -453,7 +470,7 @@ const Gate = (() => {
   else launchBox = `<div class="note">Test lancé le ${new Date(launched.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}. ${pending.length ? "Copie pas encore rendue : " + pending.map(s => esc(s.name)).join(", ") + "." : "Toutes les copies sont rendues."} Touche une copie pour voir les réponses.</div>
    ${unsent.length ? `<button class="btn g w" style="margin-top:8px" onclick="Gate.sendCopies('${mid}')">Envoyer les copies corrigées (${unsent.length})</button>` : ""}
    ${failed.length ? `<div class="mu" style="font-size:13px;margin-top:8px">Non validé : ${failed.map(s => esc(s.name)).join(", ")}. L'appli leur propose une formation de rattrapage puis un test qu'ils passent seuls ; tu recevras leur copie à corriger et à envoyer.</div>` : ""}`;
-  $("s-test").innerHTML = `<button class="back" onclick="Gate.admin()">‹ Mes stagiaires</button><h1 class="t">${esc(p.title)}</h1>
+  $("s-test").innerHTML = `<button class="back" onclick="Gate.admin()">‹ Mes stagiaires</button><h1 class="t">${esc(p.title)}</h1>${cnxHtml("margin:0 4px 8px")}
   <div class="card hero"><div class="k">◆ CODE DE LA PROMOTION</div><div class="big" style="letter-spacing:.2em">${p.code}</div><p>Tes stagiaires scannent le code QR ou ouvrent le lien reçu : ils rejoignent directement la promotion.</p></div>
   ${shareBox("qp", link, `Rejoins la promotion CREDERE « ${p.title} » : code ${p.code}. Ouvre ce lien sur ton téléphone : ${link}`, "CREDERE · " + p.title)}
   <label class="lb">Module suivi</label><select class="f" id="pm" onchange="Gate.focus(this.value)">${C.mods.map(x => `<option value="${x.id}" ${x.id === mid ? "selected" : ""}>${x.ic} ${esc(x.t)}</option>`).join("")}</select>
@@ -472,7 +489,7 @@ const Gate = (() => {
   if (!confirm(`Lancer le test « ${mod(mid).t} » pour la promotion ${p.title} ?`)) return;
   p.go = p.go || {}; p.go[mid] = { id: p.code + ":" + mid + ":" + rid(), at: Date.now(), day: dayKey() };
   savePromo(p);
-  const send = () => cli.publish(ROOT + p.code + "/go", JSON.stringify({ mods: p.go, at: Date.now() }), { qos: 1, retain: true });
+  const send = () => hub.publish(ROOT + p.code + "/go", JSON.stringify({ mods: p.go, at: Date.now() }), { qos: 1, retain: true });
   ensure(+p.code.slice(-1) - 1).then(c => { if (ready) send(); else c.once("connect", send); toast("Test lancé"); }).catch(() => toast("Pas de connexion : réessaie"));
   drawPromo();
  }
@@ -662,7 +679,7 @@ const Gate = (() => {
     box.innerHTML = `<div class="card hero"><div class="k">◆ MA PROMOTION</div><div class="big">Rejoins ta promotion</div><p>Avec le code de ton formateur, il suit ton avancement et lance tes tests de fin de module.</p><button class="btn g w" style="margin-top:10px" onclick="Gate.joinSheet()">Saisir le code</button></div>`;
    } else {
     const g = GO[cm.id], ready = complete(cm.id) && g && !P.tries[g.id] && !passed(cm.id);
-    box.innerHTML = `<div class="card ${ready ? "hero" : ""}"><div class="k" style="font:700 11px system-ui;letter-spacing:.08em;opacity:.8">◆ MON PARCOURS · PROMOTION ${esc(p.code)}</div><h3 style="margin-top:6px">${cm.ic} ${esc(cm.t)}</h3>
+    box.innerHTML = `<div class="card ${ready ? "hero" : ""}"><div class="k" style="font:700 11px system-ui;letter-spacing:.08em;opacity:.8">◆ MON PARCOURS · PROMOTION ${esc(p.code)}</div>${cnxHtml(ready ? "color:#fff" : "")}<h3 style="margin-top:6px">${cm.ic} ${esc(cm.t)}</h3>
      <div class="mu" style="${ready ? "color:#fff" : ""}">${passed(cm.id) ? "Parcours terminé." : ready ? "Ton formateur a lancé le test." : gstate(cm.id) === "sub" ? "Copie rendue : ton formateur t'enverra ta note et la correction." : gstate(cm.id) === "ko" ? `Note reçue : ${fmt(P.gate[cm.id].sc, 1)}/20. Ta formation de rattrapage t'attend, puis un test que tu passes seul.` : complete(cm.id) ? "Cours terminé : ton formateur lancera le test quand toute la promotion aura fini." : nread(cm.id) + "/" + cm.lessons.length + " leçons lues et vérifiées."}</div>
      <button class="btn ${ready ? "g" : ""} w" style="margin-top:10px" onclick="${ready ? `Gate.start('${cm.id}')` : gstate(cm.id) === "ko" ? `Gate.remed('${cm.id}')` : `openModule('${cm.id}')`}">${ready ? "Commencer le test" : gstate(cm.id) === "ko" ? "Ma formation de rattrapage" : "Continuer le cours"}</button></div>`;
    }
