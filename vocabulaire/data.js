@@ -178,7 +178,16 @@ const DICO=[
 ["surseoir","v. tr. ind.","Remettre à plus tard une décision ou l'exécution d'un acte ; se construit avec « à ». Il garde son e intérieur, même au futur (je surseoirai).","Le comité a décidé de surseoir à la mise en jeu de la caution jusqu'à la fin des négociations.","différer, suspendre, ajourner","juridique","Juridique"],
 ["atermoiement","n. m.","Le fait de repousser sans cesse une décision ou une action, de chercher des délais (s'emploie surtout au pluriel).","Après des mois d'atermoiements, le client a enfin signé le protocole d'accord.","tergiversation, faux-fuyant, temporisation","soutenu","Caractère"],
 ["irrécouvrable","adj.","Se dit d'une créance que l'on n'a plus aucune chance de se faire payer, en général parce que le débiteur est insolvable.","Après l'échec des poursuites, la créance a été passée en perte comme irrécouvrable.","perdu, non recouvrable","technique","Finance"],
-["pallier","v. tr.","Atténuer un problème ou compenser un manque, sans le faire disparaître. Il est transitif direct : on pallie un manque, plutôt que « pallier à » un manque.","Une ligne de découvert permet de pallier les décalages de trésorerie.","compenser, remédier à, atténuer","soutenu","Général"]
+["pallier","v. tr.","Atténuer un problème ou compenser un manque, sans le faire disparaître. Il est transitif direct : on pallie un manque, plutôt que « pallier à » un manque.","Une ligne de découvert permet de pallier les décalages de trésorerie.","compenser, remédier à, atténuer","soutenu","Général"],
+/* Ajout du 24 déc. 2026 */
+["astreinte","n. f.","Somme d'argent que le juge condamne à payer pour chaque jour (ou chaque semaine) de retard, afin de pousser quelqu'un à exécuter une décision.","Le tribunal a ordonné la mainlevée de l'hypothèque sous astreinte de 50 000 FCFA par jour de retard.","pénalité de retard, contrainte","juridique","Juridique"],
+["forfaitaire","adj.","Fixé à l'avance de manière globale, sans dépendre du temps passé ni des quantités réelles.","Les frais de dossier sont forfaitaires : 1 % du montant, quel que soit le délai d'instruction.","global, fixe, à prix fait","technique","Finance"],
+["capitaliser","v. tr.","Ajouter les intérêts au capital pour qu'ils produisent à leur tour des intérêts ; au figuré, tirer profit d'un acquis.","Sur un compte d'épargne, les intérêts sont capitalisés chaque fin d'année. L'agence veut capitaliser sur ses bons résultats.","accumuler, tirer parti de","technique","Finance"],
+["mansuétude","n. f.","Disposition à pardonner, indulgence pleine de douceur envers ceux qui ont commis une faute.","Le jury a fait preuve de mansuétude envers le candidat malgré son retard.","indulgence, clémence, bienveillance","soutenu","Caractère"],
+["obtempérer","v. tr. ind.","Se soumettre à un ordre ou à une injonction ; se construit avec « à ».","Le débiteur a fini par obtempérer à la mise en demeure et a réglé l'arriéré.","obéir, se conformer, s'exécuter","soutenu","Juridique"],
+["subreptice","adj.","Qui se fait en cachette, discrètement, à l'insu des personnes concernées.","Une modification subreptice des conditions générales a été repérée par le service conformité.","furtif, clandestin, dissimulé","soutenu","Général"],
+["aléa","n. m.","Événement imprévisible qui peut perturber un projet ou une activité ; risque que l'on ne maîtrise pas.","Le plan de trésorerie prévoit une marge pour les aléas de la saison des pluies.","imprévu, risque, incertitude","courant","Économie"],
+["fédérer","v. tr.","Rassembler des personnes ou des groupes autour d'un projet ou d'un objectif commun.","La nouvelle directrice a su fédérer les équipes autour du plan de redressement.","rassembler, unir, mobiliser","courant","Communication"]
 ];
 
 /* Orthographe : [bonne graphie, [variantes fautives], astuce, [graphies aussi admises (facultatif)]] */
@@ -284,5 +293,9 @@ const PARO=[
 ["Le … des impôts a envoyé un avis de paiement.",["percepteur","précepteur"],0,"Percepteur = agent qui encaisse les impôts ; précepteur = professeur chargé de l'éducation d'un enfant à domicile."],
 ["Les rats ont … la cave de l'immeuble.",["infesté","infecté"],0,"Infester = envahir en grand nombre (nuisibles) ; infecter = contaminer par des microbes."],
 ["Le directeur s'est montré très … face à notre retard.",["compréhensif","compréhensible"],0,"Compréhensif = qui comprend les autres, indulgent ; compréhensible = que l'on peut comprendre."],
-["En réunion, il a à peine … la question des impayés.",["effleuré","affleuré"],0,"Effleurer = toucher légèrement, aborder sans approfondir ; affleurer = apparaître à la surface (une roche qui affleure)."]
+["En réunion, il a à peine … la question des impayés.",["effleuré","affleuré"],0,"Effleurer = toucher légèrement, aborder sans approfondir ; affleurer = apparaître à la surface (une roche qui affleure)."],
+/* Ajout du 24 déc. 2026 */
+["Grâce à son …, il a obtenu un rendez-vous avec le directeur général.",["influence","affluence"],0,"Influence = pouvoir d'agir sur les décisions des autres ; affluence = grand nombre de personnes qui arrivent au même endroit."],
+["Le pays a connu une … de forte croissance, de 2012 à 2021.",["décennie","décade"],0,"Décennie = période de dix ans ; décade = au sens strict, période de dix jours."],
+["Le client a … un chèque sans provision.",["émis","omis"],0,"Émettre un chèque = le signer et le remettre à quelqu'un ; omettre = oublier de faire ou de dire quelque chose."]
 ];
