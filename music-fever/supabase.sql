@@ -29,4 +29,4 @@ create policy "gerant modifie" on public.commandes for update to authenticated u
 create policy "gerant supprime" on public.commandes for delete to authenticated using (true);
 create policy "gerant reglages" on public.reglages for all to authenticated using (true) with check (true);
 
--- Penser à désactiver l'inscription libre : Authentication > Sign In / Providers > décocher « Allow new users to sign up ».
+-- Penser à désactiver l'inscription libre dans les réglages d'Authentication (option « Allow new users to sign up »).

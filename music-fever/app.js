@@ -1,10 +1,10 @@
-/* Music Fever · 1.1.1
+/* Music Fever · 1.1.2
    Deux pages, un seul script :
    - commande.html : le lien que le gérant envoie à ses clients (choix d'un pack ou besoin décrit) ;
    - index.html    : l'appli du gérant (commandes, cotation, pro forma, planning, paiements, bilan, clients).
    Stockage : base partagée Supabase si config.js est rempli, sinon mode démo dans le navigateur (localStorage). */
 "use strict";
-const VERSION = "1.1.1";
+const VERSION = "1.1.2";
 const MODE = window.MF_MODE === "client" ? "client" : "gerant";
 const CFG = window.MF_CONFIG || {};
 const REMOTE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
@@ -98,7 +98,8 @@ const logAdd = (r, txt) => { (r.log = r.log || []).push({ t: new Date().toISOStr
 let SESSION = null; try { SESSION = JSON.parse(localStorage.getItem(LS_SESSION)); } catch (e) { }
 async function sb(path, opts = {}, useSession = true, retried = false) {
   const h = { apikey: CFG.supabaseAnonKey, "Content-Type": "application/json", ...(opts.headers || {}) };
-  h.Authorization = "Bearer " + (useSession && SESSION ? SESSION.access_token : CFG.supabaseAnonKey);
+  // La clé publique (sb_publishable_… ou ancienne clé anon) va dans « apikey » ; « Authorization » ne porte que le jeton du gérant connecté
+  if (useSession && SESSION) h.Authorization = "Bearer " + SESSION.access_token;
   const res = await fetch(CFG.supabaseUrl.replace(/\/$/, "") + path, { ...opts, headers: h });
   if (res.status === 401 && useSession && SESSION && !retried && await refreshSession()) return sb(path, opts, useSession, true);
   if (!res.ok) { let m = res.status + ""; try { const j = await res.json(); m = j.message || j.error_description || j.msg || m; } catch (e) { } throw new Error(m); }
