@@ -187,7 +187,17 @@ const DICO=[
 ["obtempérer","v. tr. ind.","Se soumettre à un ordre ou à une injonction ; se construit avec « à ».","Le débiteur a fini par obtempérer à la mise en demeure et a réglé l'arriéré.","obéir, se conformer, s'exécuter","soutenu","Juridique"],
 ["subreptice","adj.","Qui se fait en cachette, discrètement, à l'insu des personnes concernées.","Une modification subreptice des conditions générales a été repérée par le service conformité.","furtif, clandestin, dissimulé","soutenu","Général"],
 ["aléa","n. m.","Événement imprévisible qui peut perturber un projet ou une activité ; risque que l'on ne maîtrise pas.","Le plan de trésorerie prévoit une marge pour les aléas de la saison des pluies.","imprévu, risque, incertitude","courant","Économie"],
-["fédérer","v. tr.","Rassembler des personnes ou des groupes autour d'un projet ou d'un objectif commun.","La nouvelle directrice a su fédérer les équipes autour du plan de redressement.","rassembler, unir, mobiliser","courant","Communication"]
+["fédérer","v. tr.","Rassembler des personnes ou des groupes autour d'un projet ou d'un objectif commun.","La nouvelle directrice a su fédérer les équipes autour du plan de redressement.","rassembler, unir, mobiliser","courant","Communication"],
+["créancier","n. m.","Personne ou établissement à qui une somme d'argent est due.","La banque, premier créancier de l'entreprise, a été remboursée en priorité.","prêteur, bailleur de fonds","courant","Finance"],
+["débiteur","n. m.","Personne ou entreprise qui doit de l'argent à une autre et doit le rembourser.","Le débiteur a sollicité un rééchelonnement de ses échéances.","emprunteur, obligé","courant","Finance"],
+["solde","n. m.","Ce qui reste sur un compte une fois les débits retirés des crédits ; par extension, la somme qu'il reste à payer.","Le solde du compte est redevenu créditeur après le virement.","reliquat, reste, balance","courant","Finance"],
+["sursis","n. m.","Délai accordé avant qu'une décision ou une obligation ne soit appliquée.","Le tribunal a accordé au débiteur un sursis de six mois pour régler sa dette.","délai, report, répit","juridique","Juridique"],
+["ajourner","v. tr.","Reporter à une date plus lointaine ce qui était prévu.","Faute de quorum, l'assemblée générale a été ajournée à la semaine prochaine.","reporter, différer, remettre","courant","Général"],
+["inéluctable","adj.","Que rien ne permet d'éviter ni d'empêcher.","Sans apport de trésorerie, la cessation de paiements devenait inéluctable.","inévitable, fatal, inexorable","soutenu","Général"],
+["flagrant","adj.","Si visible qu'on ne peut pas le contester.","L'écart entre le chiffre d'affaires déclaré et les relevés bancaires est flagrant.","manifeste, criant, patent","courant","Général"],
+["probité","n. f.","Grande honnêteté, respect rigoureux de ses devoirs et de la parole donnée.","Sa probité est reconnue de tous les clients de l'agence.","intégrité, droiture, honnêteté","soutenu","Caractère"],
+["insidieux","adj.","Qui agit de façon cachée et progressive, sans qu'on s'en aperçoive à temps.","La hausse insidieuse des charges a fini par grignoter toute la marge.","sournois, larvé, perfide","soutenu","Caractère"],
+["émulation","n. f.","Envie de faire aussi bien ou mieux que les autres, qui pousse chacun à progresser.","Le challenge commercial a créé une saine émulation entre les agences.","compétition, stimulation, rivalité","courant","Communication"]
 ];
 
 /* Orthographe : [bonne graphie, [variantes fautives], astuce, [graphies aussi admises (facultatif)]] */
@@ -257,7 +267,13 @@ const ORTHO=[
 ["intérêt",["intéret","interêt"],"Un accent aigu sur le premier e, un accent circonflexe sur le second."],
 ["dorénavant",["dorénavent","dorrénavant"],"Un seul r et la finale -ant : le mot vient de l'ancien français « d'ore en avant », où « ore » signifiait « maintenant »."],
 ["exigence",["exigeance","éxigence"],"Le nom s'écrit -ence, sans e après le g, alors que l'adjectif garde le e : exigeant."],
-["surseoir",["sursoir","surseoire"],"Comme asseoir, il garde le e après le s et ne prend pas de e final ; il le conserve même au futur : je surseoirai."]
+["surseoir",["sursoir","surseoire"],"Comme asseoir, il garde le e après le s et ne prend pas de e final ; il le conserve même au futur : je surseoirai."],
+["occasionnel",["occasionel","ocasionnel"],"Deux c et deux n, comme dans occasion qui garde ses deux c ; le n double au suffixe -onnel."],
+["décennie",["décénie","décenie"],"Deux n et un seul accent : le e placé devant la double consonne ne prend pas d'accent."],
+["pérennité",["pérénnité","pérénité"],"Comme dans pérenne, le e placé devant nn ne prend pas d'accent : pé-ren-ni-té."],
+["appréhender",["apréhender","appréander"],"Deux p comme dans apprendre, et un h muet après le é."],
+["bénéficier",["bénificier","bénéfitier"],"Bénéfice donne bénéficier : on garde les deux é et le c."],
+["percevoir",["perçevoir","percevoire"],"La cédille ne s'emploie que devant a, o, u (il perçoit, mais nous percevons) ; l'infinitif s'écrit sans e final."]
 ];
 
 /* Paronymes : [phrase avec …, [choix], bonne, explication] */
