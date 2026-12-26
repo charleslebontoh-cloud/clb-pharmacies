@@ -232,7 +232,7 @@ function formView() {
     <label class="f"><span>Lien Google Maps <i>(facultatif)</i></span><input data-k="maps" value="${esc(f.maps)}" placeholder="Collez le lien partagé depuis Maps" inputmode="url"></label>
     <div class="btns" style="margin:-4px 0 14px"><button class="btn sm alt" onclick="myPos()">${icon("pin")} Ma position actuelle</button>
       <button class="btn sm ghost" onclick="openMaps()">Chercher le lieu sur Maps</button></div>
-    <label class="f"><span>Espace à sonoriser</span><div class="chips">${SPACES.map(x => `<button class="chip ${f.space === x ? "on" : ""}" data-chip="space" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></label>
+    <div class="f" role="group" aria-label="Espace à sonoriser"><span>Espace à sonoriser</span><div class="chips">${SPACES.map(x => `<button class="chip ${f.space === x ? "on" : ""}" data-chip="space" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>
     <label class="f"><span>Intervention d'artistes</span><select data-k="artists">${opt(ARTISTS, f.artists)}</select></label>
     <label class="f"><span>Nombre de personnes prévues</span><input type="number" min="1" inputmode="numeric" data-k="people" value="${esc(f.people)}" placeholder="Ex. 150"></label>
     ${f.mode === "besoin" ? `<label class="f"><span>Autre chose à savoir ? <i>(facultatif)</i></span><textarea data-k="note" placeholder="Ex. deux chanteurs, un pianiste, besoin d'un micro pour le prêtre">${esc(f.note)}</textarea></label>` : ""}
