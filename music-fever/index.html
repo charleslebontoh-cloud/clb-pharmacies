@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Music Fever · Location de sono &amp; Divers</title>
+<title>Music Fever · Gestion</title>
 <meta name="description" content="Réservez la sono de votre événement et recevez votre facture pro forma.">
 <meta name="theme-color" content="#0F3D33"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Music Fever">
 <meta name="robots" content="noindex">
@@ -30,7 +30,7 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);bac
 .top .t span{font-size:12px;color:var(--mu)}
 .demo{background:var(--yellow);color:#3a2d00;font-size:12px;text-align:center;padding:5px 10px;font-weight:500}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe));display:flex;justify-content:center;gap:6px}
-nav.tabs button{flex:1;max-width:260px;border:0;background:none;padding:8px 6px;border-radius:12px;font-size:13px;font-weight:600;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button{flex:1;max-width:160px;border:0;background:none;padding:8px 6px;border-radius:12px;font-size:13px;font-weight:600;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button.on{color:var(--deep);background:#E7F4EF}
 h1{font-size:26px;line-height:1.15;margin:18px 0 6px;font-weight:800;letter-spacing:-.3px}
@@ -70,8 +70,8 @@ p.lead{color:var(--mu);margin:0 0 14px}
 .btn:disabled{opacity:.5}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .card{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 2px 10px rgba(15,61,51,.07);margin-bottom:12px}
-label.f,div.f{display:block;margin-bottom:12px}
-label.f>span,div.f>span{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
 label.f>span i{font-weight:400;color:var(--mu);font-style:normal}
 input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;background:#fff;font-size:15px;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--sky)}
@@ -186,25 +186,23 @@ footer.v{font-size:11.5px;color:var(--mu);text-align:center;margin:26px 0 6px}
 .pf .sig .zone{height:56px}
 .pf .ft{position:absolute;left:46px;right:46px;bottom:30px;border-top:1px solid #999;padding-top:6px;text-align:center;font-size:10.5px;color:#333}
 .pf .dm{position:absolute;right:46px;top:12px;font-size:9.5px;color:#B00;font-weight:600}
+.top .gear{margin-left:auto;border:0;background:#EEF4F2;border-radius:12px;width:40px;height:40px;display:grid;place-items:center;color:var(--deep)}
+nav.tabs button{font-size:11.5px}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <img src="logo.png" alt="Music Fever">
-  <div class="t"><b>Music Fever</b><span>Location de sono &amp; Divers · Abidjan</span></div>
-</div><div class="demo" id="demoBar">Version de démonstration : données d'exemple et numéro WhatsApp factice</div></header>
-
-<main class="wrap" id="app"></main>
-
-<nav class="tabs">
-  <button id="tabClient" class="on" onclick="go('client')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Réserver</button>
-  <button id="tabAdmin" onclick="go('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Espace gérant</button>
-</nav>
-
+  <div class="t"><b>Music Fever</b><span>Gestion des locations</span></div><button class="gear" aria-label="Réglages" onclick="nav('set')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+</div><div class="demo" id="demoBar">Démo : données d'exemple. Les commandes faites par le lien arrivent ici seulement sur ce même téléphone.</div></header>
+<main class="wrap" id="app" ></main>
+<nav class="tabs"><button data-p="cmd" onclick="nav('cmd')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Commandes</button><button data-p="plan" onclick="nav('plan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Planning</button><button data-p="pay" onclick="nav('pay')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Paiements</button><button data-p="bilan" onclick="nav('bilan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Bilan</button><button data-p="cli" onclick="nav('cli')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.6"/></svg>Clients</button></nav>
 <div id="pfHolder" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
-
+<script>window.MF_MODE="gerant";</script>
+<script src="config.js?v=1.1.0"></script>
+<script>if(window.MF_CONFIG&&MF_CONFIG.supabaseUrl){var d=document.getElementById("demoBar");if(d)d.remove();}</script>
 <script src="html2pdf.bundle.min.js" defer></script>
-<script src="app.js?v=1.0.0" defer></script>
+<script src="app.js?v=1.1.0" defer></script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body></html>
