@@ -29,4 +29,9 @@ create policy "gerant modifie" on public.commandes for update to authenticated u
 create policy "gerant supprime" on public.commandes for delete to authenticated using (true);
 create policy "gerant reglages" on public.reglages for all to authenticated using (true) with check (true);
 
+-- Droits d'accès explicites (au cas où les nouvelles tables ne sont pas exposées par défaut)
+grant insert on public.commandes to anon;
+grant select, insert, update, delete on public.commandes to authenticated;
+grant select, insert, update, delete on public.reglages to authenticated;
+
 -- Penser à désactiver l'inscription libre dans les réglages d'Authentication (option « Allow new users to sign up »).
