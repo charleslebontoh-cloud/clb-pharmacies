@@ -1,5 +1,5 @@
-const K="mf-v1.1.0";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(K).then(c=>c.addAll(["./","index.html","commande.html","config.js?v=1.1.0","app.js?v=1.1.0","manifest.json","logo.png","wave-om.jpg","icon-192.png","html2pdf.bundle.min.js"]).catch(()=>{})));});
+const K="mf-v1.1.1";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(K).then(c=>c.addAll(["./","index.html","commande.html","config.js?v=1.1.1","app.js?v=1.1.1","manifest.json","logo.png","wave-om.jpg","icon-192.png","html2pdf.bundle.min.js"]).catch(()=>{})));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("mf-")&&k!==K).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET")return;
  const same=u.origin===location.origin;

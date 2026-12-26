@@ -1,10 +1,10 @@
-/* Music Fever · 1.1.0
+/* Music Fever · 1.1.1
    Deux pages, un seul script :
    - commande.html : le lien que le gérant envoie à ses clients (choix d'un pack ou besoin décrit) ;
    - index.html    : l'appli du gérant (commandes, cotation, pro forma, planning, paiements, bilan, clients).
    Stockage : base partagée Supabase si config.js est rempli, sinon mode démo dans le navigateur (localStorage). */
 "use strict";
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const MODE = window.MF_MODE === "client" ? "client" : "gerant";
 const CFG = window.MF_CONFIG || {};
 const REMOTE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
@@ -256,7 +256,7 @@ function formView() {
     <label class="f"><span>Nombre de personnes prévues</span><input type="number" min="1" inputmode="numeric" data-k="people" value="${esc(f.people)}" placeholder="Ex. 150"></label>
     <label class="f"><span>Autre chose à savoir ? <i>(facultatif)</i></span><textarea data-k="note" placeholder="Ex. deux chanteurs, un pianiste, un micro pour le prêtre">${esc(f.note)}</textarea></label>
   </div>
-  ${sg ? adviceBox(sg) : ""}
+  <div id="advice">${sg ? adviceBox(sg) : ""}</div>
   <div class="card"><h3>${g ? "Client" : "Vos coordonnées"}</h3>
     <label class="f"><span>Nom ou structure</span><input data-k="client" value="${esc(f.client)}" placeholder="Ex. Famille Koné, Paroisse…" autocomplete="name"></label>
     <label class="f"><span>Téléphone WhatsApp</span><input type="tel" data-k="tel" value="${esc(f.tel)}" placeholder="07 00 00 00 00" autocomplete="tel"></label></div>
@@ -264,6 +264,8 @@ function formView() {
   <button class="btn full" style="padding:15px" id="sendBtn" onclick="submitForm()">${g ? "Enregistrer la commande" : "Envoyer ma commande"}</button>
   ${g ? "" : `<p class="small muted" style="text-align:center">Rien n'est à payer maintenant. Le prix final, transport compris, vous est confirmé par Music Fever.</p>`}${foot()}`;
 }
+/* Met à jour le conseil sans redessiner la page : un re-rendu pendant un tap ferait perdre ce tap */
+function refreshAdvice() { const f = S.form, el = $("#advice"); if (!el) return; const sg = !f.pack && f.event && f.people && f.space && f.artists ? suggest(f) : null; el.innerHTML = sg ? adviceBox(sg) : ""; }
 function adviceBox(sg) {
   if (!sg.id) return `<div class="advice"><small>Notre conseil</small><br><b class="n">Offre sur mesure</b><div class="why">${esc(sg.why)}</div></div>`;
   const p = PACK[sg.id];
@@ -629,9 +631,9 @@ async function pdf(how) {
 function bind() {
   document.querySelectorAll("[data-k]").forEach(el => {
     el.addEventListener("input", () => { S.form[el.dataset.k] = el.value; });
-    el.addEventListener("change", () => { S.form[el.dataset.k] = el.value; if (el.tagName === "SELECT" || el.dataset.k === "people") keep(() => { }); });
+    el.addEventListener("change", () => { S.form[el.dataset.k] = el.value; if (el.tagName === "SELECT" || el.dataset.k === "people") refreshAdvice(); });
   });
-  document.querySelectorAll("[data-chip]").forEach(el => el.addEventListener("click", e => { e.preventDefault(); keep(() => { S.form[el.dataset.chip] = el.dataset.v; }); }));
+  document.querySelectorAll("[data-chip]").forEach(el => el.addEventListener("click", e => { e.preventDefault(); S.form[el.dataset.chip] = el.dataset.v; document.querySelectorAll(`[data-chip="${el.dataset.chip}"]`).forEach(b => b.classList.toggle("on", b === el)); refreshAdvice(); }));
   document.querySelectorAll("[data-d]").forEach(el => el.addEventListener("change", () => {
     const r = cur(), was = coted(r); r[el.dataset.d] = Math.max(0, +el.value || 0);
     logAdd(r, (was ? "Prix modifié" : "Cotée") + " : total " + fcfa(total(r))); syncStatus(r); commit(r); keep(() => { });
