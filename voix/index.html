@@ -119,7 +119,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
 <img class="holoimg" src="https://cdn.creativeclaw.co/u/79610596/images/b2f4796f-eed1-4739-996f-0617b00ef9b2.jpg" alt="" aria-hidden="true">
 
 <div class="app">
-  <header><h1>TITAN</h1><div class="ver">Version 2.6.2 · Djo · CLB Voix</div></header>
+  <header><h1>TITAN</h1><div class="ver">Version 2.6.3 · Djo · CLB Voix</div></header>
 
   <!-- 1 PRÉPARER -->
   <section class="view compact" id="v-prep">
@@ -921,19 +921,25 @@ const memoryContext = () => {
   return out.slice(-6000);
 };
 
-/* explique en clair pourquoi Djo ne démarre pas */
-const whyFail = raw => {
-  const m = String(raw || "").toLowerCase();
+/* explique en clair pourquoi Djo ne démarre pas, puis le texte brut d'ElevenLabs entre crochets */
+const rawOf = e => { if (!e) return ""; if (typeof e === "string") return e; return [e.name && e.name !== "Error" ? e.name : "", e.message || e.reason || e.closeReason || ""].filter(Boolean).join(" : ") || String(e); };
+const whyFail = (e, raw) => {
+  raw = raw != null ? String(raw) : rawOf(e);
+  const name = e && e.name || "", m = raw.toLowerCase(), tail = raw ? " [" + raw.slice(0, 140) + "]" : "";
+  if (name === "NotAllowedError" || /permission denied|not allowed/.test(m)) return "Autorise le micro pour parler à Djo (réglages du navigateur).";
+  if (name === "NotFoundError" || /requested device not found|no audio input/.test(m)) return "Aucun micro trouvé sur cet appareil." + tail;
+  if (name === "NotReadableError" || /could not start audio|device in use|audio source/.test(m)) return "Le micro est déjà pris (appel en cours ou autre appli). Libère-le et réessaie." + tail;
   if (!m) return "Djo s'est coupé. Réessaie.";
-  if (/quota|credit|crédit|limit|exceed|payment|billing|subscription/.test(m)) return "Djo ne démarre pas : crédits ou abonnement ElevenLabs épuisés. Vérifie ton compte ElevenLabs.";
-  if (/not.?found|404|does not exist|agent.*(id|introuvable)/.test(m)) return "Djo ne démarre pas : agent introuvable dans ElevenLabs.";
-  if (/auth|401|403|forbidden|signed|private|permission/.test(m)) return "Djo ne démarre pas : l'agent ElevenLabs n'est plus public (authentification activée).";
-  if (/network|fetch|failed to|timeout|websocket|livekit|ice|connection/.test(m)) return "Djo ne démarre pas : connexion impossible. Vérifie ton internet et réessaie.";
-  return "Djo ne démarre pas : " + String(raw).slice(0, 160);
+  if (/quota|credit|crédit|exceed|payment|billing|subscription|insufficient|limit reached/.test(m)) return "Djo ne démarre pas : crédits ou abonnement ElevenLabs épuisés. Vérifie ton compte ElevenLabs." + tail;
+  if (/returned 404|agent not found|does not exist/.test(m)) return "Djo ne démarre pas : agent introuvable dans ElevenLabs." + tail;
+  if (/returned 401|returned 403|authentication enabled|forbidden/.test(m)) return "Djo ne démarre pas : l'agent ElevenLabs n'est plus public (authentification activée)." + tail;
+  if (/network|failed to fetch|timeout|websocket|livekit|\bice\b|connection|could not establish|signal/.test(m)) return "Djo ne démarre pas : connexion impossible. Vérifie ton internet et réessaie." + tail;
+  return "Djo ne démarre pas." + tail;
 };
+const isNetErr = e => { const r = rawOf(e); if (/^Not(Allowed|Found|Readable)Error|API returned|authentication enabled|token/i.test(r)) return false; return /network|timeout|livekit|\bice\b|connection|could not establish|signal|negotiat|websocket|webrtc/i.test(r); };
 
 /* one Djo session, used by "En ligne" (call mode) and "Djo" (companion) */
-let conv = null, meter = null, kind = null;
+let conv = null, meter = null, kind = null, connectedAt = 0, attempt = 0;
 const ui = () => kind === "call" ? { btn: $("liveBtn"), st: $("liveStatus"), idle: "Démarrer Djo" } : { btn: $("tBtn"), st: $("tStatus"), idle: "Parler à Djo" };
 const setMode = (m, label) => { S.mode = m; if (label) ui().st.textContent = label; };
 const addLog = (who, text) => {
@@ -955,31 +961,46 @@ async function start(which) {
     testMic.getTracks().forEach(t => t.stop()); /* libère le micro pour ElevenLabs */
     if (kind === "titan") await startWatch(); else startWatch();
     if (kind === "titan") memStart();
-    conv = await Conversation.startSession({
+    const mk = (connectionType, my = ++attempt) => ({
       agentId: AGENT,
-      connectionType: "webrtc",
+      connectionType,
       clientTools: {
         position_actuelle: async () => locationReport(),
         meteo, convertir_devise, scores_direct, trafic, ouvrir_appli, retenir, oublier, agenda, ajouter_rdv, mails, lire_mail, donner_points,
         mission_actuelle: async () => kind === "call" ? mission() : "Aucune mission d'appel en cours : reste en mode compagnon."
       },
       onConnect: () => {
+        connectedAt = Date.now();
         setMode("listen", kind === "call" ? "Djo lit ta mission…" : "Djo t'écoute");
         if (kind === "titan") { contexte_depart().then(t => { try { conv?.sendContextualUpdate(t); } catch {} }); alertsOn(); }
         if (kind === "call") setTimeout(() => { try { conv?.sendUserMessage("MODE APPEL"); addLog("sys", "Mission envoyée à Djo. Lance l'appel sur ton iPhone."); } catch {} }, 2500);
       },
-      onDisconnect: d => { const raw = d ? (d.message || d.closeReason || (d.context && d.context.reason) || "") : ""; const why = d && (d.reason === "error" || (d.reason === "agent" && raw)) ? whyFail(raw) : ""; stop(true, !!why); if (why) ui().st.textContent = why; },
-      onError: e => { st.textContent = whyFail(e?.message || e); console.error("Djo", e); },
+      onDisconnect: d => {
+        if (my !== attempt) return;
+        const raw = d ? [d.message || d.closeReason || (d.context && d.context.reason) || "", d.closeCode ? "code " + d.closeCode : ""].filter(Boolean).join(" · ") : "";
+        const quick = connectedAt && Date.now() - connectedAt < 8000;
+        let why = d && (d.reason === "error" || (d.reason === "agent" && raw)) ? whyFail(null, raw) : "";
+        if (!why && quick && d && d.reason !== "user") why = "Djo s'est coupé juste après la connexion." + (raw ? " [" + raw.slice(0, 140) + "]" : " Vérifie tes crédits ElevenLabs.");
+        connectedAt = 0; stop(true, !!why); if (why) ui().st.textContent = why;
+      },
+      onError: (e, ctx) => { if (my !== attempt) return; st.textContent = whyFail(typeof e === "string" ? null : e, typeof e === "string" ? e : null); console.error("Djo", e, ctx); },
       onModeChange: m => m.mode === "speaking" ? setMode("talk", "Djo parle") : setMode("listen", kind === "call" ? "Djo écoute la ligne" : "Djo t'écoute"),
       onMessage: m => { if (m?.message && m.message !== "MODE APPEL") { addLog(m.source === "ai" ? "ai" : "user", m.message); if (kind === "titan") memLog(m.source === "ai" ? "ai" : "user", m.message); if (m.source === "ai") react(m.message); } }
     });
+    try { conv = await Conversation.startSession(mk("webrtc")); }
+    catch (e1) {
+      if (!isNetErr(e1)) throw e1;
+      console.warn("Djo WebRTC KO, essai en WebSocket", e1);
+      st.textContent = "Connexion… (2e essai)";
+      conv = await Conversation.startSession(mk("websocket"));
+    }
     meter = setInterval(() => { if (!conv) return; try { const v = S.mode === "talk" ? conv.getOutputVolume() : conv.getInputVolume() * 0.6; S.level = Math.min(1, v * 1.6); } catch {} }, 50);
     if (kind === "titan") { btn.textContent = "⏹️"; $("tLabel").textContent = "Touche pour raccrocher"; $("liveDot").classList.add("on"); $("hudMode").textContent = "En ligne"; } else btn.textContent = "Raccrocher";
     btn.classList.add("stop");
   } catch (e) {
     console.error("Djo", e);
     stop(false, true);
-    st.textContent = e?.name === "NotAllowedError" ? "Autorise le micro pour parler à Djo" : whyFail(e?.message || e?.reason || String(e || ""));
+    st.textContent = whyFail(e);
   }
   btn.disabled = false;
 }
