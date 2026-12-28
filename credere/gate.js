@@ -52,7 +52,7 @@ const Gate = (() => {
   publish(t, m, o) { clis.forEach(c => { try { c.publish(t, m, o); } catch (e) {} }); },
   once(ev, f) { if (ready) f(); else waiters.push(f); }
  };
- const cnxHtml = (st) => `<div class="cnx mu" style="font-size:12.5px;margin-top:6px;${st || ""}">${clis.some(c => c.ok) ? "🟢 Suivi en ligne" : "⏳ Connexion au suivi…"}</div>`;
+ const cnxHtml = (st) => `<div style="display:flex;align-items:center;gap:8px;margin-top:6px;${st || ""}"><span class="cnx mu" style="font-size:12.5px;${st || ""}">${clis.some(c => c.ok) ? "🟢 Suivi en ligne" : "⏳ Connexion au suivi…"}</span>${admin() ? `<button class="chip" style="padding:3px 10px;font-size:12px" onclick="event.stopPropagation();Gate.refresh(1)">🔄 Actualiser</button>` : ""}</div>`;
  function setConn() {
   const n = clis.filter(c => c.ok).length;
   document.querySelectorAll(".cnx").forEach(e => { e.textContent = n ? "🟢 Suivi en ligne" : "🔴 Suivi hors ligne : vérifie internet, ou change de réseau"; });
@@ -123,8 +123,7 @@ const Gate = (() => {
    d.first = (prev && prev.first) || d.j || Date.now();
    (TP[code] = TP[code] || {})[d.pid] = d; LS.set("tp_" + code, TP[code]);
    alerts(code, prev, d);
-   if (CUR === "test" && VIEW && VIEW.code === code && document.querySelector("#s-test #pm")) drawPromo();
-   else if (CUR === "test" && document.querySelector("#s-test #ptl")) drawAdmin();
+   redraw();
   }
  }
  function invite(mid) {
@@ -314,6 +313,24 @@ const Gate = (() => {
    if (L && ids().every(pid => { const x = TP[code][pid].gate && TP[code][pid].gate[mid]; return x && (x.ok || (x.sub && x.tid === L.id)); })) notify(`Promotion ${t.title} : toutes les copies « ${m.t} » sont rendues. Tu peux les envoyer corrigées.`, true);
   });
  }
+ let rdT = null;
+ function redraw() {
+  clearTimeout(rdT);
+  rdT = setTimeout(() => {
+   if (document.querySelector("#s-test #opts") || (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) return;
+   if (CUR === "test" && VIEW && document.querySelector("#s-test #pm")) drawPromo();
+   else if (CUR === "test" && document.querySelector("#s-test #ptl")) drawAdmin();
+   else if (CUR === "home" && admin()) R.home();
+  }, 400);
+ }
+ /* le formateur redemande les avancements : les serveurs renvoient le dernier état de chaque stagiaire */
+ function refresh(manual) {
+  if (!admin()) return;
+  ensure().then(() => {
+   clis.filter(c => c.ok).forEach(c => tpromos().forEach(t => { const tp = ROOT + t.code + "/st/+"; c.unsubscribe(tp, () => c.subscribe(tp, { qos: 1 })); }));
+   if (manual) toast(clis.some(c => c.ok) ? "🔄 Avancements actualisés" : "Pas de connexion au suivi pour l'instant");
+  }).catch(() => { if (manual) toast("Pas de connexion au suivi pour l'instant"); });
+ }
  function notify(t, big) {
   const a = LS.get("alerts", []); a.unshift({ t, at: Date.now(), big: !!big }); LS.set("alerts", a.slice(0, 40));
   toast(t);
@@ -383,14 +400,20 @@ const Gate = (() => {
   tpromos().forEach(p => Object.values(TP[p.code] || LS.get("tp_" + p.code, {})).forEach(s => rows.push({ s, p, out: (p.out || []).includes(s.pid) })));
   return rows.sort((a, b) => a.s.name.localeCompare(b.s.name));
  }
+ function seen(t) {
+  if (!t) return "jamais vu";
+  const m = Math.round((Date.now() - t) / 6e4);
+  return m < 2 ? "vu à l'instant" : m < 60 ? "vu il y a " + m + " min" : m < 1440 ? "vu il y a " + Math.round(m / 60) + " h" : "vu le " + new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
+ }
  function allList() {
-  const rows = allTrainees();
+  const rows = allTrainees().filter(x => !x.out);
   if (!rows.length) return `<div class="card"><div class="mu" style="font-size:13.5px">Aucun stagiaire inscrit pour l'instant.</div></div>`;
   const d = t => t ? new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "–";
   return `<div class="card">${rows.map(({ s, p, out }) => {
    const v = C.mods.filter(m => s.gate && s.gate[m.id] && s.gate[m.id].ok).length, cm = C.mods.find(m => !(s.gate && s.gate[m.id] && s.gate[m.id].ok));
    const L = cm ? cm.lessons.length : 0, r = cm ? ((s.rd || {})[cm.id] || 0) : 0;
-   return `<div class="li" onclick="Gate.openPromo('${p.code}')" style="${out ? "opacity:.5" : ""}"><div class="ic">👤</div><div class="tx"><b>${esc(s.name)}${out ? " (retiré)" : ""}</b><span>${esc(p.title)} · inscrit le ${d(s.j || s.first)}<br>${esc(lvTxt(s))}<br>${v}/${C.mods.length} modules validés${cm ? ` · en cours : ${cm.ic} ${esc(cm.t)} (${r}/${L} leçons)` : " · parcours terminé"}</span></div></div>`;
+   const fin = cm && s.done && s.done[cm.id];
+   return `<div class="li" onclick="Gate.openPromo('${p.code}')"><div class="ic">👤</div><div class="tx"><b>${esc(s.name)}</b><span>${esc(p.title)} · inscrit le ${d(s.j || s.first)} · ${esc(seen(s.at))}<br>${esc(lvTxt(s))}<br>${v}/${C.mods.length} modules validés${cm ? (fin ? ` · 🎓 cours « ${esc(cm.t)} » terminé, test à lancer` : ` · en cours : ${cm.ic} ${esc(cm.t)} (${r}/${L} leçons)`) : " · parcours terminé"}</span></div></div>`;
   }).join("")}</div>`;
  }
  function drawAdmin() {
@@ -838,7 +861,8 @@ const Gate = (() => {
   if (u.get("promo") && !admin()) setTimeout(() => joinSheet(u.get("promo").toUpperCase()), 1800);
   adminNav(); connectFor(); setTimeout(navHist, 0);
   setTimeout(() => { dailyRemind(); pushStatus(); }, 5000);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") dailyRemind(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { dailyRemind(); if (admin()) refresh(); else pushStatus(); } });
+  setInterval(() => { if (document.visibilityState !== "visible") return; if (admin()) refresh(); else pushStatus(); }, admin() ? 60000 : 120000);
   const wave = () => { const h = document.querySelector("#s-home h1"); if (h && /^Bonjour/.test(h.textContent) && !h.querySelector(".wave")) h.insertAdjacentHTML("beforeend", ' <span class="wave">👋</span>'); };
   const _rh = R.home; R.home = function () { const r = _rh.apply(this, arguments); wave(); return r; };
   const _sh = window.show; window.show = function (s) { _sh.apply(this, arguments); if (s === "home") wave(); };
@@ -846,6 +870,6 @@ const Gate = (() => {
  }
  const w = setInterval(() => { if (C && QB.length) { clearInterval(w); hook(); } }, 60);
 
- return { start, testEntry, useRescue, joinSheet, join, activate, deactivate, admin: drawAdmin, createPromo, openPromo, focus: mid => { VIEW.mid = mid; drawPromo(); }, launch, results, share, manage, toggleOut, askNotif, native, copy, myCopy, tCopy, sendCopies, remed, remSeen, remTest, install, qrSheet, setPlan, nudge, ics, tInfo, burst, editPlan: () => { VIEW.editPlan = true; drawPromo(); }, _late: () => lateList(), _due: dueOf, _plan: () => myPlan(), _lv: () => lvInfo(), _inst: () => ({ DEFER: !!DEFER, android: isAndroid, can: canInstall() }),
+ return { start, testEntry, useRescue, joinSheet, join, activate, deactivate, admin: drawAdmin, createPromo, openPromo, focus: mid => { VIEW.mid = mid; drawPromo(); }, launch, results, share, manage, toggleOut, askNotif, native, copy, myCopy, tCopy, sendCopies, remed, remSeen, remTest, install, qrSheet, refresh, setPlan, nudge, ics, tInfo, burst, editPlan: () => { VIEW.editPlan = true; drawPromo(); }, _late: () => lateList(), _due: dueOf, _plan: () => myPlan(), _lv: () => lvInfo(), _inst: () => ({ DEFER: !!DEFER, android: isAndroid, can: canInstall() }),
   back, fwd, _h: () => ({ H, HI }), _s: () => ({ GO, TP, ready, admin: admin(), promo: promo() }), _rescue: rescue, _unlocked: unlocked, _push: pushStatus };
 })();
