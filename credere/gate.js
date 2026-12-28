@@ -120,6 +120,7 @@ const Gate = (() => {
   if (parts[1] === "st" && admin()) {
    const prev = (TP[code] || {})[d.pid];
    if (prev && prev.at && d.at && d.at <= prev.at) return;
+   d.done = Object.assign({}, d.done || {}); C.mods.forEach(m => { if (!d.done[m.id] && ((d.rd || {})[m.id] || 0) >= m.lessons.length) d.done[m.id] = dayKey(); });
    d.first = (prev && prev.first) || d.j || Date.now();
    (TP[code] = TP[code] || {})[d.pid] = d; LS.set("tp_" + code, TP[code]);
    alerts(code, prev, d);
@@ -298,7 +299,7 @@ const Gate = (() => {
   const lv = d.lv, plv = prev && prev.lv;
   if (lv && lv.at && (prev ? !(plv && plv.at === lv.at && plv.sc === lv.sc) : Date.now() - lv.at < 2 * 864e5)) notify(lv.old ? `${d.name} : niveau ${lv.l}${lv.sc != null ? " (" + fmt(lv.sc, 1) + "/20)" : ""}, test passé le ${new Date(lv.at).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })}` : `${d.name} a fini le test de niveau : ${lv.l}${lv.sc != null ? " (" + fmt(lv.sc, 1) + "/20)" : ""}`);
   if (!prev && !newly.length) return;
-  const ids = () => Object.keys(TP[code]).filter(pid => !(t.out || []).includes(pid));
+  const ids = () => trainees(t).map(s => s.pid);
   newly.forEach(mid => {
    const m = mod(mid); if (!m) return;
    notify(`${d.name} a terminé « ${m.t} »`);
@@ -372,7 +373,7 @@ const Gate = (() => {
  function adminNav() { const b = document.querySelector('#nav button[data-s="test"]'); if (b) b.innerHTML = admin() ? "<i>👥</i>Stagiaires" : "<i>📝</i>Tests"; }
  function adminHome() {
   const t = tpromos(), al = LS.get("alerts", []);
-  const rows = t.map(p => { const st = LS.get("tp_" + p.code, {}), ts = Object.values(TP[p.code] || st).filter(s => !(p.out || []).includes(s.pid));
+  const rows = t.map(p => { const ts = trainees(p);
    const m = (ts.length ? C.mods.find(m => ts.some(s => !(s.gate && s.gate[m.id] && s.gate[m.id].ok))) || C.mods[C.mods.length - 1] : C.mods[0]);
    const dn = ts.filter(s => s.done && s.done[m.id]).length;
    return `<div class="li" onclick="Gate.openPromo('${p.code}')"><div class="ic">👥</div><div class="tx"><b>${esc(p.title)}</b><span>${ts.length} stagiaire(s) · ${m.ic} ${esc(m.t)} : ${dn}/${ts.length} ont terminé</span></div>${ts.length && dn === ts.length && !((p.go || {})[m.id]) ? '<span class="badge gd">Test à lancer</span>' : ""}</div>`; }).join("");
@@ -397,7 +398,7 @@ const Gate = (() => {
  }
  function allTrainees() {
   const rows = [];
-  tpromos().forEach(p => Object.values(TP[p.code] || LS.get("tp_" + p.code, {})).forEach(s => rows.push({ s, p, out: (p.out || []).includes(s.pid) })));
+  tpromos().forEach(p => trainees(p).forEach(s => rows.push({ s, p, out: false })));
   return rows.sort((a, b) => a.s.name.localeCompare(b.s.name));
  }
  function seen(t) {
@@ -422,7 +423,7 @@ const Gate = (() => {
   <div class="mu" style="margin:0 4px 10px">Tu suis l'avancement de chaque stagiaire, tu es prévenu quand un cours est terminé et tu lances le test de fin de module quand toute la promotion a fini.</div>${cnxHtml("margin:0 4px 10px")}
   ${t.length ? "" : `<div class="note" style="margin-bottom:10px">Commence par créer ta promotion : tu obtiendras son code, son code QR et les boutons pour l'envoyer à tes stagiaires.</div>`}
   <div class="card"><h3>Créer une promotion</h3><label class="lb">Nom</label><input class="f" id="ptl" placeholder="Ex. Stagiaires janvier 2027"><button class="btn w" style="margin-top:10px" onclick="Gate.createPromo()">Créer et obtenir le code</button></div>
-  ${t.length ? `<h2>Mes promotions</h2><div class="card">${t.map(p => { const n = Object.keys(LS.get("tp_" + p.code, {})).filter(x => !(p.out || []).includes(x)).length; return `<div class="li" onclick="Gate.openPromo('${p.code}')"><div class="ic">👥</div><div class="tx"><b>${esc(p.title)}</b><span>Code ${p.code} · ${n} stagiaire(s)</span></div></div>`; }).join("")}</div>` : ""}
+  ${t.length ? `<h2>Mes promotions</h2><div class="card">${t.map(p => { const n = trainees(p).length; return `<div class="li" onclick="Gate.openPromo('${p.code}')"><div class="ic">👥</div><div class="tx"><b>${esc(p.title)}</b><span>Code ${p.code} · ${n} stagiaire(s)</span></div></div>`; }).join("")}</div>` : ""}
   <h2>Tous les stagiaires inscrits (${allTrainees().filter(x => !x.out).length})</h2>${allList()}
   ${al.length ? `<h2>Dernières alertes</h2><div class="card">${al.slice(0, 8).map(a => `<div class="pl"><span>${a.big ? "🔔 " : ""}${esc(a.t)}</span><small class="mu">${new Date(a.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></div>`).join("")}</div>` : ""}
   <h2>Partager l'appli</h2>${shareBox("qa", APP(), "Découvre CREDERE, l'appli de formation au métier de chargé d'affaires : " + APP(), "CREDERE")}
@@ -445,7 +446,13 @@ const Gate = (() => {
   ensure(+code.slice(-1) - 1).then(() => subscribeAll()).catch(() => toast("Connexion impossible pour l'instant"));
   drawPromo(); window.scrollTo(0, 0);
  }
- function trainees(p) { const st = TP[p.code] || {}; return Object.values(st).filter(s => !(p.out || []).includes(s.pid)).sort((a, b) => a.name.localeCompare(b.name)); }
+ /* 1.7.3 : un même stagiaire inscrit sur deux appareils (Safari et appli installée, ancien et nouveau téléphone)
+    n'apparaît qu'une fois : on garde l'inscription la plus récente. */
+ const nname = n => String(n || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+ function dedupe(list) { const by = {}; list.forEach(s => { const k = nname(s.name), o = by[k]; if (!o || (s.at || 0) > (o.at || 0)) by[k] = s; }); return Object.values(by); }
+ function dups(p) { const st = Object.values(TP[p.code] || {}).filter(s => !(p.out || []).includes(s.pid)), c = {}; st.forEach(s => { const k = nname(s.name); c[k] = (c[k] || 0) + 1; }); return st.filter(s => c[nname(s.name)] > 1); }
+ function trainees(p) { const st = TP[p.code] || LS.get("tp_" + p.code, {}); return dedupe(Object.values(st).filter(s => !(p.out || []).includes(s.pid))).sort((a, b) => a.name.localeCompare(b.name)); }
+ function activeOut(p) { const st = TP[p.code] || {}, oa = p.outAt || {}; return Object.values(st).filter(s => (p.out || []).includes(s.pid) && (s.at || 0) > (oa[s.pid] || 0) + 120000 && Date.now() - (s.at || 0) < 2 * 864e5 && !trainees(p).some(x => nname(x.name) === nname(s.name) && (x.at || 0) >= (s.at || 0))); }
  function focusMod(p, ts) {
   if (VIEW.mid) return VIEW.mid;
   const m = C.mods.find(m => ts.some(s => !(s.gate && s.gate[m.id] && s.gate[m.id].ok)));
@@ -504,7 +511,10 @@ const Gate = (() => {
   else launchBox = `<div class="note">Test lancé le ${new Date(launched.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}. ${pending.length ? "Copie pas encore rendue : " + pending.map(s => esc(s.name)).join(", ") + "." : "Toutes les copies sont rendues."} Touche une copie pour voir les réponses.</div>
    ${unsent.length ? `<button class="btn g w" style="margin-top:8px" onclick="Gate.sendCopies('${mid}')">Envoyer les copies corrigées (${unsent.length})</button>` : ""}
    ${failed.length ? `<div class="mu" style="font-size:13px;margin-top:8px">Non validé : ${failed.map(s => esc(s.name)).join(", ")}. L'appli leur propose une formation de rattrapage puis un test qu'ils passent seuls ; tu recevras leur copie à corriger et à envoyer.</div>` : ""}`;
-  $("s-test").innerHTML = `<button class="back" onclick="Gate.admin()">‹ Mes stagiaires</button><h1 class="t">${esc(p.title)}</h1>${cnxHtml("margin:0 4px 8px")}
+  const ao = activeOut(p), dp = dups(p);
+  const warn = (ao.length ? ao.map(s => `<div class="warnbox" style="margin-bottom:8px">⚠️ ${esc(s.name)} est retiré mais utilise encore l'appli (${esc(seen(s.at))}, ${C.mods.filter(m => s.done && s.done[m.id]).length} cours terminé(s)).<button class="btn g w" style="margin-top:8px" onclick="Gate.toggleOut('${p.code}','${s.pid}')">Réintégrer ${esc(s.name)}</button></div>`).join("") : "")
+   + (dp.length ? `<div class="mu" style="font-size:12.5px;margin:0 4px 8px">ℹ️ ${[...new Set(dp.map(s => s.name))].map(esc).join(", ")} : inscrit sur plusieurs appareils, CREDERE affiche celui utilisé le plus récemment.</div>` : "");
+  $("s-test").innerHTML = `<button class="back" onclick="Gate.admin()">‹ Mes stagiaires</button><h1 class="t">${esc(p.title)}</h1>${cnxHtml("margin:0 4px 8px")}${warn}
   <div class="card hero"><div class="k">◆ CODE DE LA PROMOTION</div><div class="big" style="letter-spacing:.2em">${p.code}</div><p>Tes stagiaires scannent le code QR ou ouvrent le lien reçu : ils rejoignent directement la promotion.</p></div>
   ${shareBox("qp", link, `Rejoins la promotion CREDERE « ${p.title} » : code ${p.code}. Ouvre ce lien sur ton téléphone : ${link}`, "CREDERE · " + p.title)}
   <label class="lb">Module suivi</label><select class="f" id="pm" onchange="Gate.focus(this.value)">${C.mods.map(x => `<option value="${x.id}" ${x.id === mid ? "selected" : ""}>${x.ic} ${esc(x.t)}</option>`).join("")}</select>
@@ -541,11 +551,13 @@ const Gate = (() => {
  }
  function manage(code) {
   const p = tpromos().find(x => x.code === code), st = TP[code] || {};
-  sheet(`<h3>Gérer les stagiaires</h3><p class="mu">Retire de la promotion un stagiaire qui a quitté la formation, pour qu'il ne bloque pas le lancement des tests.</p>${Object.values(st).map(s => { const out = (p.out || []).includes(s.pid); return `<div class="pl"><span>${esc(s.name)}</span><button class="btn ${out ? "" : "l"}" style="flex:none;padding:6px 12px" onclick="Gate.toggleOut('${code}','${s.pid}')">${out ? "Réintégrer" : "Retirer"}</button></div>`; }).join("") || '<div class="mu">Personne.</div>'}<button class="btn l w" style="margin-top:10px" onclick="unsheet()">Fermer</button>`);
+  sheet(`<h3>Gérer les stagiaires</h3><p class="mu">Retire de la promotion un stagiaire qui a quitté la formation, pour qu'il ne bloque pas le lancement des tests.</p>${Object.values(st).sort((a, b) => a.name.localeCompare(b.name) || (b.at || 0) - (a.at || 0)).map(s => { const out = (p.out || []).includes(s.pid), dn = C.mods.filter(m => s.done && s.done[m.id]).length, shown = trainees(p).some(x => x.pid === s.pid); return `<div class="pl"><span>${esc(s.name)}${out ? " · retiré" : !shown ? " · ancienne inscription" : ""}<br><small class="mu">${esc(seen(s.at))} · ${dn} cours terminé(s)</small></span><button class="btn ${out ? "" : "l"}" style="flex:none;padding:6px 12px" onclick="Gate.toggleOut('${code}','${s.pid}')">${out ? "Réintégrer" : "Retirer"}</button></div>`; }).join("") || '<div class="mu">Personne.</div>'}<button class="btn l w" style="margin-top:10px" onclick="unsheet()">Fermer</button>`);
  }
  function toggleOut(code, pid) {
   const p = tpromos().find(x => x.code === code); p.out = p.out || [];
-  p.out = p.out.includes(pid) ? p.out.filter(x => x !== pid) : p.out.concat(pid); savePromo(p); manage(code); drawPromo();
+  const was = p.out.includes(pid); p.out = was ? p.out.filter(x => x !== pid) : p.out.concat(pid);
+  p.outAt = p.outAt || {}; if (was) delete p.outAt[pid]; else p.outAt[pid] = Date.now();
+  savePromo(p); if ($("sheet").classList.contains("on")) manage(code); drawPromo();
  }
 
 
@@ -758,6 +770,7 @@ const Gate = (() => {
 
  /* ---------- branchements dans l'appli ---------- */
  function hook() {
+  { let ch = 0; C.mods.forEach(m => { if (complete(m.id) && !P.done[m.id]) { P.done[m.id] = dayKey(); ch = 1; } }); if (ch) save(); }
   if (!P.gateInit) { C.mods.forEach(m => { if ((P.best[m.id] || 0) >= PASS) P.gate[m.id] = { ok: true, sc: P.best[m.id], d: dayKey(), old: 1 }; if (complete(m.id)) P.done[m.id] = P.done[m.id] || dayKey(); }); P.gateInit = 1; save(); }
   if (C.lordv && P.lordv !== C.lordv) {
    if (Object.keys(P.read).length) Object.keys(C.lord || {}).forEach(mid => { const o = C.lord[mid], old = {}; o.forEach((_, k) => { old[k] = P.read[mid + ":" + k]; delete P.read[mid + ":" + k]; }); o.forEach((ok, k) => { if (old[ok]) P.read[mid + ":" + k] = old[ok]; }); });
