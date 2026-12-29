@@ -61,7 +61,8 @@ export function makeCams(ctx) {
         const p = f.properties || {}; if (p.collectionStatus && p.collectionStatus !== 'GATHERING') continue;
         const presets = (p.presets || []).filter(x => x.inCollection !== false); const pr = presets[0]; if (!pr) continue;
         const [lon, lat] = f.geometry.coordinates;
-        add({ id: 'fi:' + pr.id, src: 'fi', title: p.name || ('Caméra ' + p.id), lat, lon, city: (p.name || '').split('_')[0], country: 'Finlande', cats: ['traffic', 'meteo'], img: `https://weathercam.digitraffic.fi/${pr.id}.jpg`, every: 600, bust: true, alt: presets.slice(1, 4).map(x => `https://weathercam.digitraffic.fi/${x.id}.jpg`) }); n++;
+        const nm = (p.name || ('Caméra ' + p.id)).replace(/_/g, ' ').replace(/^(vt|kt|st|mt)(\d+)\s+/i, (m, x, n) => 'Route ' + n + ' · ');
+        add({ id: 'fi:' + pr.id, src: 'fi', title: nm, lat, lon, city: '', country: 'Finlande', cats: ['traffic', 'meteo'], img: `https://weathercam.digitraffic.fi/${pr.id}.jpg`, every: 600, bust: true, alt: presets.slice(1, 4).map(x => `https://weathercam.digitraffic.fi/${x.id}.jpg`) }); n++;
       }
       return n;
     }

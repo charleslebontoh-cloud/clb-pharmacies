@@ -922,7 +922,7 @@ function renderCamList(animate) {
   if (!camQ.place && list.length && list[0]._d > 600 && camQ.cat !== 'fav') {
     // rien près d'ici : on montre le monde, en mêlant les villes et les sources
     const pool = CM.list({ cat: camQ.cat, max: 5000 }); const byCity = new Map();
-    for (const c of pool) { const k = (c.city || c.country || c.src); if (!byCity.has(k)) byCity.set(k, []); byCity.get(k).push(c); }
+    for (const c of pool) { const k = c.src === 'windy' ? (c.country || 'monde') : c.src; if (!byCity.has(k)) byCity.set(k, []); byCity.get(k).push(c); }
     const buckets = [...byCity.values()].map(b => b.sort(() => Math.random() - .5)); list = [];
     for (let r = 0; list.length < 40 && r < 40; r++) for (const b of buckets) { if (b[r]) list.push(b[r]); if (list.length >= 40) break; }
     list.forEach(c => c._d = dist(ref.lat, ref.lon, c.lat, c.lon)); mixed = true;
@@ -949,6 +949,7 @@ const humanEvery = s => s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' mi
 // visionneuse plein écran, balayage gauche/droite entre caméras
 let viewList = [], viewIdx = 0;
 function openCamView(id, list) {
+  tvZap = null;
   viewList = list && list.length ? list : [id]; viewIdx = Math.max(0, viewList.indexOf(id));
   $('#viewer').classList.add('open'); showView();
 }
@@ -962,12 +963,12 @@ function showView() {
   $('#vPos').textContent = viewList.length > 1 ? `${viewIdx + 1} / ${viewList.length}` : '';
   S.selected = { kind: 'cam', id: c.id };
 }
-function closeView() { $('#viewer').classList.remove('open'); $('#vMedia').innerHTML = ''; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
+function closeView() { $('#viewer').classList.remove('open'); const v0 = $('#vMedia video'); if (v0 && v0._hls) v0._hls.destroy(); $('#vMedia').innerHTML = ''; tvZap = null; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
 $('#vX').onclick = closeView;
 $('#vFav').onclick = () => { const c = viewList[viewIdx]; const on = CM.toggleFav(c); $('#vFav').textContent = on ? '★' : '☆'; $('#vFav').classList.toggle('on', on); toast(on ? '⭐' : '☆', on ? 'Ajoutée aux favoris' : 'Retirée des favoris', '', '', 2000); };
 $('#vMap').onclick = () => { const c = CM.all.get(viewList[viewIdx]); closeView(); if (c) { setTab('globe'); flyTo(c.lat, c.lon, 4000, null, -35); } };
-$('#vPrev').onclick = () => { viewIdx = (viewIdx - 1 + viewList.length) % viewList.length; showView(); };
-$('#vNext').onclick = () => { viewIdx = (viewIdx + 1) % viewList.length; showView(); };
+$('#vPrev').onclick = () => { if (tvZap && tvArr.length) { tvZap.i = (tvZap.i - 1 + tvArr.length) % tvArr.length; return playTv(tvArr[tvZap.i]); } viewIdx = (viewIdx - 1 + viewList.length) % viewList.length; showView(); };
+$('#vNext').onclick = () => { if (tvZap && tvArr.length) { tvZap.i = (tvZap.i + 1) % tvArr.length; return playTv(tvArr[tvZap.i]); } viewIdx = (viewIdx + 1) % viewList.length; showView(); };
 { let x0 = null; const v = $('#viewer'); v.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true }); v.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60) (dx < 0 ? $('#vNext') : $('#vPrev')).click(); x0 = null; }); }
 
 // mur d'écrans plein écran, façon salle de contrôle
@@ -995,7 +996,7 @@ function noKeyHtml(name) { return `<p>Windy publique gratuitement les webcams du
 // =====================================================================
 // TÉLÉVISION GRATUITE ET OFFICIELLE DU MONDE
 // =====================================================================
-let tvList = null, tvQ = { f: 'here', q: '', g: null };
+let tvList = null, tvQ = { f: 'here', q: '', g: null }, tvArr = [], tvZap = null;
 async function loadTv() {
   if (tvList) return tvList;
   const c = await idb.get('tv');
@@ -1021,7 +1022,7 @@ async function renderTv() {
     <p class="note" style="margin-top:12px">Liste du projet Free-TV, qui ne garde que les chaînes diffusées gratuitement et officiellement par leurs éditeurs. ARGOS repère le pays où tu es et masque les chaînes que leur éditeur bloque hors de leur territoire, pour ne te montrer que ce qui marche d'ici. Ce blocage vient des chaînes : ARGOS ne le contourne pas. Les grands matchs payants (Canal+, beIN…) n'y sont pas.</p>`);
   const draw = () => {
     $$('[data-tf]').forEach(b => b.classList.toggle('on', b.dataset.tf === tvQ.f && !tvQ.g));
-    let arr = list.filter(c => c.https || c.yt);
+    let arr = list.filter(c => c.https || c.yt); let hereEmpty = false;
     // chaînes réservées à un autre pays : masquées, elles ne marcheraient pas d'ici
     const inHere = c => here.names.some(n => n.toLowerCase() === c.group.toLowerCase()) || frCountry(c.group) === here.fr;
     const hidden = arr.filter(c => c.geo && !inHere(c)).length;
@@ -1029,16 +1030,17 @@ async function renderTv() {
     const k = tvQ.q.toLowerCase();
     if (k) arr = arr.filter(c => (c.name + ' ' + c.group + ' ' + frCountry(c.group)).toLowerCase().includes(k));
     else if (tvQ.g) arr = arr.filter(c => c.group === tvQ.g);
-    else if (tvQ.f === 'here') arr = arr.filter(inHere);
+    else if (tvQ.f === 'here') { const h = arr.filter(inHere); if (!h.length) { arr = arr.filter(c => c.news && !c.geo); hereEmpty = true; } else arr = h; }
     else if (tvQ.f === 'news') arr = arr.filter(c => c.news);
     else if (tvQ.f === 'sport') arr = arr.filter(c => c.sport);
     else if (tvQ.f === 'open') arr = arr.filter(c => !c.geo);
     if (tvQ.f === 'all' && !k && !tvQ.g) { $('#tvBody').innerHTML = '<div class="chips wrap">' + groups.map(g => `<button class="chip" data-tg="${esc(g)}">${esc(frCountry(g))} <span class="muted">${list.filter(c => c.group === g).length}</span></button>`).join('') + '</div>'; $$('[data-tg]').forEach(b => b.onclick = () => { tvQ.g = b.dataset.tg; draw(); }); return; }
     const geoNote = hidden ? `<p class="note">${tvQ.showGeo ? `${hidden} chaînes réservées à leur pays sont affichées : elles ne marcheront pas depuis ${esc(here.fr)}.` : `${hidden} chaînes réservées à d'autres pays sont masquées : elles ne marchent pas depuis ${esc(here.fr)}.`} <a href="#" id="tvGeo">${tvQ.showGeo ? 'Les masquer' : 'Les afficher quand même'}</a></p>` : '';
-    const head = geoNote + (tvQ.g ? `<div class="camhead"><button class="btn" id="tvBack">‹ Pays</button> <b>${esc(frCountry(tvQ.g))}</b></div>` : (tvQ.f === 'here' && !k ? `<div class="camhead">Tu es en <b>${esc(here.fr)}</b> : les chaînes de ce pays et celles ouvertes à tous marchent depuis ici.</div>` : ''));
+    const head = geoNote + (tvQ.g ? `<div class="camhead"><button class="btn" id="tvBack">‹ Pays</button> <b>${esc(frCountry(tvQ.g))}</b></div>` : (tvQ.f === 'here' && !k ? (hereEmpty ? `<div class="camhead">Tu es en <b>${esc(here.fr)}</b>. La liste officielle gratuite n'a pas encore de chaîne de ce pays : voici les chaînes d'info ouvertes au monde entier, qui marchent d'ici.</div>` : `<div class="camhead">Tu es en <b>${esc(here.fr)}</b> : les chaînes de ce pays et celles ouvertes à tous marchent depuis ici.</div>`) : ''));
     $('#tvBody').innerHTML = head + (arr.length ? '<div class="tvgrid">' + arr.slice(0, 120).map(c => `<button class="tvc" data-tv="${esc(c.url)}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tvl',textContent:'${esc(c.name.slice(0, 2).toUpperCase())}'}))">` : `<span class="tvl">${esc(c.name.slice(0, 2).toUpperCase())}</span>`}<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? (inHere(c) ? ' · <span class="green">ton pays</span>' : ' · <span class="amber">bloquée ici</span>') : ''}${c.yt ? ' · YouTube' : ''}</small></button>`).join('') + '</div>' : '<p class="note">Aucune chaîne gratuite officielle dans cette liste pour ce choix.</p>');
     const tg = $('#tvGeo'); if (tg) tg.onclick = e => { e.preventDefault(); tvQ.showGeo = !tvQ.showGeo; draw(); };
     const tb = $('#tvBack'); if (tb) tb.onclick = () => { tvQ.g = null; tvQ.f = 'all'; draw(); };
+    tvArr = arr.slice(0, 120);
     $$('[data-tv]').forEach(b => b.onclick = () => playTv(list.find(c => c.url === b.dataset.tv)));
   };
   $$('[data-tf]').forEach(b => b.onclick = () => { tvQ.f = b.dataset.tf; tvQ.g = null; tvQ.q = ''; $('#tvQ').value = ''; draw(); });
@@ -1047,7 +1049,7 @@ async function renderTv() {
 }
 function playTv(c) {
   if (!c) return;
-  $('#viewer').classList.add('open'); viewList = []; $('#vPos').textContent = ''; $('#vFav').style.display = 'none'; $('#vMap').style.display = 'none';
+  $('#viewer').classList.add('open'); viewList = []; tvZap = { i: Math.max(0, tvArr.indexOf(c)) }; $('#vPos').textContent = tvArr.length > 1 ? `${tvZap.i + 1} / ${tvArr.length} · glisse pour zapper` : ''; $('#vFav').style.display = 'none'; $('#vMap').style.display = 'none';
   $('#vTitle').innerHTML = `<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? ' · réservée à son pays par l\'éditeur' : ''}</small>`;
   $('#vSrc').innerHTML = 'Flux officiel gratuit · liste Free-TV';
   if (c.yt) {
@@ -1488,7 +1490,7 @@ async function boot() {
   setStyle(S.style); renderChips(); drawMe(); updateHud(); refreshTimeUi(); updateAlertBadge(true);
   if (alertsLog.length) unread = 0;
   const steps = [
-    ['Caméras publiques…', () => CM.loadOpen().then(drawCams)],
+    ['Caméras publiques…', () => CM.loadOpen().then(() => { drawCams(); $('#splash').classList.add('hide'); setTab('cams'); })],
     ['Satellites…', () => loadSats().then(() => LS.set('satAt', Date.now()))],
     ['Séismes…', pollQuakes], ['Événements naturels…', pollEvents], ['Lancements…', pollLaunches], ['Météo de l\'espace…', pollSpace]
   ];
@@ -1498,7 +1500,7 @@ async function boot() {
   for (const [t, f] of steps) { $('#ld').textContent = t; try { await Promise.race([f(), sleep(6000)]); } catch {} if (steps[1][0] === t) setTimeout(splashOff, 600); }
   splashOff();
   camera.flyTo({ destination: C.Cartesian3.fromDegrees(S.loc.lon, S.loc.lat - 12, 14_000_000), duration: 3.5 });
-  loadAllCams(); setTab('cams');
+  loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
   if (LS.get('seenVersion', '') !== VERSION) { LS.set('seenVersion', VERSION); setTimeout(() => toast('👁️', 'Bienvenue dans ARGOS 1.0.0', 'Globe en direct, avions, satellites, ISS, séismes, actualité localisée, caméras, ciel au-dessus de toi. Touche 🔍 pour chercher, ou dis « Argos, que se passe-t-il à Kinshasa ? »', '', 12000), 2500); }
