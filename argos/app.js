@@ -1441,7 +1441,7 @@ const DEB_TOPICS = [
 ];
 const DEB_STOP = new Set('les des une pour dans avec sur par aux est sont ont qui que quoi ses son leur plus apres avant entre contre selon cette ces deux trois face lors elle ils nous vous mais pas comme tout tous'.split(' '));
 const words = t => new Set(noAcc(t).split(/[^a-z0-9]+/).filter(w => w.length > 3 && !DEB_STOP.has(w)));
-function cleanTitle(t) { return String(t || '').replace(/\s+[|\-–—]\s+[^|\-–—]{2,40}$/, '').replace(/\s+/g, ' ').trim(); }
+function cleanTitle(t) { return String(t || '').replace(/^(DIRECT|REPORTAGE|ENQUÊTE|ENQUETE|INFO [A-Z0-9 ]+|VIDÉO|VIDEO|ANALYSE|ENTRETIEN|TÉMOIGNAGE|RÉCIT)\.\s+/i, '').replace(/\s+[|\-–—]\s+[^|\-–—]{2,40}$/, '').replace(/\s+/g, ' ').trim(); }
 
 let deb = null, debBusy = false;
 async function gdeltFr(q, span, max) {
@@ -1506,6 +1506,8 @@ async function buildDebrief(progress) {
     const top = pickTop(mine, 2); top.forEach(a => used.add(a));
     topics.push({ ...tp, items: top, count: mine.length });
   }
+  const rest = pickTop(arts.filter(a => !used.has(a)), 6).filter(a => a.score >= 2).slice(0, 2);
+  if (rest.length) topics.push({ id: 'autre', n: 'Ailleurs dans le monde', items: rest, count: rest.length });
   progress('Sport…');
   let sport = null, sportNews = [];
   try { sport = await sportData(); if (sport.err.length) fail.push('ESPN (' + sport.err.join(', ') + ')'); } catch { fail.push('ESPN (sport)'); }
