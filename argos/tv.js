@@ -18,7 +18,7 @@ export function parseM3U(txt) {
       const url = l.trim(); const n = cur.name;
       const geo = /Ⓖ/.test(n), yt = /Ⓨ/.test(n) || /youtube\.com|youtu\.be/.test(url), sd = /Ⓢ/.test(n);
       const clean = n.replace(/[ⓈⒼⓎⒷⓉⓇⓂⓍⓌⓁⓃⓄⓅⓀⒽⒿⓊⓋⓏⒶⒸⒹⒺⒻⒾ]/g, '').trim();
-      out.push({ ...cur, name: clean, url, geo, yt, sd, https: url.startsWith('https://'), sport: SPORT.test(clean), news: NEWS.test(clean) });
+      out.push({ ...cur, name: clean, url, geo, yt, sd, https: url.startsWith('https://'), sport: SPORT.test(clean), news: NEWS.test(clean), embed: !yt || !!youtubeEmbed(url) });
       cur = null;
     }
   }

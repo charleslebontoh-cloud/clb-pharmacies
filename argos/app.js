@@ -1,10 +1,10 @@
-// ARGOS 1.0.0 · L'œil du monde, en direct (données publiques uniquement)
+// ARGOS 1.1.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
 import { PLACES, findPlaces, placeByName, AIRLINES } from './geo.js';
 import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js';
 import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -976,7 +976,7 @@ function openCamView(id, list) {
 function showView() {
   const c = CM.all.get(viewList[viewIdx]); if (!c) return;
   const fav = CM.favs.has(c.id);
-  $('#vMedia').innerHTML = camMedia(c, true); wireMedia($('#vMedia'));
+  $('#vMedia').innerHTML = camMedia(c, true); wireMedia($('#vMedia')); const mi = $('#vMedia .camv'); if (mi) { mi.addEventListener('load', placeWm); mi.addEventListener('loadedmetadata', placeWm); } setTimeout(placeWm, 60);
   $('#vTitle').innerHTML = `<b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))} · ${esc(CM.cadence(c))}</small>`;
   $('#vFav').textContent = fav ? '★' : '☆'; $('#vFav').classList.toggle('on', fav);
   $('#vSrc').innerHTML = `${esc(CM.srcName(c.src))}${c.page ? ` · <a href="${esc(c.page)}" target="_blank" rel="noopener">page de la caméra</a>` : ''}${c.src === 'windy' ? ' · Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a>' : ''}`;
@@ -990,7 +990,7 @@ function cinema(on) {
   toast('🎬', 'Mode cinéma', 'Une nouvelle caméra toutes les 10 secondes. Touche 🎬 pour arrêter.', '', 3500);
   cineTimer = setInterval(() => { const m = $('#vMedia'); m.classList.add('fade'); setTimeout(() => { $('#vNext').click(); m.classList.remove('fade'); }, 500); }, 10000);
 }
-function closeView() { cinema(false); $('#viewer').classList.remove('open'); const v0 = $('#vMedia video'); if (v0 && v0._hls) v0._hls.destroy(); $('#vMedia').innerHTML = ''; tvZap = null; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
+function closeView() { cinema(false); const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document); $('#viewer').classList.remove('tv', 'immersive', 'bars'); $('#vCine').style.display = ''; $('#viewer').classList.remove('open'); const v0 = $('#vMedia video'); if (v0 && v0._hls) v0._hls.destroy(); $('#vMedia').innerHTML = ''; tvZap = null; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
 $('#vX').onclick = closeView;
 $('#vCine').onclick = () => cinema(!$('#vCine').classList.contains('on'));
 $('#vFav').onclick = () => { const c = viewList[viewIdx]; const on = CM.toggleFav(c); $('#vFav').textContent = on ? '★' : '☆'; $('#vFav').classList.toggle('on', on); toast(on ? '⭐' : '☆', on ? 'Ajoutée aux favoris' : 'Retirée des favoris', '', '', 2000); };
@@ -1028,7 +1028,7 @@ let tvList = null, tvQ = { f: 'here', q: '', g: null }, tvArr = [], tvZap = null
 async function loadTv() {
   if (tvList) return tvList;
   const c = await idb.get('tv');
-  if (c && Date.now() - c.at < 12 * 3600e3) return tvList = c.list;
+  if (c && Date.now() - c.at < 12 * 3600e3) { tvList = c.list; tvList.forEach(x => { if (x.embed === undefined) x.embed = !x.yt || !!youtubeEmbed(x.url); }); return tvList; }
   try { const txt = await getJSON(TV_URL, { text: true, key: 'tv', timeout: 30000 }); tvList = parseM3U(txt); idb.set('tv', { at: Date.now(), list: tvList }); }
   catch { tvList = c ? c.list : []; }
   return tvList;
@@ -1065,10 +1065,10 @@ async function renderTv() {
     if (tvQ.f === 'all' && !k && !tvQ.g) { $('#tvBody').innerHTML = '<div class="chips wrap">' + groups.map(g => `<button class="chip" data-tg="${esc(g)}">${esc(frCountry(g))} <span class="muted">${list.filter(c => c.group === g).length}</span></button>`).join('') + '</div>'; $$('[data-tg]').forEach(b => b.onclick = () => { tvQ.g = b.dataset.tg; draw(); }); return; }
     const geoNote = hidden ? `<p class="note">${tvQ.showGeo ? `${hidden} chaînes réservées à leur pays sont affichées : elles ne marcheront pas depuis ${esc(here.fr)}.` : `${hidden} chaînes réservées à d'autres pays sont masquées : elles ne marchent pas depuis ${esc(here.fr)}.`} <a href="#" id="tvGeo">${tvQ.showGeo ? 'Les masquer' : 'Les afficher quand même'}</a></p>` : '';
     const head = geoNote + (tvQ.g ? `<div class="camhead"><button class="btn" id="tvBack">‹ Pays</button> <b>${esc(frCountry(tvQ.g))}</b></div>` : (tvQ.f === 'here' && !k ? (hereEmpty ? `<div class="camhead">Tu es en <b>${esc(here.fr)}</b>. La liste officielle gratuite n'a pas encore de chaîne de ce pays : voici les chaînes d'info ouvertes au monde entier, qui marchent d'ici.</div>` : `<div class="camhead">Tu es en <b>${esc(here.fr)}</b> : les chaînes de ce pays et celles ouvertes à tous marchent depuis ici.</div>`) : ''));
-    $('#tvBody').innerHTML = head + (arr.length ? '<div class="tvgrid">' + arr.slice(0, 120).map(c => `<button class="tvc" data-tv="${esc(c.url)}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tvl',textContent:'${esc(c.name.slice(0, 2).toUpperCase())}'}))">` : `<span class="tvl">${esc(c.name.slice(0, 2).toUpperCase())}</span>`}<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? (inHere(c) ? ' · <span class="green">ton pays</span>' : ' · <span class="amber">bloquée ici</span>') : ''}${c.yt ? ' · YouTube' : ''}</small></button>`).join('') + '</div>' : '<p class="note">Aucune chaîne gratuite officielle dans cette liste pour ce choix.</p>');
+    $('#tvBody').innerHTML = head + (arr.length ? '<div class="tvgrid">' + tvArr.map(c => `<button class="tvc" data-tv="${esc(c.url)}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tvl',textContent:'${esc(c.name.slice(0, 2).toUpperCase())}'}))">` : `<span class="tvl">${esc(c.name.slice(0, 2).toUpperCase())}</span>`}<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? (inHere(c) ? ' · <span class="green">ton pays</span>' : ' · <span class="amber">bloquée ici</span>') : ''}${!c.embed ? ' · <span class="muted">s\'ouvre ailleurs</span>' : c.yt ? ' · YouTube' : ''}</small></button>`).join('') + '</div>' : '<p class="note">Aucune chaîne gratuite officielle dans cette liste pour ce choix.</p>');
     const tg = $('#tvGeo'); if (tg) tg.onclick = e => { e.preventDefault(); tvQ.showGeo = !tvQ.showGeo; draw(); };
     const tb = $('#tvBack'); if (tb) tb.onclick = () => { tvQ.g = null; tvQ.f = 'all'; draw(); };
-    tvArr = arr.slice(0, 120);
+    arr.sort((a, b) => (a.embed === b.embed ? 0 : a.embed ? -1 : 1)); tvArr = arr.slice(0, 120);
     $$('[data-tv]').forEach(b => b.onclick = () => playTv(list.find(c => c.url === b.dataset.tv)));
   };
   $$('[data-tf]').forEach(b => b.onclick = () => { tvQ.f = b.dataset.tf; tvQ.g = null; tvQ.q = ''; $('#tvQ').value = ''; draw(); });
@@ -1077,19 +1077,48 @@ async function renderTv() {
 }
 function playTv(c) {
   if (!c) return;
-  $('#viewer').classList.add('open'); viewList = []; tvZap = { i: Math.max(0, tvArr.indexOf(c)) }; $('#vPos').textContent = tvArr.length > 1 ? `${tvZap.i + 1} / ${tvArr.length} · glisse pour zapper` : ''; $('#vFav').style.display = 'none'; $('#vMap').style.display = 'none';
+  $('#viewer').classList.add('open', 'tv'); viewList = []; tvZap = { i: Math.max(0, tvArr.indexOf(c)) }; $('#vPos').textContent = tvArr.length > 1 ? `${tvZap.i + 1} / ${tvArr.length} · glisse pour zapper` : ''; $('#vFav').style.display = 'none'; $('#vMap').style.display = 'none'; $('#vCine').style.display = 'none';
   $('#vTitle').innerHTML = `<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? ' · réservée à son pays par l\'éditeur' : ''}</small>`;
   $('#vSrc').innerHTML = 'Flux officiel gratuit · liste Free-TV';
   if (c.yt) {
     const e = youtubeEmbed(c.url);
-    $('#vMedia').innerHTML = e ? `<iframe class="camv" src="${esc(e)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>` : `<div class="vmsg"><p>Cette chaîne diffuse son direct sur YouTube.</p><a class="btn pri" href="${esc(c.url)}" target="_blank" rel="noopener">Ouvrir dans YouTube</a></div>`;
-    return;
+    $('#vMedia').innerHTML = e ? `<iframe class="camv" src="${esc(e)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>` : `<div class="vmsg"><p>${esc(c.name)} ne permet de regarder son direct que sur sa propre page YouTube.</p><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">S'ouvre ailleurs : YouTube</a></div>`;
+    placeWm(); return;
   }
-  $('#vMedia').innerHTML = '<video class="camv" controls playsinline autoplay></video><div class="vmsg" id="tvErr" hidden></div>';
+  $('#vMedia').innerHTML = '<video class="camv" playsinline autoplay x-webkit-airplay="allow"></video><div class="vmsg" id="tvErr" hidden></div>';
   const v = $('#vMedia video');
   v.addEventListener('error', () => { const m = $('#tvErr'); if (!m) return; m.hidden = false; m.innerHTML = c.geo ? `<p>${esc(c.name)} limite son direct à son pays (${esc(frCountry(c.group))}). Il marchera quand tu y seras.</p>` : `<p>Le direct de ${esc(c.name)} ne répond pas pour l'instant. La chaîne a peut-être changé son adresse.</p>`; });
+  v.addEventListener('loadedmetadata', placeWm); v.addEventListener('playing', () => { $('#vPlay').textContent = '⏸'; }); v.addEventListener('pause', () => { $('#vPlay').textContent = '▶️'; });
   playHls(v, c.url).catch(() => v.dispatchEvent(new Event('error')));
+  $('#vMute').textContent = v.muted ? '🔇' : '🔊';
+  placeWm();
 }
+// logo ARGOS posé sur l'image, en haut au centre (là où les chaînes mettent rarement le leur)
+function placeWm() {
+  const wm = $('#vWm'), box = $('#vMedia'); if (!wm || !box) return;
+  const el = box.querySelector('.camv'); const R = box.getBoundingClientRect();
+  let w = R.width, h = R.height;
+  const nw = el?.videoWidth || el?.naturalWidth || (el?.tagName === 'IFRAME' ? 16 : 0), nh = el?.videoHeight || el?.naturalHeight || (el?.tagName === 'IFRAME' ? 9 : 0);
+  if (nw && nh) { const k = Math.min(R.width / nw, R.height / nh); w = nw * k; h = nh * k; }
+  wm.style.top = (R.top + (R.height - h) / 2 + 8) + 'px'; wm.style.left = (R.left + R.width / 2) + 'px'; wm.hidden = !el;
+}
+addEventListener('resize', () => setTimeout(placeWm, 150));
+// plein écran : vrai plein écran quand l'appareil le permet, sinon mode immersif (iPhone)
+function toggleFull() {
+  const v = $('#viewer');
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); v.classList.remove('immersive'); return; }
+  if (v.classList.contains('immersive')) { v.classList.remove('immersive'); setTimeout(placeWm, 200); return; }
+  const req = v.requestFullscreen || v.webkitRequestFullscreen;
+  v.classList.add('immersive');
+  if (req) { try { const r = req.call(v); if (r && r.catch) r.catch(() => {}); screen.orientation?.lock?.('landscape').catch(() => {}); } catch {} }
+  setTimeout(placeWm, 300);
+}
+$('#vFull').onclick = toggleFull;
+$('#vMedia').addEventListener('click', e => { if (e.target.closest('a,button')) return; const v = $('#viewer'); if (v.classList.contains('immersive')) v.classList.toggle('bars'); });
+$('#vPlay').onclick = () => { const v = $('#vMedia video'); if (!v) return; v.paused ? v.play() : v.pause(); };
+$('#vMute').onclick = () => { const v = $('#vMedia video'); if (!v) return; v.muted = !v.muted; $('#vMute').textContent = v.muted ? '🔇' : '🔊'; };
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('#viewer').classList.remove('immersive'); setTimeout(placeWm, 200); });
 
 // =====================================================================
 // MENU « PLUS »
@@ -1563,7 +1592,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { LS.set('seenVersion', VERSION); setTimeout(() => toast('👁️', 'Bienvenue dans ARGOS 1.0.0', 'Globe en direct, avions, satellites, ISS, séismes, actualité localisée, caméras, ciel au-dessus de toi. Touche 🔍 pour chercher, ou dis « Argos, que se passe-t-il à Kinshasa ? »', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { LS.set('seenVersion', VERSION); setTimeout(() => toast('📺', 'ARGOS 1.1.0', 'Les chaînes se regardent maintenant dans ARGOS, en plein écran, avec le logo ARGOS dans un coin. Celles qui refusent d\'être lues ailleurs que chez elles sont marquées « s\'ouvre ailleurs ».', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

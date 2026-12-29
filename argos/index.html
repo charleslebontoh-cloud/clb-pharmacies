@@ -200,6 +200,12 @@ iframe.cam{width:100%;aspect-ratio:16/10;border:0;border-radius:14px;margin-top:
 #vBottom{bottom:0;padding-bottom:calc(var(--safe-b) + 12px);padding-top:28px;background:linear-gradient(#0000,#000c)}
 #vBottom>div{flex:1;min-width:0;text-align:center}
 #vTitle{flex:1;min-width:0}#vTitle b{display:block;font:700 17px var(--tech);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vTitle small{color:var(--muted);font-size:12px}
+#vWm{position:fixed;z-index:3;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:3px 8px 3px 3px;border-radius:999px;background:rgba(5,12,22,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.72;pointer-events:none;font:800 9.5px var(--disp);letter-spacing:.2em;color:#e9f1ff}
+#vWm img{width:18px;height:18px;border-radius:5px}
+#viewer:not(.tv) .tvonly{display:none}
+#viewer.immersive #vTop,#viewer.immersive #vBottom{opacity:0;pointer-events:none;transition:opacity .3s}
+#viewer.immersive.bars #vTop,#viewer.immersive.bars #vBottom{opacity:1;pointer-events:auto}
+#viewer.immersive #vMedia .camv{object-fit:contain}
 #vFav.on,#vCine.on{color:var(--amber);border-color:var(--amber)}
 #vMedia{transition:opacity .5s}#vMedia.fade{opacity:0}
 #wall{position:fixed;inset:0;z-index:65;background:#02040a;display:none;flex-direction:column;padding:calc(var(--safe-t) + 8px) 8px calc(var(--safe-b) + 8px)}
@@ -230,7 +236,7 @@ iframe.cam{width:100%;aspect-ratio:16/10;border:0;border-radius:14px;margin-top:
  <div id="forge" aria-label="ARGOS"></div>
  <div class="ld" id="ld">Assemblage…</div>
  <button id="skip">Passer</button>
- <small>version 1.0.0 · 29 déc. 2026 · données publiques uniquement</small>
+ <small>version 1.1.0 · 29 déc. 2026 · données publiques uniquement</small>
 </div>
 
 <div id="top">
@@ -288,8 +294,9 @@ iframe.cam{width:100%;aspect-ratio:16/10;border:0;border-radius:14px;margin-top:
 
 <div id="viewer">
  <div id="vMedia"></div>
+ <div id="vWm" hidden><img src="icon-192.png" alt=""><span>ARGOS</span></div>
  <div id="vTop"><button class="ib" id="vX" aria-label="Fermer">✕</button><div id="vTitle"></div><button class="ib" id="vFav" aria-label="Favori">☆</button></div>
- <div id="vBottom"><button class="ib" id="vPrev" aria-label="Précédente">‹</button><div><div id="vSrc" class="note"></div><span id="vPos" class="note"></span></div><button class="ib" id="vCine" aria-label="Mode cinéma">🎬</button><button class="ib" id="vMap" aria-label="Voir sur le globe">🌐</button><button class="ib" id="vNext" aria-label="Suivante">›</button></div>
+ <div id="vBottom"><button class="ib" id="vPrev" aria-label="Précédente">‹</button><button class="ib tvonly" id="vPlay" aria-label="Lecture ou pause">⏸</button><button class="ib tvonly" id="vMute" aria-label="Son">🔊</button><div><div id="vSrc" class="note"></div><span id="vPos" class="note"></span></div><button class="ib" id="vCine" aria-label="Mode cinéma">🎬</button><button class="ib" id="vMap" aria-label="Voir sur le globe">🌐</button><button class="ib" id="vFull" aria-label="Plein écran">⛶</button><button class="ib" id="vNext" aria-label="Suivante">›</button></div>
 </div>
 <div id="wall"><div id="wallTop"><span class="pill live">MUR D'ÉCRANS</span><span id="wallName"></span><span class="sp"></span><span id="wallClock" class="num"></span><button class="ib" id="wallX" aria-label="Fermer">✕</button></div><div id="wallGrid"></div></div>
 <div id="ar"><video id="arVid" playsinline muted autoplay></video><canvas id="arCan"></canvas>
@@ -298,6 +305,6 @@ iframe.cam{width:100%;aspect-ratio:16/10;border:0;border-radius:14px;margin-top:
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
-<script type="module" src="app.js?v=1.0.0f"></script>
+<script type="module" src="app.js?v=1.1.0"></script>
 </body>
 </html>
