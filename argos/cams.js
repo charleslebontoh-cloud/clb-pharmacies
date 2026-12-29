@@ -122,9 +122,11 @@ export function makeCams(ctx) {
   const CITY_SRC = new Set(['mad', 'tfl', 'hk', 'lyon', 'nyc', 'sg', 'frod']);
   function scenic(c) {
     if (c.cats?.some(k => ['beach', 'city', 'port', 'mountain', 'nature', 'landmark'].includes(k)) && c.src === 'windy') return 3;
-    if (SCENIC.test(c.title || '')) return 3;
+    const t = c.title || '';
+    if (/\b(I-\d|SR-\d|US[- ]?\d|Hwy|Rte|Route \d|A-\d|AP-\d|N-\d|M-?\d|km \d)|_[A-Z]{2,3}\d{2,3}_/i.test(t)) return /beach|playa|plage|pier|waikiki|bay\b|ocean|coast|PCH/i.test(t) ? 1.6 : 0.8;
+    if (SCENIC.test(t)) return 3;
     if (CITY_SRC.has(c.src) || (c.src === 'usdot' && c.city === 'Hawaii')) return 2;
-    return /\b(I-\d|SR-\d|US[- ]?\d|A-\d|AP-\d|N-\d|M-?\d|km \d)/i.test(c.title || '') ? 0.8 : 1;
+    return 1;
   }
   const rank = c => (isVideo(c) ? 5 : 1) * scenic(c);
   function list({ lat, lon, cat = 'all', q = '', max = 60 } = {}) {
