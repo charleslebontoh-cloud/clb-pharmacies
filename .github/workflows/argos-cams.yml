@@ -9,6 +9,7 @@ on:
     paths: [tools/argos_cams.py, .github/workflows/argos-cams.yml]
 permissions:
   contents: write
+concurrency: { group: argos-cams, cancel-in-progress: true }
 jobs:
   cams:
     runs-on: ubuntu-latest
