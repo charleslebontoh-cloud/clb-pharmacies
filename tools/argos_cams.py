@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ARGOS : rassemble des caméras publiques officielles d'Espagne et de France
+"""ARGOS : rassemble des caméras publiques officielles du monde
 dans argos/data/cams-eu.json (lieu, nom, adresse de l'image), une fois par jour.
 
 Les images restent servies par leurs éditeurs : ARGOS ne copie que la liste.
@@ -91,8 +91,8 @@ def madrid():
         if not m or not coords: continue
         if not report['sources'].get('mad', {}).get('raw'): note('mad', raw=desc[:400], name=name)
         if not name or name.lower().startswith('camara'):
-            txt = re.sub(r'<[^>]+>', ' ', re.sub(IMG, ' ', desc)); txt = re.sub(r'\s+', ' ', txt).strip()
-            name = txt[:70] or name
+            parts = [x.strip() for x in re.split(r'<[^>]+>|\n', desc) if x.strip() and not IMG.search(x) and not x.strip().isdigit()]
+            name = (parts[0].title() if parts else name)[:70]
         try: lon, lat = [float(x) for x in coords.split(',')[:2]]
         except Exception: continue
         if not ok_coord(lat, lon, ES): continue
@@ -158,6 +158,127 @@ def lyon():
     return []
 
 
+WORLD = (-90, 90, -180, 180)
+
+
+def caltrans():
+    out = []
+    for d in range(1, 13):
+        try:
+            j = json.loads(get(f'https://cwwp2.dot.ca.gov/data/d{d}/cctv/cctvStatusD{d:02d}.json', 60))
+        except Exception as e:
+            note('caltrans', **{f'err_d{d}': str(e)[:120]}); continue
+        for it in j.get('data', []):
+            c = it.get('cctv') or {}
+            if str(c.get('inService', 'true')).lower() == 'false': continue
+            loc = c.get('location') or {}
+            img = ((c.get('imageData') or {}).get('static') or {}).get('currentImageURL') or ''
+            try: lat, lon = float(loc.get('latitude')), float(loc.get('longitude'))
+            except Exception: continue
+            if not img.startswith('http'): continue
+            img = img.replace('http://', 'https://', 1)
+            out.append({'id': 'ca:' + str(c.get('index') or img.rsplit('/', 2)[-2]), 'src': 'caltrans', 'title': (loc.get('locationName') or 'Caltrans')[:80], 'lat': round(lat, 5), 'lon': round(lon, 5), 'city': loc.get('nearbyPlace') or '', 'country': 'États-Unis', 'cats': ['traffic'], 'img': img, 'every': 300, 'bust': True})
+    if out: note('caltrans', sample=out[:1])
+    return out
+
+
+def otcm_usa():
+    # OpenTrafficCamMap (licence MIT) : caméras publiques des départements des transports des États-Unis
+    j = json.loads(get('https://raw.githubusercontent.com/AidanWelch/OpenTrafficCamMap/master/cameras/USA.json', 120))
+    out = []
+    for state, regions in j.items():
+        if state.lower() == 'california': continue  # Caltrans directement
+        for region, cams in (regions or {}).items():
+            for c in cams or []:
+                fmt = (c.get('format') or '').upper(); url = c.get('url') or ''
+                if fmt != 'IMAGE_STREAM' or not url.startswith('https://'): continue
+                try: lat, lon = float(c['latitude']), float(c['longitude'])
+                except Exception: continue
+                out.append({'id': 'us:' + re.sub(r'\W+', '', url)[-40:], 'src': 'usdot', 'title': (c.get('description') or 'Caméra')[:80], 'lat': round(lat, 5), 'lon': round(lon, 5), 'city': state, 'country': 'États-Unis', 'cats': ['traffic'], 'img': url, 'every': max(30, int((c.get('updateRate') or 60000) / 1000)), 'bust': True})
+    if out: note('usdot', sample=out[:1])
+    return out
+
+
+def generic_records(obj, src, country, box, cats, every, city=''):
+    # parcourt un JSON quelconque : chaque objet qui a une image et des coordonnées devient une caméra
+    out = []
+    def walk(o):
+        if isinstance(o, dict):
+            low = {k.lower(): v for k, v in o.items()}
+            lat = next((low[k] for k in ('lat', 'latitude', 'y') if k in low), None)
+            lon = next((low[k] for k in ('lon', 'lng', 'long', 'longitude', 'x') if k in low), None)
+            img = next((v for k, v in low.items() if isinstance(v, str) and IMG.search(v) and ('image' in k or 'url' in k or 'thumb' in k or 'src' in k)), None)
+            if lat is not None and lon is not None and img:
+                try:
+                    la, lo = float(lat), float(lon)
+                    if ok_coord(la, lo, box):
+                        name = next((str(low[k]) for k in ('name', 'description', 'title', 'location', 'nom', 'locationname') if low.get(k)), 'Caméra')
+                        out.append({'id': src + ':' + re.sub(r'\W+', '', IMG.search(img).group(0))[-40:], 'src': src, 'title': name[:80], 'lat': round(la, 5), 'lon': round(lo, 5), 'city': city or str(low.get('region') or low.get('district') or ''), 'country': country, 'cats': cats, 'img': IMG.search(img).group(0), 'every': every, 'bust': True})
+                        return
+                except Exception:
+                    pass
+            for v in o.values(): walk(v)
+        elif isinstance(o, list):
+            for v in o: walk(v)
+    walk(obj)
+    return out
+
+
+def xml_to_obj(raw):
+    root = ET.fromstring(raw)
+    def conv(e):
+        kids = list(e)
+        if not kids: return (e.text or '').strip()
+        d = {}
+        for k in kids:
+            d.setdefault(local(k.tag), []).append(conv(k))
+        return {k: (v[0] if len(v) == 1 else v) for k, v in d.items()}
+    return conv(root)
+
+
+def nz():
+    raw = get('https://trafficnz.info/service/traffic/rest/4/cameras/all', 60)
+    obj = json.loads(raw) if raw.strip()[:1] in (b'{', b'[') else xml_to_obj(raw)
+    out = generic_records(obj, 'nz', 'Nouvelle-Zélande', (-48, -33, 165, 179.9), ['traffic'], 60)
+    if out: note('nz', sample=out[:1])
+    return out
+
+
+def hongkong():
+    import csv, io
+    last = None
+    for u in ('https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.csv',
+              'https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.xml'):
+        try:
+            raw = get(u, 60)
+        except Exception as e:
+            last = e; continue
+        rows = []
+        if u.endswith('.csv'):
+            rows = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig', 'replace'))))
+        else:
+            o = xml_to_obj(raw)
+            def walk(x):
+                if isinstance(x, dict):
+                    if 'key' in {k.lower() for k in x}: rows.append(x)
+                    for v in x.values(): walk(v)
+                elif isinstance(x, list):
+                    for v in x: walk(v)
+            walk(o)
+        out = []
+        for r in rows:
+            r = {k.lower().strip(): v for k, v in r.items()}
+            key = (r.get('key') or '').strip()
+            try: lat, lon = float(r.get('latitude')), float(r.get('longitude'))
+            except Exception: continue
+            if not key: continue
+            out.append({'id': 'hk:' + key, 'src': 'hk', 'title': (r.get('description') or key)[:80], 'lat': round(lat, 5), 'lon': round(lon, 5), 'city': r.get('district') or r.get('region') or 'Hong Kong', 'country': 'Hong Kong', 'cats': ['traffic', 'city'], 'img': f'https://tdcctv.data.one.gov.hk/{key}.JPG', 'every': 120, 'bust': True})
+        note('hk', used=u, columns=list(rows[0].keys())[:12] if rows else [])
+        if out: note('hk', sample=out[:1]); return out
+    if last: raise last
+    return []
+
+
 LICENCES_OK = {'lov2', 'fr-lo', 'odc-odbl', 'cc-by', 'cc-by-sa', 'odc-by', 'cc-zero', 'odc-pddl'}
 
 
@@ -187,7 +308,7 @@ def france_open():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     cams = []
-    for name, fn in (('dgt', dgt), ('mad', madrid), ('lyon', lyon), ('frod', france_open)):
+    for name, fn in (('dgt', dgt), ('mad', madrid), ('lyon', lyon), ('frod', france_open), ('caltrans', caltrans), ('usdot', otcm_usa), ('nz', nz), ('hk', hongkong)):
         try:
             got = fn(); cams += got; note(name, count=len(got))
         except Exception as e:
