@@ -351,6 +351,14 @@ def main():
             note(name, count=0, error=f'{type(e).__name__}: {e}'[:300])
         print(name, report['sources'].get(name, {}).get('count'), report['sources'].get(name, {}).get('error', ''))
     prev = OUT / 'cams-eu.json'
+    # une source qui ne répond pas aujourd'hui garde ses caméras d'hier, pour ne pas faire disparaître un pays
+    try: old = json.loads(prev.read_text()).get('cams', []) if prev.exists() else []
+    except Exception: old = []
+    have = {c['src'] for c in cams}
+    for name in report['sources']:
+        if not report['sources'][name].get('count') and name not in have:
+            kept = [c for c in old if c.get('src') == name]
+            if kept: cams += kept; report['sources'][name]['kept_from_previous'] = len(kept)
     if not cams and prev.exists():
         print('aucune caméra, fichier précédent conservé'); (OUT / 'cams-eu-report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1)); return
     prev.write_text(json.dumps({'at': report['at'], 'cams': cams}, ensure_ascii=False, separators=(',', ':')))
