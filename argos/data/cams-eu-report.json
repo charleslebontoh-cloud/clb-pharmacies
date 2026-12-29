@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T08:19:20Z",
+ "at": "2026-12-29T08:26:50Z",
  "sources": {
   "dgt": {
    "urls": 1983,
@@ -73,9 +73,43 @@
    "count": 1983
   },
   "mad": {
-   "count": 0,
-   "error": "HTTPError: HTTP Error 403: Forbidden",
-   "kept_from_previous": 357
+   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=38699  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
+   "name": "",
+   "sample": [
+    {
+     "id": "mad:Camara06303",
+     "src": "mad",
+     "title": "Plaza De Castilla (Norte)",
+     "lat": 40.46606,
+     "lon": -3.68894,
+     "city": "Madrid",
+     "country": "Espagne",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=38699",
+     "every": 600,
+     "bust": true
+    },
+    {
+     "id": "mad:Camara06304",
+     "src": "mad",
+     "title": "Plaza De Castilla (Sur)",
+     "lat": 40.46578,
+     "lon": -3.68963,
+     "city": "Madrid",
+     "country": "Espagne",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=38699",
+     "every": 600,
+     "bust": true
+    }
+   ],
+   "count": 357
   },
   "lyon": {
    "license": "lov2",
