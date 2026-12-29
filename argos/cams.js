@@ -65,7 +65,7 @@ export function makeCams(ctx) {
     },
     // Espagne et France : liste officielle rassemblée chaque jour par le dépôt, images servies par leurs éditeurs
     async eu() {
-      const d = await getJSON('./data/cams-eu.json?d=' + new Date().toISOString().slice(0, 10), { key: 'cam:eu', timeout: 30000 });
+      const d = await getJSON(new URL('./data/cams-eu.json?d=' + new Date().toISOString().slice(0, 10), location.href).href, { key: 'cam:eu', timeout: 30000 });
       const n = {};
       for (const c of d.cams || []) { add(c); n[c.src] = (n[c.src] || 0) + 1; }
       for (const k of Object.keys(n)) counts[k] = n[k];
