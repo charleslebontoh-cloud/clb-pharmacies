@@ -1,0 +1,166 @@
+{
+ "at": "2026-12-29T07:08:23Z",
+ "sources": {
+  "dgt": {
+   "urls": 1983,
+   "sample": [
+    {
+     "id": "dgt:176130",
+     "src": "dgt",
+     "title": "A-62 · BURGOS",
+     "lat": 42.2624,
+     "lon": -3.9403,
+     "city": "BURGOS",
+     "country": "Espagne",
+     "cats": [
+      "traffic"
+     ],
+     "img": "https://etraffic.dgt.es/camarasEtraffic/176130.jpg",
+     "every": 300,
+     "bust": true
+    },
+    {
+     "id": "dgt:176131",
+     "src": "dgt",
+     "title": "A-62 · BURGOS",
+     "lat": 42.2272,
+     "lon": -3.9953,
+     "city": "BURGOS",
+     "country": "Espagne",
+     "cats": [
+      "traffic"
+     ],
+     "img": "https://etraffic.dgt.es/camarasEtraffic/176131.jpg",
+     "every": 300,
+     "bust": true
+    }
+   ],
+   "fields": [
+    "_tpegnonjunctionpointextension",
+    "_tpegsimplepointextension",
+    "country",
+    "device",
+    "deviceurl",
+    "extendedtpegnonjunctionpoint",
+    "extendedtpegsimplepoint",
+    "feeddescription",
+    "headerinformation",
+    "informationstatus",
+    "kilometerpoint",
+    "lastupdateofdeviceinformation",
+    "latitude",
+    "longitude",
+    "nationalidentifier",
+    "payload",
+    "point",
+    "pointcoordinates",
+    "pointlocation",
+    "province",
+    "publicationcreator",
+    "publicationtime",
+    "roaddestination",
+    "roadinformation",
+    "roadname",
+    "supplementarypositionaldescription",
+    "tpegdirection",
+    "tpegdirectionroad",
+    "tpegpointlocation",
+    "tpegsimplepointlocationtype",
+    "typeofdevice",
+    "value",
+    "values"
+   ],
+   "count": 1983
+  },
+  "mad": {
+   "sample": [
+    {
+     "id": "mad:Camara06303",
+     "src": "mad",
+     "title": "Caméra Madrid",
+     "lat": 40.46606,
+     "lon": -3.68894,
+     "city": "Madrid",
+     "country": "Espagne",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=44909",
+     "every": 600,
+     "bust": true
+    },
+    {
+     "id": "mad:Camara06304",
+     "src": "mad",
+     "title": "Caméra Madrid",
+     "lat": 40.46578,
+     "lon": -3.68963,
+     "city": "Madrid",
+     "country": "Espagne",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=44909",
+     "every": 600,
+     "bust": true
+    }
+   ],
+   "count": 357
+  },
+  "lyon": {
+   "license": "lov2",
+   "resources": [
+    [
+     "shp",
+     "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvocameracriter&outputFormat=shape-zip&SRSNAME=EPSG:2154"
+    ],
+    [
+     "geojson",
+     "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvocameracriter&outputFormat=application/json&SRSNAME=EPSG:4326"
+    ],
+    [
+     "csv",
+     "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvocameracriter&outputFormat=CSV&SRSNAME=EPSG:4326"
+    ]
+   ],
+   "used": "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon%3Apvo_patrimoine_voirie.pvocameracriter&outputFormat=application%2Fjson&SRSNAME=EPSG%3A4326",
+   "sample": [
+    {
+     "id": "lyon:CWTA006JPG",
+     "src": "lyon",
+     "title": "Porte de Valvert",
+     "lat": 45.76378,
+     "lon": 4.7813,
+     "city": "Lyon",
+     "country": "France",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://download.data.grandlyon.com/files/rdata/pvo_patrimoine_voirie.pvocameracriter/CWTA006.JPG",
+     "every": 60,
+     "bust": true
+    },
+    {
+     "id": "lyon:CWL6165JPG",
+     "src": "lyon",
+     "title": "Caluire",
+     "lat": 45.77169,
+     "lon": 4.85873,
+     "city": "Lyon",
+     "country": "France",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://download.data.grandlyon.com/files/rdata/pvo_patrimoine_voirie.pvocameracriter/CWL6165.JPG",
+     "every": 60,
+     "bust": true
+    }
+   ],
+   "count": 15
+  }
+ }
+}
