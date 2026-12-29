@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T07:13:39Z",
+ "at": "2026-12-29T07:16:59Z",
  "sources": {
   "dgt": {
    "urls": 1983,
@@ -73,7 +73,7 @@
    "count": 1983
   },
   "mad": {
-   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=10566  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
+   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=87021  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
    "name": "",
    "sample": [
     {
@@ -88,7 +88,7 @@
       "traffic",
       "city"
      ],
-     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=10566",
+     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=87021",
      "every": 600,
      "bust": true
     },
@@ -104,7 +104,7 @@
       "traffic",
       "city"
      ],
-     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=10566",
+     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=87021",
      "every": 600,
      "bust": true
     }
@@ -209,11 +209,16 @@
    "count": 4625
   },
   "nz": {
+   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><camera><description>South along Hinds Highway from Lagmhor Rd</description><direction>Southbound</direction><group>NA</group><highway>SH1</highway><id>714</id><imageUrl>/camera/714.jpg</imageUrl><journey><id>86</id><name>SH1</name><startLatitude>-41.95451983830064</startLatitude><startLongitude>174.0602710085141</startLongitude><endLatitude>-44.837365394582335</endLatitude><endLongitude>171.07676518294429</endLongitude><time>00:00:00</time></journey><journeyLeg><name>Ashburton to Rangitata</name><totalLength>35.425</totalLength>",
    "count": 0
   },
   "hk": {
    "count": 0,
-   "error": "Error: new-line character seen in unquoted field - do you need to open the file with newline=''?"
+   "error": "AttributeError: 'NoneType' object has no attribute 'lower'"
+  },
+  "otcm": {
+   "countries": {},
+   "count": 0
   }
  }
 }
