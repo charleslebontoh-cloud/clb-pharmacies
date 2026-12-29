@@ -103,12 +103,17 @@ function updateAlertBadge(reset) { if (reset) unread = 0; else unread++; LS.set(
 
 // ---------- globe ----------
 C.Ion.defaultAccessToken = '';
-const viewer = new C.Viewer('globe', {
+// Si l'appareil n'a pas de WebGL, le globe est remplacé par un objet neutre : caméras et télé marchent quand même.
+const NOGL = (() => { try { const c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')); } catch { return true; } })();
+function stub() { const f = function () { return P; }; const P = new Proxy(f, { get: (t, k) => k === Symbol.toPrimitive ? () => NaN : k === 'then' ? undefined : k === 'length' ? 0 : P, set: () => true, apply: () => P, construct: () => P }); return P; }
+let viewer = null, globeOk = !NOGL;
+if (globeOk) { try { viewer = new C.Viewer('globe', {
   baseLayer: false, animation: false, timeline: false, geocoder: false, homeButton: false, sceneModePicker: false,
   baseLayerPicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
   creditContainer: document.getElementById('credits'), shouldAnimate: true,
   contextOptions: { webgl: { powerPreference: 'high-performance' } }
-});
+}); } catch (e) { globeOk = false; document.querySelectorAll('.cesium-widget-errorPanel').forEach(x => x.remove()); } }
+if (!globeOk) viewer = stub();
 const scene = viewer.scene, globe = scene.globe, camera = viewer.camera;
 globe.enableLighting = true; globe.showGroundAtmosphere = true; globe.baseColor = C.Color.fromCssColorString('#06101f');
 globe.maximumScreenSpaceError = 2.5; globe.tileCacheSize = 300;
@@ -120,7 +125,7 @@ applyPerf();
 camera.setView({ destination: C.Cartesian3.fromDegrees(S.loc.lon - 8, S.loc.lat - 6, 16_000_000) });
 
 // horloge (machine à remonter le temps)
-const clock = viewer.clock; clock.clockStep = C.ClockStep.SYSTEM_CLOCK_MULTIPLIER; clock.multiplier = 1; clock.shouldAnimate = true;
+const clock = globeOk ? viewer.clock : new C.Clock({ shouldAnimate: true }); if (!globeOk) setInterval(() => clock.tick(), 250); clock.clockStep = C.ClockStep.SYSTEM_CLOCK_MULTIPLIER; clock.multiplier = 1; clock.shouldAnimate = true;
 const T = () => C.JulianDate.toDate(clock.currentTime).getTime();
 const isLive = () => Math.abs(T() - Date.now()) < 8000 && clock.multiplier === 1 && clock.shouldAnimate;
 
@@ -447,6 +452,7 @@ function replayAir() {
   for (const p of air.values()) if (p.bb && !keep.has(p.hex)) p.bb.show = false;
 }
 function centerLatLon() {
+  if (!globeOk) return null;
   const cv = scene.canvas; const ray = camera.getPickRay(new C.Cartesian2(cv.clientWidth / 2, cv.clientHeight / 2));
   const pt = ray && globe.pick(ray, scene) || camera.pickEllipsoid(new C.Cartesian2(cv.clientWidth / 2, cv.clientHeight / 2));
   if (!pt) return null; const c = C.Cartographic.fromCartesian(pt); return { lat: c.latitude / RAD, lon: c.longitude / RAD };
@@ -711,6 +717,7 @@ handler.setInputAction(() => { if (S.follow) unfollow(); }, C.ScreenSpaceEventTy
 
 function flyTo(lat, lon, h = 1.5e6, sel, pitch = -90, dur = 2.2) {
   unfollow();
+  if (!globeOk) { if (sel) select(sel, false); return; }
   camera.flyTo({ destination: C.Cartesian3.fromDegrees(lon, lat - (pitch > -80 ? h / 111000 * 0.6 : 0), h), orientation: { heading: 0, pitch: C.Math.toRadians(pitch), roll: 0 }, duration: dur, complete: () => sel && select(sel, false) });
 }
 let orbitPrim = null, trackPrim = null;
@@ -1002,20 +1009,26 @@ async function renderTv() {
     <div class="camsearch"><input type="search" id="tvQ" placeholder="Chaîne ou pays (ex. France 24, RTI, Brésil)" value="${esc(tvQ.q)}"></div>
     <div class="chips"><button class="chip" data-tf="here">📍 ${esc(here.fr)}</button><button class="chip" data-tf="news">📰 Infos</button><button class="chip" data-tf="sport">⚽ Sport</button><button class="chip" data-tf="open">🌍 Partout</button><button class="chip" data-tf="all">Tous les pays</button></div>
     <div id="tvBody"></div>
-    <p class="note" style="margin-top:12px">Liste du projet Free-TV, qui ne garde que les chaînes diffusées gratuitement et officiellement par leurs éditeurs. Le badge « son pays » signale une chaîne que l'éditeur limite à son territoire : elle marche quand tu y es, ARGOS ne contourne pas cette limite. Les grands matchs payants (Canal+, beIN…) n'y sont pas.</p>`);
+    <p class="note" style="margin-top:12px">Liste du projet Free-TV, qui ne garde que les chaînes diffusées gratuitement et officiellement par leurs éditeurs. ARGOS repère le pays où tu es et masque les chaînes que leur éditeur bloque hors de leur territoire, pour ne te montrer que ce qui marche d'ici. Ce blocage vient des chaînes : ARGOS ne le contourne pas. Les grands matchs payants (Canal+, beIN…) n'y sont pas.</p>`);
   const draw = () => {
     $$('[data-tf]').forEach(b => b.classList.toggle('on', b.dataset.tf === tvQ.f && !tvQ.g));
     let arr = list.filter(c => c.https || c.yt);
+    // chaînes réservées à un autre pays : masquées, elles ne marcheraient pas d'ici
+    const inHere = c => here.names.some(n => n.toLowerCase() === c.group.toLowerCase()) || frCountry(c.group) === here.fr;
+    const hidden = arr.filter(c => c.geo && !inHere(c)).length;
+    if (!tvQ.showGeo) arr = arr.filter(c => !c.geo || inHere(c));
     const k = tvQ.q.toLowerCase();
     if (k) arr = arr.filter(c => (c.name + ' ' + c.group + ' ' + frCountry(c.group)).toLowerCase().includes(k));
     else if (tvQ.g) arr = arr.filter(c => c.group === tvQ.g);
-    else if (tvQ.f === 'here') arr = arr.filter(c => here.names.some(n => n.toLowerCase() === c.group.toLowerCase()) || frCountry(c.group) === here.fr);
+    else if (tvQ.f === 'here') arr = arr.filter(inHere);
     else if (tvQ.f === 'news') arr = arr.filter(c => c.news);
     else if (tvQ.f === 'sport') arr = arr.filter(c => c.sport);
     else if (tvQ.f === 'open') arr = arr.filter(c => !c.geo);
     if (tvQ.f === 'all' && !k && !tvQ.g) { $('#tvBody').innerHTML = '<div class="chips wrap">' + groups.map(g => `<button class="chip" data-tg="${esc(g)}">${esc(frCountry(g))} <span class="muted">${list.filter(c => c.group === g).length}</span></button>`).join('') + '</div>'; $$('[data-tg]').forEach(b => b.onclick = () => { tvQ.g = b.dataset.tg; draw(); }); return; }
-    const head = tvQ.g ? `<div class="camhead"><button class="btn" id="tvBack">‹ Pays</button> <b>${esc(frCountry(tvQ.g))}</b></div>` : (tvQ.f === 'here' && !k ? `<div class="camhead">Tu es en <b>${esc(here.fr)}</b> : les chaînes de ce pays et celles ouvertes à tous marchent depuis ici.</div>` : '');
-    $('#tvBody').innerHTML = head + (arr.length ? '<div class="tvgrid">' + arr.slice(0, 120).map(c => `<button class="tvc" data-tv="${esc(c.url)}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tvl',textContent:'${esc(c.name.slice(0, 2).toUpperCase())}'}))">` : `<span class="tvl">${esc(c.name.slice(0, 2).toUpperCase())}</span>`}<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? ' · <span class="amber">son pays</span>' : ''}${c.yt ? ' · YouTube' : ''}</small></button>`).join('') + '</div>' : '<p class="note">Aucune chaîne gratuite officielle dans cette liste pour ce choix.</p>');
+    const geoNote = hidden ? `<p class="note">${tvQ.showGeo ? `${hidden} chaînes réservées à leur pays sont affichées : elles ne marcheront pas depuis ${esc(here.fr)}.` : `${hidden} chaînes réservées à d'autres pays sont masquées : elles ne marchent pas depuis ${esc(here.fr)}.`} <a href="#" id="tvGeo">${tvQ.showGeo ? 'Les masquer' : 'Les afficher quand même'}</a></p>` : '';
+    const head = geoNote + (tvQ.g ? `<div class="camhead"><button class="btn" id="tvBack">‹ Pays</button> <b>${esc(frCountry(tvQ.g))}</b></div>` : (tvQ.f === 'here' && !k ? `<div class="camhead">Tu es en <b>${esc(here.fr)}</b> : les chaînes de ce pays et celles ouvertes à tous marchent depuis ici.</div>` : ''));
+    $('#tvBody').innerHTML = head + (arr.length ? '<div class="tvgrid">' + arr.slice(0, 120).map(c => `<button class="tvc" data-tv="${esc(c.url)}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tvl',textContent:'${esc(c.name.slice(0, 2).toUpperCase())}'}))">` : `<span class="tvl">${esc(c.name.slice(0, 2).toUpperCase())}</span>`}<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? (inHere(c) ? ' · <span class="green">ton pays</span>' : ' · <span class="amber">bloquée ici</span>') : ''}${c.yt ? ' · YouTube' : ''}</small></button>`).join('') + '</div>' : '<p class="note">Aucune chaîne gratuite officielle dans cette liste pour ce choix.</p>');
+    const tg = $('#tvGeo'); if (tg) tg.onclick = e => { e.preventDefault(); tvQ.showGeo = !tvQ.showGeo; draw(); };
     const tb = $('#tvBack'); if (tb) tb.onclick = () => { tvQ.g = null; tvQ.f = 'all'; draw(); };
     $$('[data-tv]').forEach(b => b.onclick = () => playTv(list.find(c => c.url === b.dataset.tv)));
   };
@@ -1462,6 +1475,7 @@ window.ARGOS = { camsNear, tab: setTab, select, flyTo, openCamView, openWall };
 // DÉMARRAGE
 // =====================================================================
 async function boot() {
+  if (!globeOk) setTimeout(() => toast('🌐', 'Globe 3D indisponible sur cet appareil', 'Le navigateur ne donne pas accès à la 3D (WebGL). Caméras, télé et actualité marchent normalement.', '', 9000), 3000);
   setStyle(S.style); renderChips(); drawMe(); updateHud(); refreshTimeUi(); updateAlertBadge(true);
   if (alertsLog.length) unread = 0;
   const steps = [
