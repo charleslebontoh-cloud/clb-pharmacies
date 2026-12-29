@@ -1,10 +1,10 @@
-// ARGOS 1.1.1 · L'œil du monde, en direct (données publiques uniquement)
+// ARGOS 1.2.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, AIRLINES } from './geo.js';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.2.0';
 import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js';
 import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js';
 
-const VERSION = '1.1.1';
+const VERSION = '1.2.0';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -19,7 +19,8 @@ const ABIDJAN = { lat: 5.3364, lon: -4.0267, h: 20, name: 'Abidjan', src: 'défa
 // ---------- état ----------
 const S = {
   layers: Object.assign({ sat: true, iss: true, air: true, quake: true, events: true, launches: true, ships: false, cams: true, aurora: false, radar: false, news: true, firms: false, me: true }, LS.get('layers', {})),
-  style: LS.get('style', 'night'),
+  theme: LS.get('theme', 'light'),
+  style: LS.get('style', LS.get('theme', 'light') === 'light' ? 'hd' : 'night'),
   sats: Object.assign({ stations: true, visual: true, gnss: true, weather: true, science: false, geo: false, recent: true, starlink: false, oneweb: false, active: false }, LS.get('satGroups', {})),
   loc: LS.get('loc', null) || { ...ABIDJAN },
   keys: LS.get('keys', { windy: '', firms: '' }),
@@ -118,6 +119,19 @@ const scene = viewer.scene, globe = scene.globe, camera = viewer.camera;
 globe.enableLighting = true; globe.showGroundAtmosphere = true; globe.baseColor = C.Color.fromCssColorString('#06101f');
 globe.maximumScreenSpaceError = 2.5; globe.tileCacheSize = 300;
 scene.fog.enabled = true; scene.backgroundColor = C.Color.BLACK;
+// thème : clair (fond blanc, globe photo sur ciel clair) ou sombre (espace noir)
+function applyTheme() {
+  const light = S.theme !== 'dark';
+  document.documentElement.classList.toggle('light', light);
+  const m = document.getElementById('themeColor'); if (m) m.content = light ? '#F3F6FA' : '#0B1A27';
+  if (!globeOk) return;
+  scene.backgroundColor = light ? C.Color.fromCssColorString('#E4EDF7') : C.Color.BLACK;
+  if (scene.skyBox) scene.skyBox.show = !light;
+  if (scene.sun) scene.sun.show = !light;
+  if (scene.moon) scene.moon.show = !light;
+  globe.baseColor = C.Color.fromCssColorString(light ? '#C9D7E6' : '#06101f');
+}
+applyTheme();
 scene.screenSpaceCameraController.minimumZoomDistance = 300;
 viewer.useBrowserRecommendedResolution = false;
 function applyPerf() { const dpr = window.devicePixelRatio || 1; viewer.resolutionScale = S.perf ? Math.min(1, 1.2 / dpr) : Math.min(1, 2.2 / dpr); }
@@ -179,7 +193,7 @@ function setStyle(name) {
     add(p, { alpha: 0.55 }, 'eumetsat');
     add(carto('dark_only_labels'), { alpha: 0.85 });
   } else {
-    add(carto('dark_all'));
+    add(carto(S.theme === 'dark' ? 'dark_all' : 'rastertiles/voyager'));
   }
   renderStyles(); updateHud();
 }
@@ -903,14 +917,32 @@ function camRef() {
 function renderCams() {
   const chips = Object.entries(CAMCAT).map(([k, [e, n]]) => `<button class="chip ${camQ.cat === k ? 'on' : ''}" data-cc="${k}">${e} ${n}</button>`).join('');
   openSheet('Caméras en direct', '', `
-    <div class="camsearch"><input type="search" id="camQ" placeholder="Ville, quartier, pays… (ex. Londres, Shibuya, Times Square)" value="${esc(camQ.place?.name || '')}" enterkeyhint="search"><button class="btn pri" id="camGo">Voir</button></div>
+    <form class="camsearch" id="camF" action="#" role="search"><input type="search" id="camQ" placeholder="Ville, quartier, pays… (ex. Cocody, Londres, Shibuya)" value="${esc(camQ.place?.name || '')}" enterkeyhint="search"><button class="btn pri" id="camGo" type="submit">Voir</button></form>
     <div class="chips">${chips}</div>
+    <div id="camHero"></div>
     <div id="camHead" class="camhead"></div>
     <div id="camGrid" class="camgrid"></div>
     <div id="camMore"></div>`);
   $$('[data-cc]').forEach(b => b.onclick = () => { camQ.cat = b.dataset.cc; $$('[data-cc]').forEach(x => x.classList.toggle('on', x === b)); renderCamList(true); });
-  const go = async () => { const v = $('#camQ').value.trim(); if (!v) { camQ.place = null; return renderCamList(); } $('#camHead').innerHTML = '<span class="muted">Recherche du lieu…</span>'; const g = await geocode(v).catch(() => null); if (!g) { $('#camHead').innerHTML = `<span class="muted">Je ne trouve pas « ${esc(v)} ». Essaie le nom d'une ville ou d'un pays.</span>`; return; } camQ.place = g; flyTo(g.lat, g.lon, g.country ? 2.5e6 : 90000, null, -90, 1.6); if (S.keys.windy) { try { await CM.windyNear(g.lat, g.lon, g.country ? 250 : 60, S.keys.windy, camQ.cat); drawCams(); } catch {} } renderCamList(true); };
-  $('#camGo').onclick = go; $('#camQ').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  const goPlace = async g => {
+    camQ.place = g; camQ._fetched = {}; $('#camQ').value = g.name;
+    $('#camHero').innerHTML = ''; placePhoto(g.name, g.lat, g.lon, g.country).then(ph => { if (ph && camQ.place === g && $('#camHero')) $('#camHero').innerHTML = heroHtml(g.name, ph, g.sub); });
+    flyTo(g.lat, g.lon, g.country ? 2.5e6 : 90000, null, -90, 1.6);
+    renderCamList(true);
+    if (S.keys.windy) { $('#camHead').innerHTML = `<span class="muted">Je cherche les webcams autour de ${esc(g.name)}…</span>`; try { await CM.windyNear(g.lat, g.lon, g.country ? 250 : 80, S.keys.windy, camQ.cat); const n = CM.list({ lat: g.lat, lon: g.lon, max: 1 })[0]; if (!g.country && (!n || n._d > 80)) await CM.windyNear(g.lat, g.lon, 250, S.keys.windy, camQ.cat); drawCams(); } catch {} renderCamList(true); }
+    $('#camHead')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const go = async (v, first) => {
+    if (!v) { camQ.place = null; return renderCamList(); }
+    if (first) return goPlace(first);
+    $('#camHead').innerHTML = `<span class="muted">Je cherche « ${esc(v)} »…</span>`;
+    const g = await geocode(v).catch(() => null);
+    if (!g) { $('#camHead').innerHTML = `<span class="warn">Je ne trouve pas « ${esc(v)} ». Vérifie l'orthographe, ou essaie la ville ou le pays.</span>`; return; }
+    goPlace(g);
+  };
+  attachSuggest($('#camQ'), { onPick: goPlace, onEnter: go, after: $('#camF') });
+  $('#camQ').addEventListener('search', () => { if (!$('#camQ').value) { camQ.place = null; $('#camHero').innerHTML = ''; renderCamList(); } });
+  if (camQ.place) placePhoto(camQ.place.name, camQ.place.lat, camQ.place.lon, camQ.place.country).then(ph => { if (ph && $('#camHero')) $('#camHero').innerHTML = heroHtml(camQ.place.name, ph, camQ.place.sub); });
   renderCamList(true);
 }
 function renderCamList(animate) {
@@ -931,15 +963,19 @@ function renderCamList(animate) {
   }
   const total = [...CM.all.values()].length;
   const near = list.length && list[0]._d;
-  $('#camHead').innerHTML = `<b>${total.toLocaleString('fr-FR')}</b> caméras publiques sur le globe · ${mixed ? 'aucune tout près de ' + esc(ref.name || '') + ', voici le monde en direct' : 'triées depuis ' + esc(ref.name || '')}${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`;
+  const far = camQ.place && near > (camQ.place.country ? 600 : 150);
+  $('#camHead').innerHTML = far
+    ? `<div class="farnote"><b>${esc(camQ.place.name)}</b> : aucune caméra publique dans les sources chargées. Les plus proches sont à ${fmtKm(near)}, les voici.${!S.keys.windy ? ' Avec la clé gratuite Windy, ARGOS ajoute les webcams du monde entier, Afrique comprise.' : ''}</div>`
+    : camQ.place ? `<b>${esc(camQ.place.name)}</b> · caméras les plus proches d'abord${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`
+    : `<b>${total.toLocaleString('fr-FR')}</b> caméras publiques sur le globe · ${mixed ? 'aucune tout près de ' + esc(ref.name || '') + ', voici le monde en direct' : 'triées depuis ' + esc(ref.name || '')}${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`;
   if (!list.length) grid.innerHTML = `<p class="note">${camQ.cat === 'golden' ? 'Aucune caméra chargée n\'est au lever ou au coucher du soleil en ce moment. Ajoute la clé Windy pour couvrir tous les fuseaux horaires.' : camQ.cat === 'fav' ? 'Pas encore de favori. Ouvre une caméra et touche ☆ pour la garder ici.' : 'Aucune caméra dans cette catégorie pour l\'instant.'}</p>`;
   else grid.innerHTML = list.map((c, k) => `<button class="camcard ${animate ? 'pop' : ''}" style="--k:${Math.min(k, 12)}" data-card data-open="${esc(c.id)}"><div class="camimg">${camMedia(c)}<span class="badge ${c.every <= 5 || c.liveVideo ? 'live' : ''}">${c.every <= 5 || c.liveVideo ? 'DIRECT' : c.video ? 'VIDÉO' : humanEvery(c.every)}</span>${CM.favs.has(c.id) ? '<span class="star">★</span>' : ''}</div><div class="camtx"><b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))}${Number.isFinite(c._d) ? ' · ' + fmtKm(c._d) : ''}</small></div></button>`).join('');
   wireMedia(grid);
   $$('[data-open]').forEach(b => b.onclick = e => { const v = $('#viewer'); v.style.setProperty('--ox', e.clientX + 'px'); v.style.setProperty('--oy', e.clientY + 'px'); openCamView(b.dataset.open, list.map(c => c.id)); });
   const m = $('#camMore');
   m.innerHTML = `<div class="acts"><button class="btn pri" id="wallGo">Mur d'écrans</button><button class="btn" id="cineGo">🎬 Mode cinéma</button><button class="btn" id="tpGo">🎲 Téléportation</button>${liveSearchBtn(camQ.place?.name || ref.name || '')}</div>
-    ${!S.keys.windy ? `<div class="card" style="margin-top:12px"><b>Ouvrir toutes les caméras du monde</b><p class="note" style="margin:6px 0 0">Sans clé, ARGOS montre les caméras officielles de New York, Londres, Singapour et des routes de Finlande. Avec une clé gratuite Windy, tu ajoutes des dizaines de milliers de webcams publiques sur tous les continents, Abidjan comprise quand il y en a.</p><div class="acts"><button class="btn" id="howKey">Comment avoir la clé</button></div></div>` : ''}
-    ${near && near > 300 ? `<p class="note">La caméra publique la plus proche de ${esc(ref.name)} est à ${fmtKm(near)}.</p>` : ''}
+    ${!S.keys.windy ? `<div class="card ${camQ.place && near > 150 ? 'glow' : ''}" style="margin-top:12px"><b>Ouvrir toutes les caméras du monde</b><p class="note" style="margin:6px 0 0">Sans clé, ARGOS montre les caméras officielles de New York, Londres, Singapour et des routes de Finlande. Avec une clé gratuite Windy, tu ajoutes des dizaines de milliers de webcams publiques sur tous les continents, Abidjan comprise quand il y en a.</p><div class="acts"><button class="btn" id="howKey">Comment avoir la clé</button></div></div>` : ''}
+    ${near && near > 300 && !camQ.place ? `<p class="note">La caméra publique la plus proche de ${esc(ref.name)} est à ${fmtKm(near)}.</p>` : ''}
     <div class="sec">Sources</div><div class="list">${SOURCES.map(s => { const st = status['cam:' + s.id]; return `<div class="row"><span class="ic">${!st ? '⚪' : st.v === 'ok' ? '🟢' : st.v === 'err' ? '🔴' : '🟡'}</span><div class="tx"><b>${esc(s.name)} <span class="muted" style="font-weight:500">${CM.counts[s.id] ? CM.counts[s.id].toLocaleString('fr-FR') : ''}</span></b><small style="white-space:normal">${esc(s.note)}${st?.v === 'err' ? ' · indisponible pour l\'instant' : ''}${s.id === 'windy' && !S.keys.windy ? ' · clé à ajouter dans Réglages' : ''}</small></div></div>`; }).join('')}</div>
     <p class="note">Uniquement des caméras publiées pour être vues par le public : aucune caméra privée, aucun flux détourné. Webcams Windy : Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a>.</p>`;
   $('#tpGo').onclick = teleport;
@@ -1307,6 +1343,8 @@ function renderSettings() {
   <div class="row"><span class="ic">📍</span><div class="tx"><b>${esc(S.loc.name || '')}</b><small>${S.loc.lat.toFixed(4)}, ${S.loc.lon.toFixed(4)} · ${esc(S.loc.src || '')}</small></div></div>
   <div class="acts"><button class="btn pri" id="sGps">Utiliser le GPS</button><button class="btn" id="sAbj">Revenir à Abidjan</button></div>
   <p class="note">Le GPS sert au mode « Au-dessus de moi » et aux passages de l'ISS. Ta position reste sur ce téléphone.</p>
+  <div class="sec">Apparence</div>
+  <label class="sw">Thème sombre<input type="checkbox" id="thDark" ${S.theme === 'dark' ? 'checked' : ''}></label>
   <div class="sec">Satellites affichés</div>
   ${GROUPS.map(g => `<label class="sw">${g.name}${g.heavy ? ' <small class="muted">(lourd)</small>' : ''}<input type="checkbox" data-sg="${g.id}" ${S.sats[g.id] || g.id === 'stations' ? 'checked' : ''} ${g.id === 'stations' ? 'disabled' : ''}></label>`).join('')}
   <div class="sec">Alertes</div>
@@ -1338,6 +1376,7 @@ function renderSettings() {
   b('#uFt', t => S.units = t.checked ? 'ft' : 'm'); b('#perf', t => { S.perf = t.checked; applyPerf(); });
   $('#aNotif').onclick = async () => { if (!('Notification' in window)) return toast('🔔', 'Notifications indisponibles', 'Ajoute ARGOS à l\'écran d\'accueil, puis réessaie.'); const r = await Notification.requestPermission(); toast('🔔', r === 'granted' ? 'Notifications activées' : 'Notifications refusées', ''); };
   $('#kSave').onclick = () => { S.keys.windy = $('#kW').value.trim(); S.keys.firms = $('#kF').value.trim(); save(); toast('🔑', 'Clés enregistrées', 'Elles restent sur ce téléphone.'); if (S.keys.windy) { S.layers.cams = true; camAt = 0; localStorage.removeItem('argos.windyPop'); loadAllCams(); } if (S.keys.firms) { S.layers.firms = true; pollFirms(true); } save(); renderChips(); };
+  $('#thDark').onchange = e => { S.theme = e.target.checked ? 'dark' : 'light'; LS.set('theme', S.theme); applyTheme(); if (S.style === 'plan') setStyle('plan'); };
   $('#upd').onclick = async () => { try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {} location.reload(); };
 }
 
@@ -1347,7 +1386,8 @@ function renderSettings() {
 const HINTS = ['Vol AF702', 'ISS', 'Caméras à Paris', 'Que se passe-t-il à Kinshasa ?', 'Séismes', 'Au-dessus de moi', 'Prochain lancement', 'Hubble', 'Starlink'];
 $('#searchBtn').onclick = () => { $('#search').classList.add('open'); $('#shint').innerHTML = HINTS.map(h => `<button>${h}</button>`).join(''); $$('#shint button').forEach(b => b.onclick = () => { $('#q').value = b.textContent; runSearch(b.textContent); }); setTimeout(() => $('#q').focus(), 50); };
 $('#sClose').onclick = () => $('#search').classList.remove('open');
-$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch($('#q').value); });
+attachSuggest($('#q'), { after: $('#sbox'), onPick: x => { done(); placeSheet(x.lat, x.lon, x.name, { display_name: x.sub, addresstype: x.country ? 'country' : x.type }); }, onEnter: q => runSearch(q) });
+$('#q').addEventListener('input', () => { if ($('#q').value.trim().length >= 2) sres(''); });
 const sres = h => $('#sres').innerHTML = h;
 const done = () => $('#search').classList.remove('open');
 async function runSearch(raw) {
@@ -1383,19 +1423,83 @@ async function runSearch(raw) {
   // lieux
   sres('<p class="note">Recherche…</p>');
   let geo = [];
-  try { geo = await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=fr&q=${encodeURIComponent(q)}`, { timeout: 12000, gap: 1100 }); } catch {}
+  try { geo = (await photon(q)).map(x => ({ lat: x.lat, lon: x.lon, name: x.name, display_name: [x.name, x.sub].filter(Boolean).join(' · '), addresstype: x.country ? 'country' : x.type })); } catch {}
+  if (!geo.length) try { geo = await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=fr&q=${encodeURIComponent(q)}`, { timeout: 12000, gap: 1100 }); } catch {}
   let h = '';
   if (sats.length) h += '<div class="sec">Satellites</div><div class="list">' + sats.map(i => `<button class="row" data-si="${i}"><span class="ic">🛰️</span><div class="tx"><b>${esc(satName(i))}</b><small>NORAD ${sat.rows[i].NORAD_CAT_ID}</small></div></button>`).join('') + '</div>';
-  if (geo.length) h += '<div class="sec">Lieux</div><div class="list">' + geo.map((g, k) => `<button class="row" data-g="${k}"><span class="ic">📍</span><div class="tx"><b>${esc(g.name || g.display_name.split(',')[0])}</b><small>${esc(g.display_name)}</small></div></button>`).join('') + '</div><p class="note">Recherche de lieux : © OpenStreetMap (Nominatim).</p>';
+  if (geo.length) h += '<div class="sec">Lieux</div><div class="list">' + geo.map((g, k) => `<button class="row" data-g="${k}"><span class="ic">📍</span><div class="tx"><b>${esc(g.name || g.display_name.split(',')[0])}</b><small>${esc(g.display_name)}</small></div></button>`).join('') + '</div><p class="note">Lieux : © OpenStreetMap (Photon, Nominatim).</p>';
   if (!h) h = `<p class="note">Rien trouvé pour « ${esc(q)} ». Essaie un numéro de vol (AF702), un satellite (Hubble), une ville ou un pays.</p>`;
   sres(h);
   $$('[data-si]').forEach(b => b.onclick = () => { done(); select({ kind: 'sat', i: +b.dataset.si }, true); });
   $$('[data-g]').forEach(b => b.onclick = () => { const g = geo[+b.dataset.g]; done(); placeSheet(+g.lat, +g.lon, g.name || g.display_name.split(',')[0], g); });
 }
+// Photon (komoot, données OpenStreetMap) accepte la recherche pendant la frappe ; Nominatim ne sert qu'en secours.
+const PH_TYPE = { country: 'Pays', state: 'Région', city: 'Ville', town: 'Ville', village: 'Village', district: 'Quartier', locality: 'Quartier', suburb: 'Quartier', neighbourhood: 'Quartier', county: 'Département', street: 'Rue', house: 'Adresse' };
+async function photon(q, limit = 6) {
+  const b = S.loc ? `&lat=${S.loc.lat.toFixed(2)}&lon=${S.loc.lon.toFixed(2)}` : '';
+  const d = await getJSON(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lang=fr${b}`, { timeout: 8000 });
+  return (d.features || []).map(f => {
+    const pr = f.properties || {}, [lon, lat] = f.geometry.coordinates;
+    const kind = pr.type || pr.osm_value || '';
+    const sub = [PH_TYPE[kind] || PH_TYPE[pr.osm_value] || '', pr.city && pr.city !== pr.name ? pr.city : '', pr.state && pr.state !== pr.name ? pr.state : '', pr.country && pr.country !== pr.name ? pr.country : ''].filter(Boolean).join(' · ');
+    return { name: pr.name || q, sub, lat, lon, country: kind === 'country', type: kind, osm: true };
+  }).filter(x => Number.isFinite(x.lat));
+}
+function localPlaces(q) { return countrySuggest(q).map(p => ({ name: p.fr, sub: 'Pays', lat: p.lat, lon: p.lon, country: true, type: 'country' })); }
+async function suggestPlaces(q) {
+  const loc = localPlaces(q); let r = [];
+  try { r = await photon(q); } catch {}
+  const seen = new Set(), out = [];
+  for (const x of [...loc, ...r]) { const k = x.name.toLowerCase() + '|' + (x.country ? 'pays' : x.sub.toLowerCase()); if (!seen.has(k)) { seen.add(k); out.push(x); } }
+  return out.slice(0, 7);
+}
 async function geocode(name) {
   const p = placeByName(name); if (p) return { lat: p.lat, lon: p.lon, name: p.fr, country: true };
+  try { const r = await photon(name, 1); if (r[0]) return r[0]; } catch {}
   const g = await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=fr&q=${encodeURIComponent(name)}`, { timeout: 12000, gap: 1100 });
-  if (!g[0]) return null; return { lat: +g[0].lat, lon: +g[0].lon, name: g[0].name || name, type: g[0].addresstype };
+  if (!g[0]) return null; return { lat: +g[0].lat, lon: +g[0].lon, name: g[0].name || name, type: g[0].addresstype, country: g[0].addresstype === 'country' };
+}
+// photo réelle d'un lieu : résumé Wikipédia, gardé seulement si ses coordonnées tombent près du lieu cherché
+const heroCache = new Map();
+async function placePhoto(name, lat, lon, country) {
+  const k = name.toLowerCase(); if (heroCache.has(k)) return heroCache.get(k);
+  let out = null;
+  try {
+    const d = await getJSON(`https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/ /g, '_'))}?redirect=true`, { timeout: 8000 });
+    const img = d.originalimage?.source || d.thumbnail?.source;
+    const okType = d.type === 'standard' && img && !/\.svg/i.test(img);
+    const c = d.coordinates; const near = c ? dist(lat, lon, c.lat, c.lon) < (country ? 2500 : 60) : !!country;
+    if (okType && near) out = { img: d.thumbnail?.source && d.thumbnail.width >= 600 ? d.thumbnail.source : img, text: d.description || '', url: d.content_urls?.mobile?.page || '' };
+  } catch {}
+  heroCache.set(k, out); return out;
+}
+function heroHtml(name, ph, sub) {
+  return `<div class="hero"><img src="${esc(ph.img)}" alt="" loading="lazy" onerror="this.closest('.hero').remove()"><span class="hc">Photo : Wikipédia</span><div class="ht"><b>${esc(name)}</b><small>${esc(sub || ph.text)}</small></div></div>`;
+}
+// liste de suggestions sous un champ : touche une ligne, ou Entrée/OK du clavier
+function attachSuggest(inp, { onPick, onEnter, after }) {
+  const box = document.createElement('div'); box.className = 'sugg'; box.hidden = true; (after || inp).after(box);
+  let items = [], timer = 0, seq = 0;
+  const show = () => {
+    box.hidden = !items.length;
+    box.innerHTML = items.map((x, i) => `<button type="button" class="srow" data-k="${i}"><span class="sic">${x.country ? '🌍' : '📍'}</span><span class="stx"><b>${esc(x.name)}</b><small>${esc(x.sub || '')}</small></span></button>`).join('') + (items.some(x => x.osm) ? '<div class="sattr">Lieux © OpenStreetMap · Photon</div>' : '');
+    box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => pick(items[+b.dataset.k]));
+  };
+  const clear = () => { items = []; seq++; clearTimeout(timer); show(); };
+  const pick = x => { inp.value = x.name; clear(); inp.blur(); onPick(x); };
+  inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'words'); inp.setAttribute('spellcheck', 'false');
+  inp.addEventListener('input', () => {
+    const q = inp.value.trim(); clearTimeout(timer);
+    if (q.length < 2) return clear();
+    items = localPlaces(q); show();
+    const my = ++seq;
+    timer = setTimeout(async () => { const r = await suggestPlaces(q); if (my !== seq || inp.value.trim() !== q) return; items = r; show(); }, 260);
+  });
+  const enter = e => { e.preventDefault(); const q = inp.value.trim(); if (!q) return; const first = items[0]; clear(); inp.blur(); onEnter(q, first); };
+  // iPhone : la touche « Rechercher » envoie le formulaire ; ailleurs, Entrée
+  const form = inp.closest('form'); if (form) form.addEventListener('submit', enter);
+  else inp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.keyCode === 13) enter(e); });
+  return { clear };
 }
 async function placeCams(name) { const g = await geocode(name).catch(() => null); if (!g) return sres('<p class="note">Lieu introuvable.</p>'); done(); camsNear(g.lat, g.lon, g.name); }
 async function placeBrief(name) {
@@ -1427,6 +1531,7 @@ function placeSheet(lat, lon, name, g) {
   flyTo(lat, lon, g && /country/.test(g.addresstype || g.type || '') ? 2.5e6 : 60000, null, g && /country|state/.test(g.addresstype || '') ? -90 : -60);
   openSheet('📍 ' + name, g ? g.display_name : '', `<div class="acts" style="margin-top:0"><button class="btn pri" id="plB">🗞️ Ce qui se passe ici</button>${camBtn(lat, lon, name)}${liveSearchBtn(name)}<button class="btn" id="plS">🎯 Avions et satellites au-dessus</button></div>`);
   $('#plB').onclick = () => placeBrief(name);
+  placePhoto(name, lat, lon, g && /country/.test(g.addresstype || '')).then(ph => { const b = $('#sheetBody'); if (ph && b && $('#plB')) b.insertAdjacentHTML('afterbegin', heroHtml(name, ph)); });
   $('#plS').onclick = () => { S.loc = { lat, lon, h: 20, name, src: 'lieu choisi' }; LS.set('loc', S.loc); drawMe(); setTab('above'); };
 }
 // dictée vocale
@@ -1592,7 +1697,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { LS.set('seenVersion', VERSION); setTimeout(() => toast('📺', 'ARGOS 1.1.1', 'Les chaînes se regardent maintenant dans ARGOS, en plein écran, avec le logo ARGOS dans un coin. Celles qui refusent d\'être lues ailleurs que chez elles sont marquées « s\'ouvre ailleurs ».', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !String(LS.get('seenVersion', '')).startsWith('1.2'); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('✨', 'ARGOS 1.2.0', 'Nouveau look clair, globe en vraies images satellite, suggestions de lieux dès les premières lettres, et la télé se regarde dans ARGOS. Le thème sombre reste dans Réglages.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

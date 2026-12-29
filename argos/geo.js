@@ -179,9 +179,14 @@ export function findPlaces(text) {
   return out;
 }
 
+export function countrySuggest(q, max = 3) {
+  const k = norm(q.trim()); if (k.length < 2) return [];
+  return PLACES.filter(p => [p.fr, p.en].some(n => norm(n).startsWith(k))).slice(0, max);
+}
+
 export function placeByName(q) {
   const k = norm(q.trim());
-  const hit = INDEX.find(it => it.k === k);
+  const hit = INDEX.find(it => it.k === k && (it.n === it.p.fr || it.n === it.p.en));
   return hit ? hit.p : null;
 }
 
