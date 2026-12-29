@@ -1,10 +1,10 @@
-// ARGOS 1.3.0 · L'œil du monde, en direct (données publiques uniquement)
+// ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.3.0';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.4.0';
 import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js';
 import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js';
 
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -794,7 +794,7 @@ function camBtn(lat, lon, name) { return `<button class="btn" onclick="ARGOS.cam
 
 async function selectAir(hex, fly) {
   const p = air.get(hex); if (!p) return;
-  if (fly) flyTo(p.cur?.lat ?? p.lat, p.cur?.lon ?? p.lat, 250000);
+  if (fly) flyTo(p.cur?.lat ?? p.lat, p.cur?.lon ?? p.lon, 250000);
   const body = () => {
     const q = air.get(hex); if (!q) return '';
     return `<div class="grid2">${stat('Altitude', q.ground ? 'au sol' : alt(q.alt))}${stat('Vitesse', kmh(q.gs))}${stat('Cap', Math.round(q.trk) + '° ' + card8(q.trk))}${stat('Vario', q.vr ? (q.vr > 0 ? '↗ ' : '↘ ') + Math.abs(Math.round(q.vr)) + ' ft/min' : 'stable')}${stat('Type', esc(q.type || q.desc || '—'))}${stat('Immatriculation', esc(q.reg || '—'))}${stat('Transpondeur', esc(q.sqk || '—') + (q.sqk === '7700' ? ' <span class="red">URGENCE</span>' : ''))}${stat('Code OACI', q.hex.toUpperCase())}</div>`;
@@ -974,15 +974,25 @@ function renderCamList(animate) {
   $$('[data-open]').forEach(b => b.onclick = e => { const v = $('#viewer'); v.style.setProperty('--ox', e.clientX + 'px'); v.style.setProperty('--oy', e.clientY + 'px'); openCamView(b.dataset.open, list.map(c => c.id)); });
   const m = $('#camMore');
   m.innerHTML = `<div class="acts"><button class="btn pri" id="wallGo">Mur d'écrans</button><button class="btn" id="cineGo">🎬 Mode cinéma</button><button class="btn" id="tpGo">🎲 Téléportation</button>${liveSearchBtn(camQ.place?.name || ref.name || '')}</div>
-    ${!S.keys.windy ? `<div class="card ${camQ.place && near > 150 ? 'glow' : ''}" style="margin-top:12px"><b>Ouvrir toutes les caméras du monde</b><p class="note" style="margin:6px 0 0">Sans clé, ARGOS montre les caméras officielles de New York, Londres, Singapour, de Finlande, des routes d'Espagne, de Madrid et de Lyon. Avec une clé gratuite Windy, tu ajoutes des dizaines de milliers de webcams publiques sur tous les continents, Abidjan comprise quand il y en a.</p><div class="acts"><button class="btn" id="howKey">Comment avoir la clé</button></div></div>` : ''}
+    ${!S.keys.windy ? `<div class="card ${camQ.place && near > 150 ? 'glow' : ''}" style="margin-top:12px"><b>Ouvrir toutes les caméras du monde</b><p class="note" style="margin:6px 0 0">Sans clé, ARGOS montre les caméras officielles de plusieurs pays (voir la liste plus bas). Avec une clé gratuite Windy, tu ajoutes des dizaines de milliers de webcams publiques sur tous les continents, Abidjan comprise quand il y en a.</p><div class="acts"><button class="btn" id="howKey">Comment avoir la clé</button></div></div>` : ''}
     ${near && near > 300 && !camQ.place ? `<p class="note">La caméra publique la plus proche de ${esc(ref.name)} est à ${fmtKm(near)}.</p>` : ''}
-    <div class="sec">Sources</div><div class="list">${SOURCES.map(s => { const st = s.eu ? (CM.counts[s.id] ? { v: 'ok' } : status['cam:eu']?.v === 'err' ? { v: 'err' } : null) : status['cam:' + s.id]; return `<div class="row"><span class="ic">${!st ? '⚪' : st.v === 'ok' ? '🟢' : st.v === 'err' ? '🔴' : '🟡'}</span><div class="tx"><b>${esc(s.name)} <span class="muted" style="font-weight:500">${CM.counts[s.id] ? CM.counts[s.id].toLocaleString('fr-FR') : ''}</span></b><small style="white-space:normal">${esc(s.note)}${st?.v === 'err' ? ' · indisponible pour l\'instant' : ''}${s.id === 'windy' && !S.keys.windy ? ' · clé à ajouter dans Réglages' : ''}</small></div></div>`; }).join('')}</div>
+    ${coverageHtml()}<div class="sec">Sources</div><div class="list">${SOURCES.filter(s => !s.eu || CM.counts[s.id]).map(s => { const st = s.eu ? (CM.counts[s.id] ? { v: 'ok' } : status['cam:eu']?.v === 'err' ? { v: 'err' } : null) : status['cam:' + s.id]; return `<div class="row"><span class="ic">${!st ? '⚪' : st.v === 'ok' ? '🟢' : st.v === 'err' ? '🔴' : '🟡'}</span><div class="tx"><b>${esc(s.name)} <span class="muted" style="font-weight:500">${CM.counts[s.id] ? CM.counts[s.id].toLocaleString('fr-FR') : ''}</span></b><small style="white-space:normal">${esc(s.note)}${st?.v === 'err' ? ' · indisponible pour l\'instant' : ''}${s.id === 'windy' && !S.keys.windy ? ' · clé à ajouter dans Réglages' : ''}</small></div></div>`; }).join('')}</div>
     <p class="note">Uniquement des caméras publiées pour être vues par le public : aucune caméra privée, aucun flux détourné. Webcams Windy : Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a>.</p>`;
   $('#tpGo').onclick = teleport;
   $('#cineGo').onclick = () => { if (!list.length) return; openCamView(list[0].id, list.map(c => c.id)); cinema(true); };
   $('#wallGo').onclick = () => openWall(list.slice(0, 9).map(c => c.id), camQ.place?.name || ref.name);
+  $$('[data-cov]').forEach(b => b.onclick = () => { const q = $('#camQ'); if (!q) return; q.value = b.dataset.cov; q.closest('form').requestSubmit ? q.closest('form').requestSubmit() : q.closest('form').dispatchEvent(new Event('submit', { cancelable: true })); });
   const hk2 = $('#howKey2'); if (hk2) hk2.onclick = () => openSheet('Clé Windy gratuite', 'Une seule fois, cinq minutes', noKeyHtml(''));
   const hk = $('#howKey'); if (hk) hk.onclick = () => openSheet('Clé Windy gratuite', 'Une seule fois, cinq minutes', noKeyHtml(''));
+}
+// pays couverts sans clé, avec le nombre de caméras ; un toucher cherche le pays
+function coverageHtml() {
+  const by = new Map();
+  for (const c of CM.all.values()) if (c.src !== 'windy' && c.country) by.set(c.country, (by.get(c.country) || 0) + 1);
+  const rows = [...by.entries()].sort((a, b) => b[1] - a[1]);
+  if (!rows.length) return '';
+  return `<div class="sec">Pays couverts sans clé</div><div class="chips wrap">${rows.map(([k, n]) => `<button class="chip" data-cov="${esc(k)}">${esc(k)} <span class="muted">${n.toLocaleString('fr-FR')}</span></button>`).join('')}</div>
+    <p class="note">${rows.length} pays ou territoires pour l'instant. Pas encore de source officielle ouverte et gratuite pour l'Afrique, l'Amérique du Sud et la plus grande partie de l'Asie : ARGOS en ajoute à chaque version. ${S.keys.windy ? 'Ta clé Windy couvre déjà le reste du monde.' : 'La clé gratuite Windy couvre déjà le reste du monde, Côte d\'Ivoire comprise quand une webcam y est publiée.'}</p>`;
 }
 function sunEl(lat, lon, t = Date.now()) {
   const n = t / 86400000 + 2440587.5 - 2451545.0;
@@ -1173,6 +1183,7 @@ function setTab(t, quiet) {
   S.tab = t; const dt = ['above', 'pulse', 'settings'].includes(t) ? 'more' : t; $$('#dock button').forEach(b => b.classList.toggle('on', b.dataset.tab === dt));
   if (quiet) return;
   if (t === 'globe') { closeSheet(); return; }
+  if (t === 'track') return renderTrack();
   if (t === 'cams') renderCams();
   if (t === 'tv') renderTv();
   if (t === 'more') renderMore();
@@ -1182,6 +1193,79 @@ function setTab(t, quiet) {
   if (t === 'settings') renderSettings();
 }
 $$('#dock button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+// ---------- SUIVRE : vols et navires ----------
+let trackMode = 'air';
+const ftFmt = p => `${p.ground ? 'au sol' : alt(p.alt)} · ${kmh(p.gs || 0)}`;
+function planeRow(p) { return `<button class="row" data-hex="${esc(p.hex)}"><span class="ic">✈️</span><div class="tx"><b>${esc(p.cs || p.reg || p.hex.toUpperCase())}${p.type ? ' <span class="muted" style="font-weight:500">' + esc(p.type) + '</span>' : ''}</b><small>${esc([p.reg, p.desc].filter(Boolean).join(' · ') || 'code ' + p.hex.toUpperCase())}</small></div><span class="rt">${ftFmt(p)}</span></button>`; }
+function shipRow(s) { return `<button class="row" data-mmsi="${s.mmsi}"><span class="ic">🚢</span><div class="tx"><b>${esc(s.name || 'MMSI ' + s.mmsi)}</b><small>${esc(SHIPTYPE(s.type))}${s.dest ? ' · vers ' + esc(s.dest) : ''}</small></div><span class="rt">${(s.sog ?? 0).toFixed(1)} nd</span></button>`; }
+function wireTrack() {
+  $$('[data-hex]').forEach(b => b.onclick = () => { const p = air.get(b.dataset.hex); select({ kind: 'air', hex: b.dataset.hex }, true); if (p) flyTo(p.lat, p.lon, 300000, { kind: 'air', hex: b.dataset.hex }); });
+  $$('[data-mmsi]').forEach(b => b.onclick = () => { const s = ships.get(+b.dataset.mmsi); if (s) { flyTo(s.lat, s.lon, 40000); select({ kind: 'ship', mmsi: s.mmsi }, true); } });
+}
+async function trackFlights(q) {
+  const r = $('#trRes'); const raw = q.trim(); if (!raw) return;
+  r.innerHTML = '<p class="note">Je cherche dans le ciel en direct…</p>';
+  const Q = raw.toUpperCase().replace(/^VOL\s+/, '').replace(/\s+/g, '');
+  let list = [];
+  try {
+    if (/^[0-9A-F]{6}$/.test(Q) && /\d/.test(Q)) list = await adsb('hex', Q.toLowerCase());
+    else if (/^[A-Z0-9]{1,2}-[A-Z0-9]{3,5}$/.test(Q) || /^N\d{1,5}[A-Z]{0,2}$/.test(Q)) list = await adsb('reg', Q);
+    else {
+      const m = /^([A-Z]{2}|[A-Z]\d|\d[A-Z]|[A-Z]{3})(\d{1,4}[A-Z]?)$/.exec(Q);
+      if (m) { const icao = m[1].length === 3 ? m[1] : AIRLINES[m[1]]; list = await adsb('cs', (icao || m[1]) + m[2]); if (!list.length && icao && m[1].length === 2) list = await adsb('cs', m[1] + m[2]); }
+    }
+  } catch {}
+  if (!list.length && !/\d/.test(Q)) {
+    // compagnie : vols visibles dont l'indicatif commence par son code
+    const code = Q.length === 3 ? Q : AIRLINES[Q.slice(0, 2)];
+    if (code && Q.length <= 3) { const hits = [...air.values()].filter(p => (p.cs || '').startsWith(code)); if (hits.length) { r.innerHTML = `<div class="sec">${hits.length} vols ${esc(code)} visibles</div><div class="list">${hits.slice(0, 40).map(planeRow).join('')}</div>`; return wireTrack(); } }
+    // aéroport ou ville : avions dans un rayon de 40 milles nautiques
+    const g = await geocode(/a[ée]roport|airport/i.test(raw) || raw.length !== 3 ? raw : raw + ' airport').catch(() => null);
+    if (g) {
+      try {
+        const near = await adsb('point', g.lat.toFixed(3), g.lon.toFixed(3), 40); near.forEach(a => upsertPlane(a, 'regional'));
+        const ps = near.map(a => air.get((a.hex || '').toLowerCase())).filter(Boolean).sort((x, y) => (x.alt || 0) - (y.alt || 0));
+        flyTo(g.lat, g.lon, 250000);
+        r.innerHTML = ps.length ? `<div class="sec">${ps.length} avions autour de ${esc(g.name)}</div><div class="list">${ps.slice(0, 60).map(planeRow).join('')}</div>` : `<p class="note">Aucun avion capté autour de ${esc(g.name)} en ce moment par les récepteurs ouverts.</p>`;
+        return wireTrack();
+      } catch {}
+    }
+  }
+  list.forEach(a => upsertPlane(a, 'regional'));
+  const ps = list.map(a => air.get((a.hex || '').toLowerCase())).filter(Boolean);
+  if (ps.length === 1) { const p = ps[0]; r.innerHTML = `<div class="list">${planeRow(p)}</div>`; wireTrack(); select({ kind: 'air', hex: p.hex }, true); flyTo(p.lat, p.lon, 300000, { kind: 'air', hex: p.hex }); return; }
+  r.innerHTML = ps.length ? `<div class="list">${ps.map(planeRow).join('')}</div>` : `<p class="note">« ${esc(raw)} » n'est pas en l'air en ce moment, ou aucun récepteur ouvert ne le capte. Essaie le numéro de vol (AF702, ET935), l'immatriculation (F-HPJA, TU-TSX), une compagnie (AFR, ou HF pour Air Côte d'Ivoire) ou un aéroport (Abidjan, CDG).</p>`;
+  wireTrack();
+}
+async function trackShips(q) {
+  const r = $('#trRes'); const raw = q.trim().toLowerCase();
+  if (!S.layers.ships) { S.layers.ships = true; save(); renderChips(); }
+  if (!ships.size) { r.innerHTML = '<p class="note">Je charge les navires…</p>'; await pollShips(); }
+  let hits = [...ships.values()];
+  if (raw) hits = hits.filter(s => String(s.mmsi).includes(raw) || String(s.imo || '').includes(raw) || (s.name || '').toLowerCase().includes(raw) || (s.dest || '').toLowerCase().includes(raw) || (s.cs || '').toLowerCase() === raw);
+  hits.sort((a, b) => (b.sog || 0) - (a.sog || 0));
+  if (!$('#trRes')) return;
+  r.innerHTML = hits.length ? `<div class="sec">${hits.length.toLocaleString('fr-FR')} navires${raw ? ' trouvés' : ' en mer en ce moment'}</div><div class="list">${hits.slice(0, 60).map(shipRow).join('')}</div>` : `<p class="note">Aucun navire « ${esc(q)} » dans la zone couverte en ce moment.</p>`;
+  wireTrack();
+}
+function renderTrack() {
+  const chips = trackMode === 'air' ? ['AF702', 'HF', 'ET935', 'Abidjan', 'CDG', 'Au-dessus de moi'] : ['Tous', 'Helsinki', 'Tallinn', 'Stockholm', 'Viking'];
+  openSheet('Suivre', 'Vols et navires en direct', `
+    <div class="seg"><button data-tm="air" class="${trackMode === 'air' ? 'on' : ''}">✈️ Vols</button><button data-tm="sea" class="${trackMode === 'sea' ? 'on' : ''}">🚢 Navires</button></div>
+    <form class="camsearch" id="trF" action="#" role="search"><input type="search" id="trQ" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${trackMode === 'air' ? 'Vol, immatriculation, compagnie, aéroport' : 'Navire, MMSI, IMO ou destination'}"><button class="btn pri" type="submit">Chercher</button></form>
+    <div class="chips">${chips.map(x => `<button class="chip" data-tq="${x}">${x}</button>`).join('')}</div>
+    <div id="trRes"></div>
+    <p class="note">${trackMode === 'air' ? 'Positions ADS-B ouvertes (adsb.lol, airplanes.live, adsb.fi) et OpenSky. Touche un vol pour voir sa trajectoire, son altitude et sa vitesse, et le suivre sur le globe.' : 'Navires : AIS ouvert de Digitraffic (CC BY 4.0), qui couvre la mer Baltique et les côtes de Finlande. Les sources AIS mondiales gratuites ne délivrent plus de clé ou sont payantes, donc ARGOS ne peut pas encore suivre un navire au large de l\'Afrique.'}</p>`);
+  $$('[data-tm]').forEach(b => b.onclick = () => { trackMode = b.dataset.tm; renderTrack(); });
+  const go = q => trackMode === 'air' ? (/au.dessus/i.test(q) ? setTab('above') : trackFlights(q)) : trackShips(q === 'Tous' ? '' : q);
+  $('#trF').addEventListener('submit', e => { e.preventDefault(); $('#trQ').blur(); go($('#trQ').value); });
+  $$('[data-tq]').forEach(b => b.onclick = () => { $('#trQ').value = b.dataset.tq === 'Tous' ? '' : b.dataset.tq; go(b.dataset.tq); });
+  if (trackMode === 'sea') { trackShips(''); return; }
+  const vis = [...air.values()].filter(p => !p.ground && dist(S.loc.lat, S.loc.lon, p.lat, p.lon) < 400).sort((x, y) => dist(S.loc.lat, S.loc.lon, x.lat, x.lon) - dist(S.loc.lat, S.loc.lon, y.lat, y.lon));
+  $('#trRes').innerHTML = vis.length ? `<div class="sec">Près de toi</div><div class="list">${vis.slice(0, 15).map(planeRow).join('')}</div>` : '';
+  wireTrack();
+}
 
 // ---------- AU-DESSUS DE MOI ----------
 let aboveData = { air: [], sats: [], sunEl: null };
@@ -1706,7 +1790,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[23]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('📷', 'ARGOS 1.3.0', 'Plus de 2 000 caméras officielles en plus : routes d\'Espagne, ville de Madrid et Lyon. Cherche « Madrid », « Séville » ou « Lyon » pour les voir.', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('✈️', 'ARGOS 1.4.0', 'Nouvel onglet Suivre pour chercher un vol ou un navire. Plus de 10 000 caméras officielles sans clé : États-Unis, Californie, Espagne, Madrid, Lyon.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

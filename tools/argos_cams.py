@@ -182,6 +182,38 @@ def caltrans():
     return out
 
 
+OTCM_FR = {'CAN': 'Canada', 'AUS': 'Australie', 'GBR': 'Royaume-Uni', 'NZL': 'Nouvelle-Zélande', 'MEX': 'Mexique', 'BRA': 'Brésil', 'ZAF': 'Afrique du Sud',
+           'JPN': 'Japon', 'KOR': 'Corée du Sud', 'IND': 'Inde', 'IRL': 'Irlande', 'NOR': 'Norvège', 'SWE': 'Suède', 'DNK': 'Danemark', 'DEU': 'Allemagne',
+           'NLD': 'Pays-Bas', 'BEL': 'Belgique', 'CHE': 'Suisse', 'AUT': 'Autriche', 'ITA': 'Italie', 'PRT': 'Portugal', 'POL': 'Pologne', 'CZE': 'Tchéquie',
+           'ISL': 'Islande', 'EST': 'Estonie', 'LVA': 'Lettonie', 'LTU': 'Lituanie', 'HRV': 'Croatie', 'SVN': 'Slovénie', 'GRC': 'Grèce', 'TUR': 'Turquie',
+           'ISR': 'Israël', 'ARE': 'Émirats arabes unis', 'SAU': 'Arabie saoudite', 'QAT': 'Qatar', 'EGY': 'Égypte', 'MAR': 'Maroc', 'KEN': 'Kenya', 'NGA': 'Nigeria',
+           'GHA': 'Ghana', 'CIV': "Côte d'Ivoire", 'SEN': 'Sénégal', 'TWN': 'Taïwan', 'HKG': 'Hong Kong', 'SGP': 'Singapour', 'MYS': 'Malaisie', 'THA': 'Thaïlande',
+           'IDN': 'Indonésie', 'PHL': 'Philippines', 'VNM': 'Viêt Nam', 'CHL': 'Chili', 'ARG': 'Argentine', 'COL': 'Colombie', 'PER': 'Pérou', 'URY': 'Uruguay',
+           'PRI': 'Porto Rico', 'FIN': 'Finlande', 'ESP': 'Espagne', 'FRA': 'France', 'RUS': 'Russie', 'UKR': 'Ukraine', 'ROU': 'Roumanie', 'HUN': 'Hongrie', 'SRB': 'Serbie'}
+
+
+def otcm_world():
+    # autres pays de la même liste ouverte, quand ils y figurent
+    out, found = [], {}
+    for code, fr in OTCM_FR.items():
+        try:
+            j = json.loads(get(f'https://raw.githubusercontent.com/AidanWelch/OpenTrafficCamMap/master/cameras/{code}.json', 60))
+        except Exception:
+            continue
+        n0 = len(out)
+        for region, sub in (j or {}).items():
+            for _, cams in (sub or {}).items():
+                for c in cams or []:
+                    fmt = (c.get('format') or '').upper(); url = c.get('url') or ''
+                    if fmt != 'IMAGE_STREAM' or not url.startswith('https://'): continue
+                    try: lat, lon = float(c['latitude']), float(c['longitude'])
+                    except Exception: continue
+                    out.append({'id': 'w' + code.lower() + ':' + re.sub(r'\W+', '', url)[-40:], 'src': 'otcm', 'title': (c.get('description') or 'Caméra')[:80], 'lat': round(lat, 5), 'lon': round(lon, 5), 'city': region, 'country': fr, 'cats': ['traffic'], 'img': url, 'every': max(30, int((c.get('updateRate') or 60000) / 1000)), 'bust': True})
+        found[code] = len(out) - n0
+    note('otcm', countries=found)
+    return out
+
+
 def otcm_usa():
     # OpenTrafficCamMap (licence MIT) : caméras publiques des départements des transports des États-Unis
     j = json.loads(get('https://raw.githubusercontent.com/AidanWelch/OpenTrafficCamMap/master/cameras/USA.json', 120))
@@ -238,6 +270,7 @@ def xml_to_obj(raw):
 
 def nz():
     raw = get('https://trafficnz.info/service/traffic/rest/4/cameras/all', 60)
+    note('nz', head=raw[:600].decode('utf-8', 'replace'))
     obj = json.loads(raw) if raw.strip()[:1] in (b'{', b'[') else xml_to_obj(raw)
     out = generic_records(obj, 'nz', 'Nouvelle-Zélande', (-48, -33, 165, 179.9), ['traffic'], 60)
     if out: note('nz', sample=out[:1])
@@ -255,7 +288,7 @@ def hongkong():
             last = e; continue
         rows = []
         if u.endswith('.csv'):
-            rows = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig', 'replace'))))
+            rows = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig', 'replace'), newline='')))
         else:
             o = xml_to_obj(raw)
             def walk(x):
@@ -308,7 +341,7 @@ def france_open():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     cams = []
-    for name, fn in (('dgt', dgt), ('mad', madrid), ('lyon', lyon), ('frod', france_open), ('caltrans', caltrans), ('usdot', otcm_usa), ('nz', nz), ('hk', hongkong)):
+    for name, fn in (('dgt', dgt), ('mad', madrid), ('lyon', lyon), ('frod', france_open), ('caltrans', caltrans), ('usdot', otcm_usa), ('nz', nz), ('hk', hongkong), ('otcm', otcm_world)):
         try:
             got = fn(); cams += got; note(name, count=len(got))
         except Exception as e:

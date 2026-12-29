@@ -18,6 +18,11 @@ export const SOURCES = [
   { id: 'mad', eu: true, name: 'Ville de Madrid', note: 'Caméras de trafic de la ville de Madrid, image toutes les 10 minutes (données ouvertes de l\'Ayuntamiento de Madrid).', every: 600 },
   { id: 'lyon', eu: true, name: 'Métropole de Lyon · Criter', note: 'Caméras web du trafic de Lyon, image toutes les minutes (Licence Ouverte 2.0).', every: 60 },
   { id: 'frod', eu: true, name: 'Villes de France · données ouvertes', note: 'Webcams publiées par des villes françaises sur data.gouv.fr sous licence ouverte.', every: 120 },
+  { id: 'caltrans', eu: true, name: 'Caltrans · Californie', note: 'Caméras des autoroutes de Californie, image toutes les quelques minutes (département des transports de Californie).', every: 300 },
+  { id: 'usdot', eu: true, name: 'États-Unis · transports des États', note: 'Caméras publiques des départements des transports américains, liste OpenTrafficCamMap (licence MIT).', every: 60 },
+  { id: 'nz', eu: true, name: 'NZTA · Nouvelle-Zélande', note: 'Caméras des routes de Nouvelle-Zélande (Waka Kotahi NZ Transport Agency).', every: 60 },
+  { id: 'hk', eu: true, name: 'Transport Department · Hong Kong', note: 'Images des caméras de trafic de Hong Kong, toutes les 2 minutes (DATA.GOV.HK).', every: 120 },
+  { id: 'otcm', eu: true, name: 'Autres pays · OpenTrafficCamMap', note: 'Caméras routières publiques d\'autres pays, liste ouverte OpenTrafficCamMap (licence MIT).', every: 60 },
   { id: 'windy', name: 'Windy Webcams · monde entier', note: 'Des dizaines de milliers de webcams publiques (villes, plages, ports, montagnes…), avec une clé gratuite.', every: 600 }
 ];
 
