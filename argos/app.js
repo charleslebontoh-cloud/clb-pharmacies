@@ -885,7 +885,7 @@ function camMedia(c, big) {
   if (c.player && big) return `<iframe class="camv" src="${esc(c.player)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
   if (c.hls && big) return `<video class="camv" data-hls="${esc(c.hls)}" poster="${esc(CM.imgUrl(c))}" autoplay muted playsinline webkit-playsinline></video><div class="vmsg" id="hlsErr" hidden></div>`;
   if (c.video && big) return `<video class="camv" src="${esc(c.video)}" poster="${esc(CM.imgUrl(c))}" autoplay muted loop playsinline webkit-playsinline></video>`;
-  if (!c.img) return `<div class="camv camph"><span>▶</span></div>`;
+  if (!c.img) return `<div class="camv camph" style="display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(135deg,#0D1B2B,#1769E0)"><span style="font-size:30px;color:#fff">▶</span></div>`;
   return `<img class="camv" data-cid="${esc(c.id)}" src="${esc(CM.imgUrl(c))}" alt="" loading="lazy" decoding="async">`;
 }
 function wireMedia(root) {
@@ -1040,7 +1040,7 @@ function showView() {
   const fav = CM.favs.has(c.id);
   $('#vMedia').innerHTML = camMedia(c, true); wireMedia($('#vMedia')); const mi = $('#vMedia .camv'); if (mi) { mi.addEventListener('load', placeWm); mi.addEventListener('loadedmetadata', placeWm); } setTimeout(placeWm, 60);
   $('#vTitle').innerHTML = `<b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))} · <span class="${c.hls || c.liveVideo ? 'green' : ''}">${esc(CM.cadence(c))}</span></small><small id="vFresh"></small>`;
-  const hv = $('#vMedia video[data-hls]'); if (hv) { hv.addEventListener('error', () => { const m = $('#hlsErr'); if (!m) return; hv.remove(); m.hidden = false; m.innerHTML = `<img class="camv" src="${esc(CM.imgUrl(c, 0, 20))}" alt=""><p>Le direct vidéo de cette caméra ne répond pas. Voici sa dernière photo.</p>`; }); playHls(hv, c.hls).catch(() => hv.dispatchEvent(new Event('error'))); }
+  const hv = $('#vMedia video[data-hls]'); if (hv) { hv.addEventListener('error', () => { const m = $('#hlsErr'); if (!m) return; hv.remove(); m.hidden = false; CM.markDead(c.id); if (c.img) { m.innerHTML = `<img class="camv" src="${esc(CM.imgUrl(c, 0, 20))}" alt=""><p>Le direct vidéo de cette caméra ne répond pas. Voici sa dernière photo.</p>`; } else { m.innerHTML = '<p>Cette caméra ne diffuse pas en ce moment. Je passe à la suivante…</p>'; const id = c.id; setTimeout(() => { if (viewList[viewIdx] === id && viewList.length > 1) $('#vNext').click(); }, 1500); } }); playHls(hv, c.hls).catch(() => hv.dispatchEvent(new Event('error'))); }
   freshUi();
   $('#vFav').textContent = fav ? '★' : '☆'; $('#vFav').classList.toggle('on', fav);
   $('#vSrc').innerHTML = `${esc(CM.srcName(c.src))}${c.page ? ` · <a href="${esc(c.page)}" target="_blank" rel="noopener">page de la caméra</a>` : ''}${c.src === 'windy' ? ' · Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a>' : ''}`;

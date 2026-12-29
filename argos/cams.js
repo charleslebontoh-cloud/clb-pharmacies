@@ -125,7 +125,7 @@ export function makeCams(ctx) {
     const t = c.title || '';
     if (/\b(I-\d|SR[- ]?\d|US[- ]?\d|H-\d|Hwy|Rte|Route \d|A-\d|AP-\d|N-\d|M-?\d|km \d|NB|SB|EB|WB)\b|_[A-Z]{2,3}\d{2,3}_|\b[A-Z]{3}-\d{2,3}-|Viaduct|Interchange|Freeway|Expressway|Overcross|Onr|Offr/i.test(t)) return /beach|playa|plage|pier|waikiki|bay\b|ocean|coast|PCH/i.test(t) ? 1.6 : 0.8;
     if (SCENIC.test(t)) return 3;
-    if (CITY_SRC.has(c.src) || (c.src === 'usdot' && c.city === 'Hawaii')) return 2;
+    if (CITY_SRC.has(c.src)) return 2;
     return 1;
   }
   const rank = c => (isVideo(c) ? 5 : 1) * scenic(c);
