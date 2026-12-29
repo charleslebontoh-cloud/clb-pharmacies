@@ -1,10 +1,10 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.2';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.2';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.2';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.3';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.3';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.3';
 
-const VERSION = '1.6.2';
+const VERSION = '1.6.3';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2044,7 +2044,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('⛶', 'ARGOS 1.6.2', 'Le plein écran marche sur iPhone : l\'image passe en paysage, avec ‹ et › pour changer de caméra ou de chaîne sans en sortir.', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('⛶', 'ARGOS ' + VERSION, 'Le plein écran marche sur iPhone : l\'image passe en paysage, avec ‹ et › pour changer de caméra ou de chaîne sans en sortir.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

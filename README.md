@@ -16,7 +16,7 @@ Avant chaque commit automatique, les workflows de données (Sentinel, VERITAS, m
 
 Djo, compagnon vocal (ElevenLabs), et « TITAN t'appelle » : notification gratuite envoyée par le serveur `titan-appel/` (Cloudflare Workers). Appel immédiat ou programmé ; en touchant la notification, Djo dit pourquoi il appelle.
 
-## ARGOS · L'œil du monde (dossier `argos/`) — version 1.6.2
+## ARGOS · L'œil du monde (dossier `argos/`) — version 1.6.3
 
 Caméras publiques en direct au premier plan, télé gratuite officielle et globe 3D en direct, uniquement à partir de données publiques et légales.
 - Caméras : NYC DOT, Transport for London (JamCams), LTA Singapour, Digitraffic Finlande, DGT (routes d'Espagne, CC BY), ville de Madrid, Métropole de Lyon (Criter, Licence Ouverte) et webcams ouvertes de villes françaises sans clé, liste rassemblée chaque jour par `tools/argos_cams.py` (workflow `argos-cams`) ; Windy Webcams (monde entier) avec la clé gratuite de l'utilisateur, gardée sur son téléphone. Caméras mortes écartées automatiquement (nouvel essai après 6 h), favoris, visionneuse plein écran, mur d'écrans.
@@ -76,7 +76,7 @@ Appli de formation au métier de chargé d'affaires entreprise, à donner aux st
 - **Version 1.7.0** : notes et niveaux des tests passés avant les mises à jour, retrouvés dans l'historique du téléphone ; fiche de chaque stagiaire avec toutes ses notes ; planning des leçons fixé par le formateur (date de début, rythme, week-ends), date limite sur chaque leçon, retards, rappel envoyé aux retardataires (dans l'appli et par message), rappels quotidiens et fichier agenda (.ics) avec alarmes à 8 h et 18 h ; emojis animés.
 - **Version 1.6.4** : suivi des stagiaires branché sur trois serveurs MQTT publics à la fois (HiveMQ, EMQX, Eclipse sur le port 443), doublons ignorés ; indicateur « Suivi en ligne ».
 - **Version 1.6.3** : mise à jour automatique dès qu'une nouvelle version est en ligne ; niveau des stagiaires sur l'accueil du formateur ; stagiaire à l'appli pas à jour signalé ; le stagiaire voit que son niveau est parti.
-- **Version 1.6.2** : le formateur reçoit le résultat du test de niveau de chaque stagiaire (niveau, note /20, taux par niveau), avec une alerte et une section « Tests de niveau » dans la promotion.
+- **Version 1.6.3** : le formateur reçoit le résultat du test de niveau de chaque stagiaire (niveau, note /20, taux par niveau), avec une alerte et une section « Tests de niveau » dans la promotion.
 - **Version 1.6.1** : défilement vertical réparé sur Android (overflow-x clip au lieu de hidden, blocage du pincement réservé à l'iPhone), fenêtres du bas qui défilent.
 - **Version 1.6.0** : les 67 leçons des 17 modules ont leur partie « Pour bien comprendre ». Bloc 4 : prospection, diagnostic, notation, pilotage, conformité (`tools/credere_deep4.py`).
 - **Version 1.5.0** : cours approfondis, bloc 1 (bases de la banque, métier, états financiers) : chaque leçon a une partie « Pour bien comprendre » détaillée pas à pas, et des fiches complètes pour les sigles (RCCM, DFE, identifiant unique, CEPICI, CNPS, attestation de régularité fiscale, CIP, BIC). Contenu dans `tools/credere_deep.py`. Bloc 2 en 1.5.1 (types de crédit, analyse, dépouillement), bloc 3 en 1.5.2 (adapter, garanties, dossier, suivi, prudentiel, recouvrement).
