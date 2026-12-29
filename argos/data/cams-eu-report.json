@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T07:08:23Z",
+ "at": "2026-12-29T07:10:11Z",
  "sources": {
   "dgt": {
    "urls": 1983,
@@ -7,7 +7,7 @@
     {
      "id": "dgt:176130",
      "src": "dgt",
-     "title": "A-62 · BURGOS",
+     "title": "A-62 km 25.3 · BURGOS",
      "lat": 42.2624,
      "lon": -3.9403,
      "city": "BURGOS",
@@ -22,7 +22,7 @@
     {
      "id": "dgt:176131",
      "src": "dgt",
-     "title": "A-62 · BURGOS",
+     "title": "A-62 km 31.2 · BURGOS",
      "lat": 42.2272,
      "lon": -3.9953,
      "city": "BURGOS",
@@ -73,11 +73,13 @@
    "count": 1983
   },
   "mad": {
+   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=44909  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
+   "name": "",
    "sample": [
     {
      "id": "mad:Camara06303",
      "src": "mad",
-     "title": "Caméra Madrid",
+     "title": "PLAZA DE CASTILLA (NORTE) 06303 PLAZA DE CASTILLA (NORTE)",
      "lat": 40.46606,
      "lon": -3.68894,
      "city": "Madrid",
@@ -93,7 +95,7 @@
     {
      "id": "mad:Camara06304",
      "src": "mad",
-     "title": "Caméra Madrid",
+     "title": "PLAZA DE CASTILLA (SUR) 06304 PLAZA DE CASTILLA (SUR)",
      "lat": 40.46578,
      "lon": -3.68963,
      "city": "Madrid",
@@ -161,6 +163,10 @@
     }
    ],
    "count": 15
+  },
+  "frod": {
+   "datasets": [],
+   "count": 0
   }
  }
 }
