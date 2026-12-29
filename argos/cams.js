@@ -115,13 +115,16 @@ export function makeCams(ctx) {
     return windy(`nearby=${lat.toFixed(4)},${lon.toFixed(4)},${Math.max(5, Math.min(250, Math.round(km)))}&limit=50${w}`, key);
   }
 
+  // une vraie vidéo en direct passe avant une photo : elle compte comme 5 fois plus proche
+  const isVideo = c => !!(c.hls || c.liveVideo || c.every <= 5);
   function list({ lat, lon, cat = 'all', q = '', max = 60 } = {}) {
     let arr = [...all.values()].filter(c => !isDead(c.id));
     if (cat === 'fav') arr = arr.filter(c => favs.has(c.id));
     else if (cat === 'live') arr = arr.filter(c => c.liveVideo || c.hls || c.every <= 5 || c.video).sort((a, b) => (b.hls || b.liveVideo ? 1 : 0) - (a.hls || a.liveVideo ? 1 : 0));
     else if (cat !== 'all') arr = arr.filter(c => c.cats?.includes(cat));
     if (q) { const k = q.toLowerCase(); arr = arr.filter(c => (c.title + ' ' + (c.city || '') + ' ' + (c.country || '')).toLowerCase().includes(k)); }
-    if (Number.isFinite(lat)) { for (const c of arr) c._d = dist(lat, lon, c.lat, c.lon); arr.sort((a, b) => a._d - b._d); }
+    if (Number.isFinite(lat)) { for (const c of arr) c._d = dist(lat, lon, c.lat, c.lon); arr.sort((a, b) => (isVideo(a) ? a._d / 5 : a._d) - (isVideo(b) ? b._d / 5 : b._d)); }
+    else arr.sort((a, b) => isVideo(b) - isVideo(a));
     return arr.slice(0, max);
   }
   // URL d'image toujours fraîche
@@ -133,5 +136,5 @@ export function makeCams(ctx) {
   function cadence(c) { return c.liveVideo || c.hls ? 'vidéo en direct' : c.video ? 'vidéo courte · ' + humanEvery(c.every) : 'image · ' + humanEvery(c.every); }
   function humanEvery(s) { return s < 60 ? 'toutes les ' + s + ' s' : s < 3600 ? 'toutes les ' + Math.round(s / 60) + ' min' : 'toutes les heures'; }
   const srcName = id => SOURCES.find(s => s.id === id)?.name || id;
-  return { all, favs, counts, list, loadOpen, windyPopular, windyNear, imgUrl, refreshSg, markDead, markAlive, isDead, toggleFav, cadence, srcName, deadCount: () => Object.values(dead).filter(t => Date.now() - t < 6 * 3600e3).length };
+  return { isVideo, all, favs, counts, list, loadOpen, windyPopular, windyNear, imgUrl, refreshSg, markDead, markAlive, isDead, toggleFav, cadence, srcName, deadCount: () => Object.values(dead).filter(t => Date.now() - t < 6 * 3600e3).length };
 }

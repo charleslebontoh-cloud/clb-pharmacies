@@ -1,10 +1,10 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.5.0-2';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.5.0-2';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.5.0-2';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.0';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.0';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.0';
 
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -861,7 +861,7 @@ function drawCams() {
   camPts.show = !!S.layers.cams;
   for (const c of CM.all.values()) {
     if (camPtsMap.has(c.id)) { camPtsMap.get(c.id).show = !CM.isDead(c.id); continue; }
-    camPtsMap.set(c.id, camPts.add({ position: C.Cartesian3.fromDegrees(c.lon, c.lat, 30), pixelSize: c.src === 'windy' ? 6 : 5, color: C.Color.fromCssColorString(CAMCOL[c.src] || '#fff'), outlineColor: C.Color.fromCssColorString('#050A1A'), outlineWidth: 1.5, id: { kind: 'cam', id: c.id }, scaleByDistance: new C.NearFarScalar(2e4, 2.2, 1.5e7, 0.9), disableDepthTestDistance: 5e6 }));
+    camPtsMap.set(c.id, camPts.add({ position: C.Cartesian3.fromDegrees(c.lon, c.lat, 30), pixelSize: CM.isVideo(c) ? 9 : c.src === 'windy' ? 6 : 5, color: C.Color.fromCssColorString(CM.isVideo(c) ? '#FF3B57' : CAMCOL[c.src] || '#fff'), outlineColor: C.Color.fromCssColorString('#050A1A'), outlineWidth: 1.5, id: { kind: 'cam', id: c.id }, scaleByDistance: new C.NearFarScalar(2e4, 2.2, 1.5e7, 0.9), disableDepthTestDistance: 5e6 }));
   }
 }
 let camAt = 0, camCenter = null;
@@ -885,6 +885,7 @@ function camMedia(c, big) {
   if (c.player && big) return `<iframe class="camv" src="${esc(c.player)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
   if (c.hls && big) return `<video class="camv" data-hls="${esc(c.hls)}" poster="${esc(CM.imgUrl(c))}" autoplay muted playsinline webkit-playsinline></video><div class="vmsg" id="hlsErr" hidden></div>`;
   if (c.video && big) return `<video class="camv" src="${esc(c.video)}" poster="${esc(CM.imgUrl(c))}" autoplay muted loop playsinline webkit-playsinline></video>`;
+  if (!c.img) return `<div class="camv camph"><span>▶</span></div>`;
   return `<img class="camv" data-cid="${esc(c.id)}" src="${esc(CM.imgUrl(c))}" alt="" loading="lazy" decoding="async">`;
 }
 function wireMedia(root) {
@@ -969,7 +970,9 @@ function renderCamList(animate) {
     const pool = CM.list({ cat: camQ.cat, max: 5000 }); const byCity = new Map();
     for (const c of pool) { const k = c.src === 'windy' ? (c.country || 'monde') : c.src; if (!byCity.has(k)) byCity.set(k, []); byCity.get(k).push(c); }
     const buckets = [...byCity.values()].map(b => b.sort(() => Math.random() - .5)); list = [];
-    for (let r = 0; list.length < 40 && r < 40; r++) for (const b of buckets) { if (b[r]) list.push(b[r]); if (list.length >= 40) break; }
+    const vids = new Map(); for (const c of pool.filter(CM.isVideo)) { const k = c.src + ':' + (c.city || ''); if (!vids.has(k)) vids.set(k, c); }
+    list = [...vids.values()].sort(() => Math.random() - .5).slice(0, 24); const seen = new Set(list.map(c => c.id));
+    for (let r = 0; list.length < 40 && r < 40; r++) for (const b of buckets) { if (b[r] && !seen.has(b[r].id)) list.push(b[r]); if (list.length >= 40) break; }
     list.forEach(c => c._d = dist(ref.lat, ref.lon, c.lat, c.lon)); mixed = true;
   }
   const total = [...CM.all.values()].length;
@@ -2029,7 +2032,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[2345]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('🎙️', 'ARGOS 1.5.0', 'Nouveau bouton Débriefing en haut : le point de l\'actualité, lu à voix haute. Les caméras affichent l\'heure de leur dernière photo, et les vraies vidéos en direct sont marquées.', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[23456]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('🔴', 'ARGOS 1.6.0', 'Les vidéos en direct passent maintenant avant les photos, partout, avec de nouvelles caméras vidéo à Hawaï et dans le Tennessee. Le bouton Débriefing lit l\'actualité à voix haute.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

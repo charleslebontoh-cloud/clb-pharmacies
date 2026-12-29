@@ -226,9 +226,11 @@ def otcm_usa():
         for region, cams in (regions or {}).items():
             for c in cams or []:
                 fmt = (c.get('format') or '').upper(); url = c.get('url') or ''
-                if fmt != 'IMAGE_STREAM' or not url.startswith('https://'): continue
+                if fmt not in ('IMAGE_STREAM', 'M3U8') or not url.startswith('https://'): continue
                 try: lat, lon = float(c['latitude']), float(c['longitude'])
                 except Exception: continue
+                if fmt == 'M3U8':
+                    out.append({'id': 'usv:' + re.sub(r'\W+', '', url)[-40:], 'src': 'usdot', 'title': (c.get('description') or 'Caméra')[:80], 'lat': round(lat, 5), 'lon': round(lon, 5), 'city': state, 'country': 'États-Unis', 'cats': ['traffic', 'live'], 'img': '', 'hls': url, 'every': 0, 'bust': False}); continue
                 out.append({'id': 'us:' + re.sub(r'\W+', '', url)[-40:], 'src': 'usdot', 'title': (c.get('description') or 'Caméra')[:80], 'lat': round(lat, 5), 'lon': round(lon, 5), 'city': state, 'country': 'États-Unis', 'cats': ['traffic'], 'img': url, 'every': max(30, int((c.get('updateRate') or 60000) / 1000)), 'bust': True})
     if out: note('usdot', sample=out[:1])
     return out
