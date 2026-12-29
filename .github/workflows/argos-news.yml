@@ -1,0 +1,24 @@
+name: argos-news
+# Titres des médias reconnus pour le Débriefing d'ARGOS (titre, lien, média, heure ; toutes les heures).
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/argos_news.py, .github/workflows/argos-news.yml]
+permissions:
+  contents: write
+concurrency: { group: argos-data, cancel-in-progress: false }
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/argos_news.py
+      - run: |
+          git config user.name "argos-bot"; git config user.email "actions@users.noreply.github.com"
+          git add argos/data/news.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "ARGOS : titres du débriefing $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && break; sleep 5; done

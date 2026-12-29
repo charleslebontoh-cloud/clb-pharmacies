@@ -1494,8 +1494,12 @@ async function buildDebrief(progress) {
   const big = quakes.filter(x => at - x.t < 3 * 86400e3 && at - x.t >= 86400e3 && x.mag >= 6.5).slice(0, 2);
   if (!quakes.length) fail.push('USGS (séismes)');
   progress('Actualité du monde…');
-  let arts = [];
-  try { arts = await gdeltFr('(Iran OR Ukraine OR Russie OR Kremlin OR Washington OR Trump OR Macron OR France OR Israel OR Gaza OR Liban OR Chine OR Afrique OR Ivoire OR Abidjan)', '12h', 250); } catch { fail.push('GDELT (actualité)'); }
+  let arts = [], feed = null;
+  try { feed = await getJSON(new URL('./data/news.json?h=' + Math.floor(at / 600000), location.href).href, { timeout: 15000 }); } catch {}
+  const fresh = feed && at - feed.at < 3 * 3600e3;
+  const mk = a => ({ title: cleanTitle(a.title), src: a.src, url: a.url, t: a.t, kind: a.kind, w: words(a.title) });
+  if (feed) arts = (feed.items || []).filter(a => a.kind !== 'sport' && at - a.t < 12 * 3600e3).map(mk);
+  if (!fresh) { try { arts = arts.concat(await gdeltFr('(Iran OR Ukraine OR Russie OR Kremlin OR Washington OR Trump OR Macron OR France OR Israel OR Gaza OR Liban OR Chine OR Afrique OR Ivoire OR Abidjan)', '12h', 250)); } catch { if (!arts.length) fail.push('titres des médias'); } }
   const used = new Set(), topics = [];
   for (const tp of DEB_TOPICS) {
     const mine = arts.filter(a => !used.has(a) && tp.k.test(noAcc(a.title)));
@@ -1505,10 +1509,16 @@ async function buildDebrief(progress) {
   progress('Sport…');
   let sport = null, sportNews = [];
   try { sport = await sportData(); if (sport.err.length) fail.push('ESPN (' + sport.err.join(', ') + ')'); } catch { fail.push('ESPN (sport)'); }
-  try { sportNews = pickTop(await gdeltFr('(Barça OR Liga OR "Premier League" OR "Ligue 1" OR "Ligue des champions" OR NBA OR CAN OR Mondial)', '24h', 120), 2); } catch { if (!fail.includes('GDELT (actualité)')) fail.push('GDELT (sport)'); }
+  const sp = (feed?.items || []).filter(a => a.kind === 'sport' && at - a.t < 24 * 3600e3).map(mk);
+  const bar = sp.filter(a => /barca|barcelone|flick|lamine|yamal/.test(noAcc(a.title)));
+  sportNews = [...bar.slice(0, 1), ...pickTop(sp.filter(a => !bar.includes(a)), bar.length ? 1 : 2)];
+  if (!sportNews.length && !fresh) { try { sportNews = pickTop(await gdeltFr('(Barça OR Liga OR "Premier League" OR "Ligue 1" OR "Ligue des champions" OR NBA OR CAN OR Mondial)', '24h', 120), 2); } catch {} }
   return { at, q, big, topics, sport, sportNews, fail };
 }
-const placeFr = p => String(p || '').replace(/^\d+\s*km\s+[NSEW]+\s+of\s+/i, 'près de ').replace(/^near the coast of /i, 'au large de ').replace(/region$/i, '');
+const PAYS_EN = { Indonesia: 'Indonésie', Japan: 'Japon', Chile: 'Chili', Peru: 'Pérou', Mexico: 'Mexique', 'Papua New Guinea': 'Papouasie-Nouvelle-Guinée', Fiji: 'Fidji', Turkey: 'Turquie', Türkiye: 'Turquie', Greece: 'Grèce', Italy: 'Italie', China: 'Chine', Taiwan: 'Taïwan', Russia: 'Russie', California: 'Californie', Ecuador: 'Équateur', Colombia: 'Colombie', Argentina: 'Argentine', 'New Zealand': 'Nouvelle-Zélande', India: 'Inde', Nepal: 'Népal', 'Solomon Islands': 'Îles Salomon', Philippines: 'Philippines', Iceland: 'Islande', Algeria: 'Algérie', Morocco: 'Maroc', Ethiopia: 'Éthiopie', Bolivia: 'Bolivie', Guatemala: 'Guatemala', 'El Salvador': 'Salvador', Nicaragua: 'Nicaragua', 'Costa Rica': 'Costa Rica', Panama: 'Panama', Vanuatu: 'Vanuatu', Tonga: 'Tonga', Alaska: 'Alaska', Hawaii: 'Hawaï', 'Puerto Rico': 'Porto Rico', Afghanistan: 'Afghanistan', Pakistan: 'Pakistan', Myanmar: 'Birmanie', Iran: 'Iran', Iraq: 'Irak', Egypt: 'Égypte', Spain: 'Espagne', Portugal: 'Portugal', France: 'France' };
+const placeFr = p => { let s = String(p || '').replace(/^\d+\s*km\s+[NSEW]+\s+of\s+/i, 'près de ').replace(/^near the coast of /i, 'au large de ').replace(/^off the coast of /i, 'au large de ').replace(/^(southern|northern|central) Mid-Atlantic Ridge/i, (m, a) => 'dorsale médio-atlantique' + (a.toLowerCase() === 'southern' ? ' sud' : a.toLowerCase() === 'northern' ? ' nord' : '')).replace(/Mid-Atlantic Ridge/i, 'dorsale médio-atlantique').replace(/\s+region$/i, '');
+  for (const [en, fr] of Object.entries(PAYS_EN)) s = s.replace(new RegExp('\\b' + en + '\\b'), fr);
+  return s.replace(/^près de ([AEIOUYÉÈHaeiouyéè])/, "près d'$1"); };
 const magFr = m => m.toFixed(1).replace('.', ',');
 function teamFr(n) { return ({ Barcelona: 'le Barça', 'Real Madrid': 'le Real Madrid', 'Atletico Madrid': "l'Atlético de Madrid", 'Atlético Madrid': "l'Atlético de Madrid", 'Paris Saint-Germain': 'le PSG', 'Bayern Munich': 'le Bayern' })[n] || n; }
 function debriefScript(d) {
@@ -1605,7 +1615,7 @@ function debHtml(d) {
   <p class="note" id="debSt"></p>
   ${blocks || '<p class="note">Aucun point majeur à remonter pour l\'instant.</p>'}
   ${d.fail.length ? `<p class="warn">Sources sans réponse : ${esc(d.fail.join(', '))}. Je n'invente rien à leur place.</p>` : ''}
-  <p class="note" style="margin-top:12px">Mis à jour à ${fmtT(d.at, false)}. Séismes : USGS. Actualité : titres des 12 dernières heures de médias reconnus (France 24, RFI, Le Monde, franceinfo, Jeune Afrique…), recensés par le projet GDELT, sans réécriture. Sport : ESPN. La vitesse ne s'applique qu'à la voix de l'iPhone.</p>`;
+  <p class="note" style="margin-top:12px">Mis à jour à ${fmtT(d.at, false)}. Séismes : USGS. Actualité : titres des 12 dernières heures de médias reconnus (France 24, RFI, Le Monde, franceinfo, Jeune Afrique, BBC Afrique, Euronews), repris tels quels, sans réécriture. Les titres sont relevés toutes les heures. Sport : ESPN. La vitesse ne s'applique qu'à la voix de l'iPhone.</p>`;
 }
 function wireDeb() {
   $('#debPlay').onclick = () => rd.mode ? stopRead() : startRead();
@@ -2015,7 +2025,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('✈️', 'ARGOS 1.4.0', 'Nouvel onglet Suivre pour chercher un vol ou un navire. Plus de 10 000 caméras officielles sans clé : États-Unis, Californie, Espagne, Madrid, Lyon.', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[2345]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('🎙️', 'ARGOS 1.5.0', 'Nouveau bouton Débriefing en haut : le point de l\'actualité, lu à voix haute. Les caméras affichent l\'heure de leur dernière photo, et les vraies vidéos en direct sont marquées.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
