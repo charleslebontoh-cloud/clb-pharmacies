@@ -225,6 +225,16 @@ iframe.cam{width:100%;aspect-ratio:16/10;border:0;border-radius:14px;margin-top:
 #viewer.immersive #vTop,#viewer.immersive #vBottom{opacity:0;pointer-events:none;transition:opacity .3s}
 #viewer.immersive.bars #vTop,#viewer.immersive.bars #vBottom{opacity:1;pointer-events:auto}
 #viewer.immersive #vMedia .camv{object-fit:contain}
+.vside{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:52px;height:86px;border:0;border-radius:16px;background:rgba(5,12,22,.38);color:#fff;font:300 44px/1 system-ui;display:none;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#vSPrev{left:calc(env(safe-area-inset-left) + 8px)}#vSNext{right:calc(env(safe-area-inset-right) + 8px)}
+#viewer.immersive .vside{display:grid}#viewer.immersive.single .vside{display:none}
+#vCorner{position:absolute;z-index:4;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);display:none;align-items:center;gap:5px;padding:3px 8px 3px 3px;border-radius:999px;background:rgba(5,12,22,.45);opacity:.75;pointer-events:none;font:800 9.5px var(--disp);letter-spacing:.2em;color:#e9f1ff}#vCorner img{width:18px;height:18px;border-radius:5px}
+#viewer.immersive #vCorner{display:flex}#viewer.immersive #vWm{display:none}
+#vFs{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);display:none;gap:8px}#viewer.immersive #vFs{display:flex}#viewer.immersive.bars #vFs{display:none}
+#vFs .ib{background:rgba(5,12,22,.45);color:#fff;border-color:rgba(255,255,255,.15)}
+#viewer:not(.hasvid) #vNative{display:none}
+#viewer.rot{inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);animation:none}
+
 #vFav.on,#vCine.on{color:var(--amber);border-color:var(--amber)}
 #vMedia{transition:opacity .5s}#vMedia.fade{opacity:0}
 #wall{position:fixed;inset:0;z-index:65;background:#02040a;display:none;flex-direction:column;padding:calc(var(--safe-t) + 8px) 8px calc(var(--safe-b) + 8px)}
@@ -322,7 +332,7 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
  <div id="forge" aria-label="ARGOS"></div>
  <div class="ld" id="ld">Assemblage…</div>
  <button id="skip">Passer</button>
- <small>version 1.6.1 · 29 déc. 2026 · données publiques uniquement</small>
+ <small>version 1.6.2 · 29 déc. 2026 · données publiques uniquement</small>
 </div>
 
 <div id="top">
@@ -381,6 +391,9 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
 <div id="viewer">
  <div id="vMedia"></div>
  <div id="vWm" hidden><img src="icon-192.png" alt=""><span>ARGOS</span></div>
+ <div id="vCorner"><img src="icon-192.png" alt=""><span>ARGOS</span></div>
+ <button class="vside" id="vSPrev" aria-label="Précédente">‹</button><button class="vside" id="vSNext" aria-label="Suivante">›</button>
+ <div id="vFs"><button class="ib" id="vNative" aria-label="Plein écran de la vidéo">▣</button><button class="ib" id="vRot" aria-label="Tourner l'image">⟳</button><button class="ib" id="vFsX" aria-label="Quitter le plein écran">✕</button></div>
  <div id="vTop"><button class="ib" id="vX" aria-label="Fermer">✕</button><div id="vTitle"></div><button class="ib" id="vFav" aria-label="Favori">☆</button></div>
  <div id="vBottom"><button class="ib" id="vPrev" aria-label="Précédente">‹</button><button class="ib tvonly" id="vPlay" aria-label="Lecture ou pause">⏸</button><button class="ib tvonly" id="vMute" aria-label="Son">🔊</button><div><div id="vSrc" class="note"></div><span id="vPos" class="note"></span></div><button class="ib" id="vCine" aria-label="Mode cinéma">🎬</button><button class="ib" id="vMap" aria-label="Voir sur le globe">🌐</button><button class="ib" id="vFull" aria-label="Plein écran">⛶</button><button class="ib" id="vNext" aria-label="Suivante">›</button></div>
 </div>
@@ -391,6 +404,6 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
-<script type="module" src="app.js?v=1.6.1"></script>
+<script type="module" src="app.js?v=1.6.2"></script>
 </body>
 </html>

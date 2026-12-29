@@ -16,7 +16,7 @@ Avant chaque commit automatique, les workflows de données (Sentinel, VERITAS, m
 
 Djo, compagnon vocal (ElevenLabs), et « TITAN t'appelle » : notification gratuite envoyée par le serveur `titan-appel/` (Cloudflare Workers). Appel immédiat ou programmé ; en touchant la notification, Djo dit pourquoi il appelle.
 
-## ARGOS · L'œil du monde (dossier `argos/`) — version 1.6.1
+## ARGOS · L'œil du monde (dossier `argos/`) — version 1.6.2
 
 Caméras publiques en direct au premier plan, télé gratuite officielle et globe 3D en direct, uniquement à partir de données publiques et légales.
 - Caméras : NYC DOT, Transport for London (JamCams), LTA Singapour, Digitraffic Finlande, DGT (routes d'Espagne, CC BY), ville de Madrid, Métropole de Lyon (Criter, Licence Ouverte) et webcams ouvertes de villes françaises sans clé, liste rassemblée chaque jour par `tools/argos_cams.py` (workflow `argos-cams`) ; Windy Webcams (monde entier) avec la clé gratuite de l'utilisateur, gardée sur son téléphone. Caméras mortes écartées automatiquement (nouvel essai après 6 h), favoris, visionneuse plein écran, mur d'écrans.
