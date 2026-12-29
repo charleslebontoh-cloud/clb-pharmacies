@@ -1501,6 +1501,8 @@ async function buildDebrief(progress) {
   if (feed) arts = (feed.items || []).filter(a => a.kind !== 'sport' && at - a.t < 12 * 3600e3).map(mk);
   if (!fresh) { try { arts = arts.concat(await gdeltFr('(Iran OR Ukraine OR Russie OR Kremlin OR Washington OR Trump OR Macron OR France OR Israel OR Gaza OR Liban OR Chine OR Afrique OR Ivoire OR Abidjan)', '12h', 250)); } catch { if (!arts.length) fail.push('titres des médias'); } }
   const used = new Set(), topics = [];
+  const lead = pickTop(arts, 2).filter(a => a.score >= 3); lead.forEach(a => used.add(a));
+  if (lead.length) topics.push({ id: 'une', n: 'À la une', items: lead, count: lead.length });
   for (const tp of DEB_TOPICS) {
     const mine = arts.filter(a => !used.has(a) && tp.k.test(noAcc(a.title)));
     const top = pickTop(mine, 2); top.forEach(a => used.add(a));
