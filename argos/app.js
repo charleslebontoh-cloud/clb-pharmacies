@@ -1,8 +1,8 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.5.0';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.5.0';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.5.0';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.5.0-2';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.5.0-2';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.5.0-2';
 
 const VERSION = '1.5.0';
 const C = window.Cesium;
