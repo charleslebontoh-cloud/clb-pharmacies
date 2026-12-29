@@ -930,7 +930,7 @@ function renderCams() {
     flyTo(g.lat, g.lon, g.country ? 2.5e6 : 90000, null, -90, 1.6);
     renderCamList(true);
     if (S.keys.windy) { $('#camHead').innerHTML = `<span class="muted">Je cherche les webcams autour de ${esc(g.name)}…</span>`; try { await CM.windyNear(g.lat, g.lon, g.country ? 250 : 80, S.keys.windy, camQ.cat); const n = CM.list({ lat: g.lat, lon: g.lon, max: 1 })[0]; if (!g.country && (!n || n._d > 80)) await CM.windyNear(g.lat, g.lon, 250, S.keys.windy, camQ.cat); drawCams(); } catch {} renderCamList(true); }
-    $('#camHead')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('#camF')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const go = async (v, first) => {
     if (!v) { camQ.place = null; return renderCamList(); }
@@ -965,7 +965,7 @@ function renderCamList(animate) {
   const near = list.length && list[0]._d;
   const far = camQ.place && near > (camQ.place.country ? 600 : 150);
   $('#camHead').innerHTML = far
-    ? `<div class="farnote"><b>${esc(camQ.place.name)}</b> : aucune caméra publique dans les sources chargées. Les plus proches sont à ${fmtKm(near)}, les voici.${!S.keys.windy ? ' Avec la clé gratuite Windy, ARGOS ajoute les webcams du monde entier, Afrique comprise.' : ''}</div>`
+    ? `<div class="farnote"><b>${esc(camQ.place.name)}</b> : aucune caméra publique dans les sources chargées. Les plus proches sont à ${fmtKm(near)}, les voici.${!S.keys.windy ? ' Avec la clé gratuite Windy, ARGOS ajoute les webcams du monde entier, Afrique comprise.<div class="acts" style="margin-top:8px"><button class="btn pri" id="howKey2">Ajouter la clé Windy</button></div>' : ''}</div>`
     : camQ.place ? `<b>${esc(camQ.place.name)}</b> · caméras les plus proches d'abord${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`
     : `<b>${total.toLocaleString('fr-FR')}</b> caméras publiques sur le globe · ${mixed ? 'aucune tout près de ' + esc(ref.name || '') + ', voici le monde en direct' : 'triées depuis ' + esc(ref.name || '')}${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`;
   if (!list.length) grid.innerHTML = `<p class="note">${camQ.cat === 'golden' ? 'Aucune caméra chargée n\'est au lever ou au coucher du soleil en ce moment. Ajoute la clé Windy pour couvrir tous les fuseaux horaires.' : camQ.cat === 'fav' ? 'Pas encore de favori. Ouvre une caméra et touche ☆ pour la garder ici.' : 'Aucune caméra dans cette catégorie pour l\'instant.'}</p>`;
@@ -981,6 +981,7 @@ function renderCamList(animate) {
   $('#tpGo').onclick = teleport;
   $('#cineGo').onclick = () => { if (!list.length) return; openCamView(list[0].id, list.map(c => c.id)); cinema(true); };
   $('#wallGo').onclick = () => openWall(list.slice(0, 9).map(c => c.id), camQ.place?.name || ref.name);
+  const hk2 = $('#howKey2'); if (hk2) hk2.onclick = () => openSheet('Clé Windy gratuite', 'Une seule fois, cinq minutes', noKeyHtml(''));
   const hk = $('#howKey'); if (hk) hk.onclick = () => openSheet('Clé Windy gratuite', 'Une seule fois, cinq minutes', noKeyHtml(''));
 }
 function sunEl(lat, lon, t = Date.now()) {
