@@ -270,7 +270,7 @@ def xml_to_obj(raw):
 
 def nz():
     raw = get('https://trafficnz.info/service/traffic/rest/4/cameras/all', 60)
-    note('nz', head=raw[:600].decode('utf-8', 'replace'))
+    raw = re.sub(rb'<(imageUrl|thumbUrl)>/', rb'<\1>https://www.trafficnz.info/', raw)
     obj = json.loads(raw) if raw.strip()[:1] in (b'{', b'[') else xml_to_obj(raw)
     out = generic_records(obj, 'nz', 'Nouvelle-Zélande', (-48, -33, 165, 179.9), ['traffic'], 60)
     if out: note('nz', sample=out[:1])
@@ -300,7 +300,7 @@ def hongkong():
             walk(o)
         out = []
         for r in rows:
-            r = {k.lower().strip(): v for k, v in r.items()}
+            r = {k.lower().strip(): v for k, v in r.items() if k}
             key = (r.get('key') or '').strip()
             try: lat, lon = float(r.get('latitude')), float(r.get('longitude'))
             except Exception: continue
