@@ -3,7 +3,7 @@
 // Aucune caméra privée mal protégée, aucun flux non destiné au public.
 
 export const CAT = {
-  all: ['🌐', 'Tout'], fav: ['⭐', 'Favoris'], live: ['🔴', 'Vidéo en direct'], city: ['🏙️', 'Ville'], traffic: ['🚗', 'Trafic'], beach: ['🏖️', 'Plage'],
+  all: ['🌐', 'Tout'], fav: ['⭐', 'Favoris'], live: ['🔴', 'Vidéo en direct'], golden: ['🌅', 'Soleil qui se lève ou se couche'], city: ['🏙️', 'Ville'], traffic: ['🚗', 'Trafic'], beach: ['🏖️', 'Plage'],
   harbor: ['⚓', 'Port'], airport: ['✈️', 'Aéroport'], mountain: ['🏔️', 'Montagne'], sport: ['🏟️', 'Stade'], meteo: ['🌦️', 'Météo'], nature: ['🌿', 'Nature']
 };
 // correspondance des catégories Windy -> filtres ARGOS

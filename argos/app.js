@@ -917,9 +917,11 @@ function renderCamList(animate) {
   const grid = $('#camGrid'); if (!grid) return;
   const ref = camRef();
   if (camQ.place && S.keys.windy && camQ.cat !== 'all' && camQ.cat !== 'fav' && !camQ._fetched?.[camQ.cat + camQ.place.name]) { camQ._fetched = { ...(camQ._fetched || {}), [camQ.cat + camQ.place.name]: 1 }; CM.windyNear(ref.lat, ref.lon, 120, S.keys.windy, camQ.cat).then(() => { drawCams(); renderCamList(); }).catch(() => {}); }
-  let list = CM.list({ lat: ref.lat, lon: ref.lon, cat: camQ.cat, max: 40 });
+  let list = camQ.cat === 'golden'
+    ? CM.list({ lat: ref.lat, lon: ref.lon, max: 6000 }).filter(c => { const e = sunEl(c.lat, c.lon); return e > -5 && e < 7; }).slice(0, 40)
+    : CM.list({ lat: ref.lat, lon: ref.lon, cat: camQ.cat, max: 40 });
   let mixed = false;
-  if (!camQ.place && list.length && list[0]._d > 600 && camQ.cat !== 'fav') {
+  if (!camQ.place && list.length && list[0]._d > 600 && camQ.cat !== 'fav' && camQ.cat !== 'golden') {
     // rien près d'ici : on montre le monde, en mêlant les villes et les sources
     const pool = CM.list({ cat: camQ.cat, max: 5000 }); const byCity = new Map();
     for (const c of pool) { const k = c.src === 'windy' ? (c.country || 'monde') : c.src; if (!byCity.has(k)) byCity.set(k, []); byCity.get(k).push(c); }
@@ -930,18 +932,36 @@ function renderCamList(animate) {
   const total = [...CM.all.values()].length;
   const near = list.length && list[0]._d;
   $('#camHead').innerHTML = `<b>${total.toLocaleString('fr-FR')}</b> caméras publiques sur le globe · ${mixed ? 'aucune tout près de ' + esc(ref.name || '') + ', voici le monde en direct' : 'triées depuis ' + esc(ref.name || '')}${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`;
-  if (!list.length) grid.innerHTML = `<p class="note">${camQ.cat === 'fav' ? 'Pas encore de favori. Ouvre une caméra et touche ☆ pour la garder ici.' : 'Aucune caméra dans cette catégorie pour l\'instant.'}</p>`;
+  if (!list.length) grid.innerHTML = `<p class="note">${camQ.cat === 'golden' ? 'Aucune caméra chargée n\'est au lever ou au coucher du soleil en ce moment. Ajoute la clé Windy pour couvrir tous les fuseaux horaires.' : camQ.cat === 'fav' ? 'Pas encore de favori. Ouvre une caméra et touche ☆ pour la garder ici.' : 'Aucune caméra dans cette catégorie pour l\'instant.'}</p>`;
   else grid.innerHTML = list.map((c, k) => `<button class="camcard ${animate ? 'pop' : ''}" style="--k:${Math.min(k, 12)}" data-card data-open="${esc(c.id)}"><div class="camimg">${camMedia(c)}<span class="badge ${c.every <= 5 || c.liveVideo ? 'live' : ''}">${c.every <= 5 || c.liveVideo ? 'DIRECT' : c.video ? 'VIDÉO' : humanEvery(c.every)}</span>${CM.favs.has(c.id) ? '<span class="star">★</span>' : ''}</div><div class="camtx"><b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))}${Number.isFinite(c._d) ? ' · ' + fmtKm(c._d) : ''}</small></div></button>`).join('');
   wireMedia(grid);
   $$('[data-open]').forEach(b => b.onclick = () => openCamView(b.dataset.open, list.map(c => c.id)));
   const m = $('#camMore');
-  m.innerHTML = `<div class="acts"><button class="btn pri" id="wallGo">Mur d'écrans</button>${liveSearchBtn(camQ.place?.name || ref.name || '')}</div>
+  m.innerHTML = `<div class="acts"><button class="btn pri" id="wallGo">Mur d'écrans</button><button class="btn" id="cineGo">🎬 Mode cinéma</button><button class="btn" id="tpGo">🎲 Téléportation</button>${liveSearchBtn(camQ.place?.name || ref.name || '')}</div>
     ${!S.keys.windy ? `<div class="card" style="margin-top:12px"><b>Ouvrir toutes les caméras du monde</b><p class="note" style="margin:6px 0 0">Sans clé, ARGOS montre les caméras officielles de New York, Londres, Singapour et des routes de Finlande. Avec une clé gratuite Windy, tu ajoutes des dizaines de milliers de webcams publiques sur tous les continents, Abidjan comprise quand il y en a.</p><div class="acts"><button class="btn" id="howKey">Comment avoir la clé</button></div></div>` : ''}
     ${near && near > 300 ? `<p class="note">La caméra publique la plus proche de ${esc(ref.name)} est à ${fmtKm(near)}.</p>` : ''}
     <div class="sec">Sources</div><div class="list">${SOURCES.map(s => { const st = status['cam:' + s.id]; return `<div class="row"><span class="ic">${!st ? '⚪' : st.v === 'ok' ? '🟢' : st.v === 'err' ? '🔴' : '🟡'}</span><div class="tx"><b>${esc(s.name)} <span class="muted" style="font-weight:500">${CM.counts[s.id] ? CM.counts[s.id].toLocaleString('fr-FR') : ''}</span></b><small style="white-space:normal">${esc(s.note)}${st?.v === 'err' ? ' · indisponible pour l\'instant' : ''}${s.id === 'windy' && !S.keys.windy ? ' · clé à ajouter dans Réglages' : ''}</small></div></div>`; }).join('')}</div>
     <p class="note">Uniquement des caméras publiées pour être vues par le public : aucune caméra privée, aucun flux détourné. Webcams Windy : Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a>.</p>`;
+  $('#tpGo').onclick = teleport;
+  $('#cineGo').onclick = () => { if (!list.length) return; openCamView(list[0].id, list.map(c => c.id)); cinema(true); };
   $('#wallGo').onclick = () => openWall(list.slice(0, 9).map(c => c.id), camQ.place?.name || ref.name);
   const hk = $('#howKey'); if (hk) hk.onclick = () => openSheet('Clé Windy gratuite', 'Une seule fois, cinq minutes', noKeyHtml(''));
+}
+function sunEl(lat, lon, t = Date.now()) {
+  const n = t / 86400000 + 2440587.5 - 2451545.0;
+  const L = (280.46 + 0.9856474 * n) % 360, g = (357.528 + 0.9856003 * n) * RAD;
+  const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, eps = (23.439 - 0.0000004 * n) * RAD;
+  const dec = Math.asin(Math.sin(eps) * Math.sin(lam)), ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
+  const gmst = (280.46061837 + 360.98564736629 * n) % 360, ha = (gmst + lon - ra / RAD) * RAD;
+  return Math.asin(Math.sin(lat * RAD) * Math.sin(dec) + Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(ha)) / RAD;
+}
+function teleport() {
+  const pool = [...CM.all.values()].filter(c => !CM.isDead(c.id)); if (!pool.length) return;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  toast('🎲', 'Téléportation', [pick.city, pick.country].filter(Boolean).join(', ') || pick.title, '', 2500);
+  flyTo(pick.lat, pick.lon, 6000, null, -35, 3);
+  const near = CM.list({ lat: pick.lat, lon: pick.lon, max: 12 }).map(c => c.id);
+  openCamView(pick.id, [pick.id, ...near.filter(x => x !== pick.id)]);
 }
 const fmtKm = d => d < 1 ? Math.round(d * 1000) + ' m' : d < 10 ? d.toFixed(1).replace('.', ',') + ' km' : Math.round(d).toLocaleString('fr-FR') + ' km';
 const humanEvery = s => s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : '1 h';
@@ -963,8 +983,16 @@ function showView() {
   $('#vPos').textContent = viewList.length > 1 ? `${viewIdx + 1} / ${viewList.length}` : '';
   S.selected = { kind: 'cam', id: c.id };
 }
-function closeView() { $('#viewer').classList.remove('open'); const v0 = $('#vMedia video'); if (v0 && v0._hls) v0._hls.destroy(); $('#vMedia').innerHTML = ''; tvZap = null; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
+let cineTimer = 0;
+function cinema(on) {
+  clearInterval(cineTimer); $('#vCine').classList.toggle('on', !!on);
+  if (!on) return;
+  toast('🎬', 'Mode cinéma', 'Une nouvelle caméra toutes les 10 secondes. Touche 🎬 pour arrêter.', '', 3500);
+  cineTimer = setInterval(() => { const m = $('#vMedia'); m.classList.add('fade'); setTimeout(() => { $('#vNext').click(); m.classList.remove('fade'); }, 500); }, 10000);
+}
+function closeView() { cinema(false); $('#viewer').classList.remove('open'); const v0 = $('#vMedia video'); if (v0 && v0._hls) v0._hls.destroy(); $('#vMedia').innerHTML = ''; tvZap = null; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
 $('#vX').onclick = closeView;
+$('#vCine').onclick = () => cinema(!$('#vCine').classList.contains('on'));
 $('#vFav').onclick = () => { const c = viewList[viewIdx]; const on = CM.toggleFav(c); $('#vFav').textContent = on ? '★' : '☆'; $('#vFav').classList.toggle('on', on); toast(on ? '⭐' : '☆', on ? 'Ajoutée aux favoris' : 'Retirée des favoris', '', '', 2000); };
 $('#vMap').onclick = () => { const c = CM.all.get(viewList[viewIdx]); closeView(); if (c) { setTab('globe'); flyTo(c.lat, c.lon, 4000, null, -35); } };
 $('#vPrev').onclick = () => { if (tvZap && tvArr.length) { tvZap.i = (tvZap.i - 1 + tvArr.length) % tvArr.length; return playTv(tvArr[tvZap.i]); } viewIdx = (viewIdx - 1 + viewList.length) % viewList.length; showView(); };
@@ -1485,18 +1513,50 @@ window.ARGOS = { camsNear, tab: setTab, select, flyTo, openCamView, openWall };
 // =====================================================================
 // DÉMARRAGE
 // =====================================================================
+// ---------- ouverture : le logo se forme pièce par pièce ----------
+let forgeDone = false, forgeSkip = false;
+function forge() {
+  const f = $('#forge'); if (!f) return;
+  // découpe du logo (coordonnées sur 1024 px) : pointe et jambes du A, globe, objectif, engins, lettres
+  const P = (pts) => 'polygon(' + pts.map(([x, y]) => (x / 10.24).toFixed(2) + '% ' + (y / 10.24).toFixed(2) + '%').join(',') + ')';
+  const R = (x1, y1, x2, y2) => P([[x1, y1], [x2, y1], [x2, y2], [x1, y2]]);
+  const pieces = [
+    { c: P([[452, 135], [575, 135], [655, 345], [560, 340], [512, 250], [462, 340], [368, 345]]), x: '0', y: '-70vh', r: '-40deg', s: 1.4, w: 0 },
+    { c: P([[205, 740], [296, 495], [350, 495], [398, 625], [336, 740]]), x: '-80vw', y: '30vh', r: '-70deg', s: 1.3, w: .12 },
+    { c: P([[628, 495], [705, 495], [820, 740], [690, 740], [628, 625]]), x: '80vw', y: '30vh', r: '70deg', s: 1.3, w: .2 },
+    { c: 'circle(17.2% at 50% 49.3%)', x: '0', y: '0', r: '180deg', s: .05, w: .45, d: '1.05s' },
+    { c: 'circle(6.3% at 49.8% 46.9%)', x: '0', y: '0', r: '-540deg', s: 3.5, w: .95 },
+    { c: R(262, 295, 362, 412), x: '-60vw', y: '-50vh', r: '-120deg', s: .6, w: .75 },
+    { c: R(645, 262, 750, 335), x: '70vw', y: '-40vh', r: '35deg', s: .6, w: .82 },
+    { c: R(505, 568, 595, 628), x: '40vw', y: '50vh', r: '-25deg', s: .6, w: .9 }
+  ];
+  const L = [[188, 330], [330, 452], [452, 578], [578, 703], [703, 836]];
+  L.forEach(([a, b], i) => pieces.push({ c: R(a, 775, b, 900), x: '0', y: (i % 2 ? '' : '-') + '45vh', r: (i % 2 ? 90 : -90) + 'deg', s: .4, w: 1.2 + i * .09, d: '.7s' }));
+  f.innerHTML = '<div class="base"></div>' + pieces.map(p => `<div class="pc" style="clip-path:${p.c};-webkit-clip-path:${p.c};--x:${p.x};--y:${p.y};--r:${p.r};--s:${p.s};--w:${p.w}s;${p.d ? '--d:' + p.d : ''}"></div>`).join('') + '<div class="sweep"></div><div class="flash"></div>';
+  const img = new Image(); img.onload = () => { requestAnimationFrame(() => f.classList.add('go')); clank(); setTimeout(() => { f.classList.add('done'); forgeDone = true; $('#ld').textContent = 'L\'œil du monde, en direct'; if (forgeSkip) setTimeout(() => $('#splash').classList.add('hide'), 1300); }, 2350); }; img.src = 'logo.jpg';
+}
+// petits bruits mécaniques synthétisés (originaux), seulement si le navigateur autorise le son
+function clank() {
+  try {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const ac = new A(); if (ac.state !== 'running') { ac.close(); return; }
+    const hit = (t, f0, dur, g0) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, ac.currentTime + t); o.frequency.exponentialRampToValueAtTime(f0 / 3, ac.currentTime + t + dur); g.gain.setValueAtTime(g0, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + dur); o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + dur); };
+    [[.55, 220, .18, .12], [.75, 180, .2, .12], [.85, 260, .15, .1], [1.3, 90, .5, .18], [1.9, 140, .25, .1], [2.35, 60, .9, .22]].forEach(a => hit(...a));
+  } catch {}
+}
+forge();
+
 async function boot() {
   if (!globeOk) setTimeout(() => toast('🌐', 'Globe 3D indisponible sur cet appareil', 'Le navigateur ne donne pas accès à la 3D (WebGL). Caméras, télé et actualité marchent normalement.', '', 9000), 3000);
   setStyle(S.style); renderChips(); drawMe(); updateHud(); refreshTimeUi(); updateAlertBadge(true);
   if (alertsLog.length) unread = 0;
   const steps = [
-    ['Caméras publiques…', () => CM.loadOpen().then(() => { drawCams(); $('#splash').classList.add('hide'); setTab('cams'); })],
+    ['Caméras publiques…', () => CM.loadOpen().then(() => { drawCams(); setTab('cams'); splashOff(); })],
     ['Satellites…', () => loadSats().then(() => LS.set('satAt', Date.now()))],
     ['Séismes…', pollQuakes], ['Événements naturels…', pollEvents], ['Lancements…', pollLaunches], ['Météo de l\'espace…', pollSpace]
   ];
-  const splashOff = () => $('#splash').classList.add('hide');
-  $('#splash').onclick = splashOff;
-  setTimeout(splashOff, 9000);
+  const splashOff = () => { if (forgeDone) $('#splash').classList.add('hide'); else forgeSkip = true; };
+  $('#skip').onclick = () => { forgeSkip = true; forgeDone = true; $('#splash').classList.add('hide'); };
+  setTimeout(() => { forgeDone = true; $('#splash').classList.add('hide'); }, 9000);
   for (const [t, f] of steps) { $('#ld').textContent = t; try { await Promise.race([f(), sleep(6000)]); } catch {} if (steps[1][0] === t) setTimeout(splashOff, 600); }
   splashOff();
   camera.flyTo({ destination: C.Cartesian3.fromDegrees(S.loc.lon, S.loc.lat - 12, 14_000_000), duration: 3.5 });
