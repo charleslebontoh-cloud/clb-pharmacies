@@ -970,8 +970,8 @@ function renderCamList(animate) {
     const pool = CM.list({ cat: camQ.cat, max: 5000 }); const byCity = new Map();
     for (const c of pool) { const k = c.src === 'windy' ? (c.country || 'monde') : c.src; if (!byCity.has(k)) byCity.set(k, []); byCity.get(k).push(c); }
     const buckets = [...byCity.values()].map(b => b.sort(() => Math.random() - .5)); list = [];
-    const vids = new Map(); for (const c of pool.filter(CM.isVideo)) { const k = c.src + ':' + (c.city || ''); if (!vids.has(k)) vids.set(k, c); }
-    list = [...vids.values()].map(c => [c, CM.scenic(c) + Math.random()]).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 24); const seen = new Set(list.map(c => c.id));
+    const per = new Map(); list = [];
+    for (const c of pool.filter(CM.isVideo).map(c => [c, CM.scenic(c) + Math.random()]).sort((a, b) => b[1] - a[1]).map(x => x[0])) { const k = c.src + ':' + (c.city || ''); const n = per.get(k) || 0; if (n >= 3) continue; per.set(k, n + 1); list.push(c); if (list.length >= 24) break; } const seen = new Set(list.map(c => c.id));
     for (const b of buckets) b.sort((x, y) => CM.scenic(y) - CM.scenic(x) || Math.random() - .5);
     for (let r = 0; list.length < 40 && r < 40; r++) for (const b of buckets) { if (b[r] && !seen.has(b[r].id)) list.push(b[r]); if (list.length >= 40) break; }
     list.forEach(c => c._d = dist(ref.lat, ref.lon, c.lat, c.lon)); mixed = true;

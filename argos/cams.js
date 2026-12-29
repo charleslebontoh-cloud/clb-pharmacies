@@ -67,7 +67,7 @@ export function makeCams(ctx) {
     async eu() {
       const d = await getJSON(new URL('./data/cams-eu.json?d=' + new Date().toISOString().slice(0, 10), location.href).href, { key: 'cam:eu', timeout: 30000 });
       const n = {};
-      for (const c of d.cams || []) { add(c); n[c.src] = (n[c.src] || 0) + 1; }
+      for (const c of d.cams || []) { if (typeof c.city === 'string' && c.city.startsWith('{')) c.city = (/'name': '([^']+)'/.exec(c.city) || [])[1] || ''; add(c); n[c.src] = (n[c.src] || 0) + 1; }
       for (const k of Object.keys(n)) counts[k] = n[k];
       return 0;
     },
