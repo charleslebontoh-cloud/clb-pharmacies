@@ -123,7 +123,7 @@ html{overflow-x:clip}.wrap{overflow-x:clip}
 #r-miss .card{text-align:left}#r-miss .mi{padding:12px 0;border-top:2px dashed var(--line)}#r-miss .mi:first-of-type{border-top:0}
 #r-miss .ph{font:700 17px/1.4 Fraunces,Georgia,serif;margin:4px 0}#r-miss .ph .gap{color:#0d8f78;border-bottom:3px solid var(--mint);padding:0 4px}
 </style></head><body>
-<div id="splash" role="button" tabindex="0" aria-label="Entrer"><div><img src="icon-512.png" alt=""><div class="ttl"><i style="animation-delay:0.50s">C</i><i style="animation-delay:0.55s">L</i><i style="animation-delay:0.60s">B</i><i style="animation-delay:0.65s">&nbsp;</i><i style="animation-delay:0.70s">G</i><i style="animation-delay:0.75s">r</i><i style="animation-delay:0.80s">a</i><i style="animation-delay:0.85s">m</i><i style="animation-delay:0.90s">m</i><i style="animation-delay:0.95s">a</i><i style="animation-delay:1.00s">r</i></div><span class="tap">Touche pour entrer</span><small style="display:block;margin-top:26px;color:#6E6890;font-size:11px;font-weight:800">version 7.17.0 · 25 déc. 2026</small></div></div>
+<div id="splash" role="button" tabindex="0" aria-label="Entrer"><div><img src="icon-512.png" alt=""><div class="ttl"><i style="animation-delay:0.50s">C</i><i style="animation-delay:0.55s">L</i><i style="animation-delay:0.60s">B</i><i style="animation-delay:0.65s">&nbsp;</i><i style="animation-delay:0.70s">G</i><i style="animation-delay:0.75s">r</i><i style="animation-delay:0.80s">a</i><i style="animation-delay:0.85s">m</i><i style="animation-delay:0.90s">m</i><i style="animation-delay:0.95s">a</i><i style="animation-delay:1.00s">r</i></div><span class="tap">Touche pour entrer</span><small style="display:block;margin-top:26px;color:#6E6890;font-size:11px;font-weight:800">version 7.18.0 · 29 déc. 2026</small></div></div>
 <button id="snd" aria-label="Son" style="display:none">🔊</button>
 <div class="wrap">
 
@@ -240,7 +240,8 @@ function streakNow(){if(!S.last)return 0;const y=new Date();y.setDate(y.getDate(
 document.addEventListener("click",e=>{const b=e.target.closest("[data-les]");if(b){SFX.tap();openLesson(b.dataset.les);}});
 
 /* ---------- leçons ---------- */
-function lessons(){let h="",cat="";LESSONS.forEach(l=>{if(l.cat!==cat){cat=l.cat;h+=`<div class="cat">${esc(cat)}</div>`;}const m=lessonMastery(l);
+function lessons(){let h="",cat="";/* une seule rubrique par catégorie, même si ses leçons sont dispersées dans LESSONS */
+ const cats=[...new Set(LESSONS.map(l=>l.cat))];cats.flatMap(c=>LESSONS.filter(l=>l.cat===c)).forEach(l=>{if(l.cat!==cat){cat=l.cat;h+=`<div class="cat">${esc(cat)}</div>`;}const m=lessonMastery(l);
  h+=`<button class="ls" data-les="${l.id}"><span class="ico">${m>=.99?"✓":esc(l.t.split(" ")[0])}</span><span class="tx"><b>${esc(l.t)}</b><small>${l.q.length} exercices · ${Math.round(m*100)} %</small><div class="bar"><i style="width:${m*100}%"></i></div></span></button>`;});
  $("l-list").innerHTML=h;}
 let CUR=null;
