@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T07:16:59Z",
+ "at": "2026-12-29T07:18:55Z",
  "sources": {
   "dgt": {
    "urls": 1983,
@@ -209,12 +209,57 @@
    "count": 4625
   },
   "nz": {
-   "head": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><camera><description>South along Hinds Highway from Lagmhor Rd</description><direction>Southbound</direction><group>NA</group><highway>SH1</highway><id>714</id><imageUrl>/camera/714.jpg</imageUrl><journey><id>86</id><name>SH1</name><startLatitude>-41.95451983830064</startLatitude><startLongitude>174.0602710085141</startLongitude><endLatitude>-44.837365394582335</endLatitude><endLongitude>171.07676518294429</endLongitude><time>00:00:00</time></journey><journeyLeg><name>Ashburton to Rangitata</name><totalLength>35.425</totalLength>",
-   "count": 0
+   "sample": [
+    {
+     "id": "nz:httpswwwtrafficnzinfocamera714jpg",
+     "src": "nz",
+     "title": "SH1 Tinwald",
+     "lat": -43.91963,
+     "lon": 171.72106,
+     "city": "{'id': '11', 'name': 'Canterbury'}",
+     "country": "Nouvelle-Zélande",
+     "cats": [
+      "traffic"
+     ],
+     "img": "https://www.trafficnz.info/camera/714.jpg",
+     "every": 60,
+     "bust": true
+    }
+   ],
+   "count": 313
   },
   "hk": {
-   "count": 0,
-   "error": "AttributeError: 'NoneType' object has no attribute 'lower'"
+   "used": "https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.xml",
+   "columns": [
+    "key",
+    "region",
+    "district",
+    "description",
+    "easting",
+    "northing",
+    "latitude",
+    "longitude",
+    "url"
+   ],
+   "sample": [
+    {
+     "id": "hk:H429F",
+     "src": "hk",
+     "title": "Aberdeen Praya Road near Fish Market [H429F]",
+     "lat": 22.24845,
+     "lon": 114.1505,
+     "city": "Southern",
+     "country": "Hong Kong",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://tdcctv.data.one.gov.hk/H429F.JPG",
+     "every": 120,
+     "bust": true
+    }
+   ],
+   "count": 1015
   },
   "otcm": {
    "countries": {},
