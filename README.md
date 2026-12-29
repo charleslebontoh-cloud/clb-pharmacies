@@ -16,7 +16,7 @@ Avant chaque commit automatique, les workflows de données (Sentinel, VERITAS, m
 
 Djo, compagnon vocal (ElevenLabs), et « TITAN t'appelle » : notification gratuite envoyée par le serveur `titan-appel/` (Cloudflare Workers). Appel immédiat ou programmé ; en touchant la notification, Djo dit pourquoi il appelle.
 
-## ARGOS · L'œil du monde (dossier `argos/`) — version 1.1.0
+## ARGOS · L'œil du monde (dossier `argos/`) — version 1.1.1
 
 Caméras publiques en direct au premier plan, télé gratuite officielle et globe 3D en direct, uniquement à partir de données publiques et légales.
 - Caméras : NYC DOT, Transport for London (JamCams), LTA Singapour, Digitraffic Finlande sans clé ; Windy Webcams (monde entier) avec la clé gratuite de l'utilisateur, gardée sur son téléphone. Caméras mortes écartées automatiquement (nouvel essai après 6 h), favoris, visionneuse plein écran, mur d'écrans.
@@ -99,7 +99,7 @@ Appli de formation au métier de compliance officer (Côte d'Ivoire, UEMOA, inte
 - Veille : `tools/compliance_news.py` + `.github/workflows/veritas-news.yml` (chaque matin).
 - Emplois : `tools/compliance_jobs.py` → `compliance/data/jobs.json` (LinkedIn, Africarrières, Educarriere, Go Africa Online), dans le même workflow quotidien.
 
-## Sourdine Micro (dossier `sourdine-micro/`) — version 1.1.0
+## Sourdine Micro (dossier `sourdine-micro/`) — version 1.1.1
 
 Nouveautés 1.1.0 : bouton Écouter disponible sans empreinte (tout est alors marqué « ? »), sauvegarde continue pendant l'écoute et reprise d'une écoute interrompue, repérage sur l'appareil des problèmes, rappels et questions, envoi vers Sourdine en un geste, transcription Précise (Whisper small) par défaut, passages de parole plus longs et moins coupés.
 

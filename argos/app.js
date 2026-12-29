@@ -1,10 +1,10 @@
-// ARGOS 1.1.0 · L'œil du monde, en direct (données publiques uniquement)
+// ARGOS 1.1.1 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
 import { PLACES, findPlaces, placeByName, AIRLINES } from './geo.js';
 import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js';
 import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js';
 
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1065,10 +1065,10 @@ async function renderTv() {
     if (tvQ.f === 'all' && !k && !tvQ.g) { $('#tvBody').innerHTML = '<div class="chips wrap">' + groups.map(g => `<button class="chip" data-tg="${esc(g)}">${esc(frCountry(g))} <span class="muted">${list.filter(c => c.group === g).length}</span></button>`).join('') + '</div>'; $$('[data-tg]').forEach(b => b.onclick = () => { tvQ.g = b.dataset.tg; draw(); }); return; }
     const geoNote = hidden ? `<p class="note">${tvQ.showGeo ? `${hidden} chaînes réservées à leur pays sont affichées : elles ne marcheront pas depuis ${esc(here.fr)}.` : `${hidden} chaînes réservées à d'autres pays sont masquées : elles ne marchent pas depuis ${esc(here.fr)}.`} <a href="#" id="tvGeo">${tvQ.showGeo ? 'Les masquer' : 'Les afficher quand même'}</a></p>` : '';
     const head = geoNote + (tvQ.g ? `<div class="camhead"><button class="btn" id="tvBack">‹ Pays</button> <b>${esc(frCountry(tvQ.g))}</b></div>` : (tvQ.f === 'here' && !k ? (hereEmpty ? `<div class="camhead">Tu es en <b>${esc(here.fr)}</b>. La liste officielle gratuite n'a pas encore de chaîne de ce pays : voici les chaînes d'info ouvertes au monde entier, qui marchent d'ici.</div>` : `<div class="camhead">Tu es en <b>${esc(here.fr)}</b> : les chaînes de ce pays et celles ouvertes à tous marchent depuis ici.</div>`) : ''));
+    arr.sort((a, b) => (a.embed === b.embed ? 0 : a.embed ? -1 : 1)); tvArr = arr.slice(0, 120);
     $('#tvBody').innerHTML = head + (arr.length ? '<div class="tvgrid">' + tvArr.map(c => `<button class="tvc" data-tv="${esc(c.url)}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tvl',textContent:'${esc(c.name.slice(0, 2).toUpperCase())}'}))">` : `<span class="tvl">${esc(c.name.slice(0, 2).toUpperCase())}</span>`}<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? (inHere(c) ? ' · <span class="green">ton pays</span>' : ' · <span class="amber">bloquée ici</span>') : ''}${!c.embed ? ' · <span class="muted">s\'ouvre ailleurs</span>' : c.yt ? ' · YouTube' : ''}</small></button>`).join('') + '</div>' : '<p class="note">Aucune chaîne gratuite officielle dans cette liste pour ce choix.</p>');
     const tg = $('#tvGeo'); if (tg) tg.onclick = e => { e.preventDefault(); tvQ.showGeo = !tvQ.showGeo; draw(); };
     const tb = $('#tvBack'); if (tb) tb.onclick = () => { tvQ.g = null; tvQ.f = 'all'; draw(); };
-    arr.sort((a, b) => (a.embed === b.embed ? 0 : a.embed ? -1 : 1)); tvArr = arr.slice(0, 120);
     $$('[data-tv]').forEach(b => b.onclick = () => playTv(list.find(c => c.url === b.dataset.tv)));
   };
   $$('[data-tf]').forEach(b => b.onclick = () => { tvQ.f = b.dataset.tf; tvQ.g = null; tvQ.q = ''; $('#tvQ').value = ''; draw(); });
@@ -1592,7 +1592,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { LS.set('seenVersion', VERSION); setTimeout(() => toast('📺', 'ARGOS 1.1.0', 'Les chaînes se regardent maintenant dans ARGOS, en plein écran, avec le logo ARGOS dans un coin. Celles qui refusent d\'être lues ailleurs que chez elles sont marquées « s\'ouvre ailleurs ».', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { LS.set('seenVersion', VERSION); setTimeout(() => toast('📺', 'ARGOS 1.1.1', 'Les chaînes se regardent maintenant dans ARGOS, en plein écran, avec le logo ARGOS dans un coin. Celles qui refusent d\'être lues ailleurs que chez elles sont marquées « s\'ouvre ailleurs ».', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
