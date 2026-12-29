@@ -14,6 +14,10 @@ export const SOURCES = [
   { id: 'tfl', name: 'Transport for London · JamCams', note: 'Caméras de circulation de Londres : courte vidéo et image mises à jour toutes les quelques minutes (Open Government Licence).', every: 120 },
   { id: 'sg', name: 'LTA · Singapour', note: 'Caméras routières de l\'Autorité des transports terrestres, image toutes les minutes (Singapore Open Data Licence).', every: 60 },
   { id: 'fi', name: 'Digitraffic · Finlande', note: 'Caméras météo des routes finlandaises, image toutes les 10 minutes (CC BY 4.0).', every: 600 },
+  { id: 'dgt', eu: true, name: 'DGT · Espagne', note: 'Caméras de trafic des routes espagnoles de la Direction générale du trafic, image toutes les quelques minutes (CC BY, nap.dgt.es).', every: 300 },
+  { id: 'mad', eu: true, name: 'Ville de Madrid', note: 'Caméras de trafic de la ville de Madrid, image toutes les 10 minutes (données ouvertes de l\'Ayuntamiento de Madrid).', every: 600 },
+  { id: 'lyon', eu: true, name: 'Métropole de Lyon · Criter', note: 'Caméras web du trafic de Lyon, image toutes les minutes (Licence Ouverte 2.0).', every: 60 },
+  { id: 'frod', eu: true, name: 'Villes de France · données ouvertes', note: 'Webcams publiées par des villes françaises sur data.gouv.fr sous licence ouverte.', every: 120 },
   { id: 'windy', name: 'Windy Webcams · monde entier', note: 'Des dizaines de milliers de webcams publiques (villes, plages, ports, montagnes…), avec une clé gratuite.', every: 600 }
 ];
 
@@ -53,6 +57,14 @@ export function makeCams(ctx) {
       let n = 0;
       for (const c of d.items?.[0]?.cameras || []) { add({ id: 'sg:' + c.camera_id, src: 'sg', title: 'Caméra routière ' + c.camera_id, lat: c.location.latitude, lon: c.location.longitude, city: 'Singapour', country: 'Singapour', cats: ['traffic'], img: c.image, every: 60, t: Date.parse(c.timestamp) }); n++; }
       return n;
+    },
+    // Espagne et France : liste officielle rassemblée chaque jour par le dépôt, images servies par leurs éditeurs
+    async eu() {
+      const d = await getJSON('./data/cams-eu.json?d=' + new Date().toISOString().slice(0, 10), { key: 'cam:eu', timeout: 30000 });
+      const n = {};
+      for (const c of d.cams || []) { add(c); n[c.src] = (n[c.src] || 0) + 1; }
+      for (const k of Object.keys(n)) counts[k] = n[k];
+      return 0;
     },
     async fi() {
       const d = await getJSON('https://tie.digitraffic.fi/api/weathercam/v1/stations', { key: 'cam:fi', timeout: 30000 });

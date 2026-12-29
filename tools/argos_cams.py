@@ -65,7 +65,7 @@ def dgt():
             t = (e.text or '').strip()
             if t and not t.startswith('http') and len(t) < 120: texts.setdefault(local(e.tag), t)
         road = texts.get('roadnumber') or texts.get('roadname') or ''
-        km = texts.get('kilometrepoint') or texts.get('distancealong') or texts.get('pk') or ''
+        km = texts.get('kilometerpoint') or texts.get('kilometrepoint') or texts.get('distancealong') or texts.get('pk') or ''
         town = texts.get('municipality') or texts.get('town') or texts.get('province') or ''
         name = texts.get('value') or texts.get('description') or texts.get('name') or ''
         title = ' · '.join(x for x in [road and (road + (f' km {km}' if km else '')), town or name] if x) or 'Caméra DGT'
@@ -89,6 +89,10 @@ def madrid():
             elif t in ('value', 'simpledata', 'data'): desc += ' ' + (e.text or '')
         m = IMG.search(desc)
         if not m or not coords: continue
+        if not report['sources'].get('mad', {}).get('raw'): note('mad', raw=desc[:400], name=name)
+        if not name or name.lower().startswith('camara'):
+            txt = re.sub(r'<[^>]+>', ' ', re.sub(IMG, ' ', desc)); txt = re.sub(r'\s+', ' ', txt).strip()
+            name = txt[:70] or name
         try: lon, lat = [float(x) for x in coords.split(',')[:2]]
         except Exception: continue
         if not ok_coord(lat, lon, ES): continue
@@ -154,10 +158,36 @@ def lyon():
     return []
 
 
+LICENCES_OK = {'lov2', 'fr-lo', 'odc-odbl', 'cc-by', 'cc-by-sa', 'odc-by', 'cc-zero', 'odc-pddl'}
+
+
+def france_open():
+    # autres jeux « webcam » de data.gouv.fr sous licence ouverte, avec une image et un lieu
+    out, used = [], []
+    for q in ('webcam', 'webcams', 'caméras trafic'):
+        d = json.loads(get('https://www.data.gouv.fr/api/1/datasets/?' + urllib.parse.urlencode({'q': q, 'page_size': 40}), 60))
+        for ds in d.get('data', []):
+            slug = ds.get('slug') or ''
+            if slug in used or 'criter' in slug or (ds.get('license') or '') not in LICENCES_OK: continue
+            for r in ds.get('resources', []):
+                u = r.get('url') or ''
+                if (r.get('format') or '').lower() in ('geojson', 'json') or 'outputformat=application/json' in u.lower() or u.lower().endswith('.geojson'):
+                    try:
+                        city = (ds.get('organization') or {}).get('name') or ''
+                        got = from_geojson('frod', u, city, ['city'])
+                        if got:
+                            for c in got: c['id'] = 'frod:' + slug[:24] + ':' + c['id'].split(':', 1)[1]; c['srcName'] = city
+                            out += got; used.append(slug); break
+                    except Exception:
+                        pass
+    note('frod', datasets=used)
+    return out
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     cams = []
-    for name, fn in (('dgt', dgt), ('mad', madrid), ('lyon', lyon)):
+    for name, fn in (('dgt', dgt), ('mad', madrid), ('lyon', lyon), ('frod', france_open)):
         try:
             got = fn(); cams += got; note(name, count=len(got))
         except Exception as e:
