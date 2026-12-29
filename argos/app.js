@@ -756,10 +756,10 @@ function followSat(b) {
 let sheetTimer = 0;
 function openSheet(title, sub, html, refresh) {
   $('#sheetTitle').innerHTML = esc(title) + (sub ? `<small>${esc(sub)}</small>` : '');
-  $('#sheetBody').innerHTML = html; $('#sheet').classList.add('open');
+  $('#sheetBody').innerHTML = html; $('#sheet').classList.add('open'); document.body.classList.add('sheet');
   clearInterval(sheetTimer); if (refresh) sheetTimer = setInterval(refresh, 1000);
 }
-function closeSheet() { $('#sheet').classList.remove('open'); clearInterval(sheetTimer); S.selected = null; clearOrbit(); if (S.tab !== 'globe') setTab('globe', true); }
+function closeSheet() { $('#sheet').classList.remove('open'); document.body.classList.remove('sheet'); clearInterval(sheetTimer); S.selected = null; clearOrbit(); if (S.tab !== 'globe') setTab('globe', true); }
 $('#sheetX').onclick = closeSheet;
 let touchY = null; $('#sheet .grab').addEventListener('touchstart', e => touchY = e.touches[0].clientY); $('#sheet .grab').addEventListener('touchend', e => { if (touchY != null && e.changedTouches[0].clientY - touchY > 50) closeSheet(); touchY = null; });
 
@@ -917,10 +917,19 @@ function renderCamList(animate) {
   const grid = $('#camGrid'); if (!grid) return;
   const ref = camRef();
   if (camQ.place && S.keys.windy && camQ.cat !== 'all' && camQ.cat !== 'fav' && !camQ._fetched?.[camQ.cat + camQ.place.name]) { camQ._fetched = { ...(camQ._fetched || {}), [camQ.cat + camQ.place.name]: 1 }; CM.windyNear(ref.lat, ref.lon, 120, S.keys.windy, camQ.cat).then(() => { drawCams(); renderCamList(); }).catch(() => {}); }
-  const list = CM.list({ lat: ref.lat, lon: ref.lon, cat: camQ.cat, max: 40 });
+  let list = CM.list({ lat: ref.lat, lon: ref.lon, cat: camQ.cat, max: 40 });
+  let mixed = false;
+  if (!camQ.place && list.length && list[0]._d > 600 && camQ.cat !== 'fav') {
+    // rien près d'ici : on montre le monde, en mêlant les villes et les sources
+    const pool = CM.list({ cat: camQ.cat, max: 5000 }); const byCity = new Map();
+    for (const c of pool) { const k = (c.city || c.country || c.src); if (!byCity.has(k)) byCity.set(k, []); byCity.get(k).push(c); }
+    const buckets = [...byCity.values()].map(b => b.sort(() => Math.random() - .5)); list = [];
+    for (let r = 0; list.length < 40 && r < 40; r++) for (const b of buckets) { if (b[r]) list.push(b[r]); if (list.length >= 40) break; }
+    list.forEach(c => c._d = dist(ref.lat, ref.lon, c.lat, c.lon)); mixed = true;
+  }
   const total = [...CM.all.values()].length;
   const near = list.length && list[0]._d;
-  $('#camHead').innerHTML = `<b>${total.toLocaleString('fr-FR')}</b> caméras publiques sur le globe · triées depuis ${esc(ref.name || '')}${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`;
+  $('#camHead').innerHTML = `<b>${total.toLocaleString('fr-FR')}</b> caméras publiques sur le globe · ${mixed ? 'aucune tout près de ' + esc(ref.name || '') + ', voici le monde en direct' : 'triées depuis ' + esc(ref.name || '')}${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`;
   if (!list.length) grid.innerHTML = `<p class="note">${camQ.cat === 'fav' ? 'Pas encore de favori. Ouvre une caméra et touche ☆ pour la garder ici.' : 'Aucune caméra dans cette catégorie pour l\'instant.'}</p>`;
   else grid.innerHTML = list.map((c, k) => `<button class="camcard ${animate ? 'pop' : ''}" style="--k:${Math.min(k, 12)}" data-card data-open="${esc(c.id)}"><div class="camimg">${camMedia(c)}<span class="badge ${c.every <= 5 || c.liveVideo ? 'live' : ''}">${c.every <= 5 || c.liveVideo ? 'DIRECT' : c.video ? 'VIDÉO' : humanEvery(c.every)}</span>${CM.favs.has(c.id) ? '<span class="star">★</span>' : ''}</div><div class="camtx"><b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))}${Number.isFinite(c._d) ? ' · ' + fmtKm(c._d) : ''}</small></div></button>`).join('');
   wireMedia(grid);
