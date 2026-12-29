@@ -1,10 +1,10 @@
-// ARGOS 1.2.0 · L'œil du monde, en direct (données publiques uniquement)
+// ARGOS 1.3.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.2.0';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.3.0';
 import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js';
 import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js';
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1706,7 +1706,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !String(LS.get('seenVersion', '')).startsWith('1.2'); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('✨', 'ARGOS 1.2.0', 'Nouveau look clair, globe en vraies images satellite, suggestions de lieux dès les premières lettres, et la télé se regarde dans ARGOS. Le thème sombre reste dans Réglages.', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[23]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('📷', 'ARGOS 1.3.0', 'Plus de 2 000 caméras officielles en plus : routes d\'Espagne, ville de Madrid et Lyon. Cherche « Madrid », « Séville » ou « Lyon » pour les voir.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

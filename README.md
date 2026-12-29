@@ -16,10 +16,10 @@ Avant chaque commit automatique, les workflows de données (Sentinel, VERITAS, m
 
 Djo, compagnon vocal (ElevenLabs), et « TITAN t'appelle » : notification gratuite envoyée par le serveur `titan-appel/` (Cloudflare Workers). Appel immédiat ou programmé ; en touchant la notification, Djo dit pourquoi il appelle.
 
-## ARGOS · L'œil du monde (dossier `argos/`) — version 1.2.0
+## ARGOS · L'œil du monde (dossier `argos/`) — version 1.3.0
 
 Caméras publiques en direct au premier plan, télé gratuite officielle et globe 3D en direct, uniquement à partir de données publiques et légales.
-- Caméras : NYC DOT, Transport for London (JamCams), LTA Singapour, Digitraffic Finlande sans clé ; Windy Webcams (monde entier) avec la clé gratuite de l'utilisateur, gardée sur son téléphone. Caméras mortes écartées automatiquement (nouvel essai après 6 h), favoris, visionneuse plein écran, mur d'écrans.
+- Caméras : NYC DOT, Transport for London (JamCams), LTA Singapour, Digitraffic Finlande, DGT (routes d'Espagne, CC BY), ville de Madrid, Métropole de Lyon (Criter, Licence Ouverte) et webcams ouvertes de villes françaises sans clé, liste rassemblée chaque jour par `tools/argos_cams.py` (workflow `argos-cams`) ; Windy Webcams (monde entier) avec la clé gratuite de l'utilisateur, gardée sur son téléphone. Caméras mortes écartées automatiquement (nouvel essai après 6 h), favoris, visionneuse plein écran, mur d'écrans.
 - Télé : liste Free-TV/IPTV (chaînes gratuites et officielles uniquement), lecteur intégré avec plein écran et logo ARGOS superposé par l'interface (jamais incrusté dans le flux) ; les directs YouTube qui ne s'intègrent pas sont marqués « s'ouvre ailleurs » ; géoblocage signalé, jamais contourné.
 - Globe (CesiumJS 1.148.1, sans compte ion) : avions ADS-B (adsb.lol, airplanes.live, adsb.fi, OpenSky), satellites et ISS (CelesTrak, calcul SGP4 local avec satellite.js 7.2.0 dans `vendor/`), séismes USGS, événements NASA EONET, lancements Launch Library 2, météo de l'espace NOAA, aurores, radar RainViewer, navires AIS Digitraffic, actualité localisée GDELT.
 - Respect des sources : CelesTrak au plus une fois toutes les 2 h par groupe et arrêt en cas d'erreur, Launch Library mis en cache 1 h, OpenSky au plus toutes les 4 min, ADS-B 1 requête par seconde au plus, GDELT 1 requête toutes les 5 s.
