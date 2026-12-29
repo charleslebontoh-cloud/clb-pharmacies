@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CLB Voix">
 <meta name="theme-color" content="#05070a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../icon-180.png">
 <title>TITAN · Djo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -101,6 +103,7 @@ ol{padding-left:20px;margin:0}li{margin:7px 0}
 .app-i{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-size:12px;font-weight:600;text-align:center}
 .app-i .ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,rgba(62,232,255,.25),rgba(155,107,255,.3));box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
 .row{display:flex;gap:10px}.row>*{flex:1}
+#callCard input{width:100%}#callCard .btn{margin-top:10px}#callList .msg{display:flex;justify-content:space-between;align-items:center;gap:8px}#callList button{border:0;background:rgba(255,255,255,.08);color:var(--ink);border-radius:14px;padding:6px 10px;font:600 13px Sora,sans-serif}
 nav.dock{position:fixed;z-index:3;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:26px;background:rgba(8,12,30,.78);border:1px solid var(--edge);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);width:min(calc(100% - 24px),520px);box-shadow:0 10px 40px rgba(0,0,0,.5)}
 nav.dock button{flex:1;border:0;background:transparent;color:var(--soft);font:600 11px Sora,sans-serif;min-height:54px;border-radius:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav.dock button .e{font-size:20px;line-height:1}
@@ -119,7 +122,7 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
 <img class="holoimg" src="https://cdn.creativeclaw.co/u/79610596/images/b2f4796f-eed1-4739-996f-0617b00ef9b2.jpg" alt="" aria-hidden="true">
 
 <div class="app">
-  <header><h1>TITAN</h1><div class="ver">Version 2.6.3 · Djo · CLB Voix</div></header>
+  <header><h1>TITAN</h1><div class="ver">Version 2.7.0 · Djo · CLB Voix</div></header>
 
   <!-- 1 PRÉPARER -->
   <section class="view compact" id="v-prep">
@@ -210,6 +213,21 @@ nav.dock button[aria-selected=true]{color:#06101f;background:linear-gradient(100
     <div class="panel">
       <h2><span class="e">📱</span>Mes applis</h2>
       <div class="apps" id="apps"></div>
+    </div>
+    <div class="panel" id="callCard">
+      <h2><span class="e">📞</span>TITAN t'appelle</h2>
+      <p class="note" id="callInfo">Djo te fait sonner par une notification, sans frais. Tu la touches et il te parle. Ouvre CLB Voix depuis son icône sur l'écran d'accueil pour l'activer.</p>
+      <label for="callUrl">Adresse du serveur</label>
+      <input id="callUrl" inputmode="url" autocomplete="off" placeholder="https://titan-appel.xxxx.workers.dev">
+      <label for="callCode">Code d'accès</label>
+      <input id="callCode" type="password" autocomplete="off" placeholder="Le code choisi dans Cloudflare">
+      <button class="btn" id="callOn" type="button">🔔 Activer les appels de TITAN</button>
+      <button class="btn alt" id="callTest" type="button">📞 Me faire appeler maintenant</button>
+      <label for="callAt">Programmer un appel</label>
+      <input id="callAt" type="datetime-local">
+      <input id="callTxt" maxlength="200" placeholder="Pourquoi il t'appelle (ex. rappel dentiste à 15 h)" style="margin-top:8px">
+      <button class="btn" id="callPlan" type="button">⏰ Programmer l'appel</button>
+      <div class="log" id="callList" style="max-height:220px"></div>
     </div>
     <div class="panel" id="alertCard">
       <h2><span class="e">🔔</span>Alertes en direct</h2>
@@ -1117,6 +1135,82 @@ $("copyLog").onclick = () => {
   const txt = [...$("log").children].map(d => d.innerText.replace("\n", " : ")).join("\n");
   navigator.clipboard?.writeText(txt).then(() => $("copyLog").textContent = "Copié", () => {});
 };
+/* ---------- TITAN t'appelle : free web push from the Cloudflare Worker (titan-appel/worker.js) ---------- */
+const CK = "titan_appel";
+const callCfg = load(CK, { url: "", code: "" });
+$("callUrl").value = callCfg.url || ""; $("callCode").value = callCfg.code || "";
+const callSay = t => $("callInfo").textContent = t;
+const callSave = () => { callCfg.url = $("callUrl").value.trim().replace(/\/+$/, ""); callCfg.code = $("callCode").value.trim(); store(CK, callCfg); return callCfg; };
+async function callApi(path, body) {
+  const c = callSave();
+  if (!/^https:\/\/[^\s/]+\.workers\.dev$/.test(c.url)) throw new Error("Colle l'adresse du serveur, du type https://titan-appel.xxxx.workers.dev");
+  if (!c.code) throw new Error("Tape ton code d'accès.");
+  const r = await fetch(c.url + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: c.code, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.erreur) throw new Error(j.erreur || "Le serveur a répondu " + r.status);
+  return j;
+}
+const swReg = ("serviceWorker" in navigator) ? navigator.serviceWorker.register("sw.js?v=2.7.0", { scope: "./", updateViaCache: "none" }).catch(e => { console.warn("sw", e); return null; }) : Promise.resolve(null);
+const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+$("callOn").onclick = async () => {
+  try {
+    const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (!("PushManager" in window) || !standalone) return callSay("Sur iPhone, les notifications ne marchent que si tu ouvres CLB Voix depuis son icône sur l'écran d'accueil (Safari › Partager › Sur l'écran d'accueil).");
+    const c0 = callSave();
+    if (!/^https:\/\/[^\s/]+\.workers\.dev$/.test(c0.url) || !c0.code) return callSay("Colle d'abord l'adresse du serveur et ton code d'accès.");
+    callSay("Activation…");
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") return callSay("Notifications refusées. Autorise-les dans Réglages › Notifications › CLB Voix, puis réessaie.");
+    const reg = await swReg || await navigator.serviceWorker.ready;
+    const c = callSave();
+    const r = await fetch(c.url + "/cle"); const { cle } = await r.json();
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && localStorage.getItem("titan_cle") !== cle) { await sub.unsubscribe(); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(cle) });
+    localStorage.setItem("titan_cle", cle);
+    await callApi("/abonner", { abonnement: sub.toJSON() });
+    callSay("✅ C'est branché. Touche « Me faire appeler maintenant » pour tester.");
+  } catch (e) { callSay("❌ " + (e.message || e)); }
+};
+$("callTest").onclick = async () => {
+  try { callSay("TITAN compose…"); const j = await callApi("/appeler", { texte: "Appel de test : tout marche, Charles." }); callSay(j.envoyes ? "📞 Notification envoyée. Verrouille l'écran pour la voir arriver." : "Aucun téléphone n'a reçu l'appel." + (j.erreurs && j.erreurs[0] ? " [" + j.erreurs[0] + "]" : " Active d'abord les appels.")); }
+  catch (e) { callSay("❌ " + (e.message || e)); }
+};
+const fmtWhen = ms => new Date(ms).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+function callShow(plan) {
+  const box = $("callList"); box.innerHTML = "";
+  (plan || []).forEach(x => {
+    const d = document.createElement("div"); d.className = "msg";
+    const t = document.createElement("span"); t.textContent = "⏰ " + fmtWhen(x.quand) + (x.texte ? " · " + x.texte : "");
+    const b = document.createElement("button"); b.textContent = "Annuler"; b.onclick = async () => { try { callShow((await callApi("/annuler", { id: x.id })).plan); } catch (e) { callSay("❌ " + e.message); } };
+    d.append(t, b); box.append(d);
+  });
+}
+$("callPlan").onclick = async () => {
+  try {
+    const at = $("callAt").value; if (!at) return callSay("Choisis le jour et l'heure de l'appel.");
+    const quand = new Date(at).getTime(); if (quand < Date.now()) return callSay("Cette heure est déjà passée.");
+    const j = await callApi("/programmer", { quand, texte: $("callTxt").value.trim() });
+    callShow(j.plan); $("callTxt").value = ""; callSay("⏰ Appel programmé pour " + fmtWhen(quand) + ". TITAN sonnera à la minute près.");
+  } catch (e) { callSay("❌ " + (e.message || e)); }
+};
+if (callCfg.url && callCfg.code) callApi("/liste", {}).then(j => callShow(j.plan)).catch(() => {});
+/* opened from the notification: one tap to pick up, then Djo says why he called */
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("appel") === "1") {
+    const why = (q.get("m") || "").slice(0, 200);
+    show("titan");
+    const w = $("wake"); w.hidden = false;
+    w.querySelector(".orb").textContent = "📞";
+    w.lastElementChild.textContent = "TITAN t'appelle · Touche pour décrocher";
+    w.onclick = () => {
+      w.hidden = true; history.replaceState(null, "", location.pathname);
+      pendingQ = why ? `Allô Djo ? Tu viens de m'appeler pour ceci : « ${why} ». Dis-le-moi tout de suite, puis aide-moi.` : "Allô Djo ? Tu viens de m'appeler, qu'est-ce qu'il y a ?";
+      toggle("titan");
+    };
+  }
+}
 </script>
 <button id="wake" type="button" hidden><span class="orb">🎙️</span><span>Touche pour parler à Djo</span></button>
 </body>

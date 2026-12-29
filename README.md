@@ -12,6 +12,10 @@ Avant chaque commit automatique, les workflows de données (Sentinel, VERITAS, m
 ## Alertes en cas d'échec
 `.github/workflows/alerte-echecs.yml` envoie une notification ntfy quand un workflow de données ou la publication du site échoue sur `main` (une seule alerte par panne). Pour la recevoir : appli ntfy › « + » › canal **clb-alertes-5dd90ec93ea1**.
 
+## CLB Voix · TITAN (dossier `voix/`) — version 2.7.0
+
+Djo, compagnon vocal (ElevenLabs), et « TITAN t'appelle » : notification gratuite envoyée par le serveur `titan-appel/` (Cloudflare Workers). Appel immédiat ou programmé ; en touchant la notification, Djo dit pourquoi il appelle.
+
 ## Numérotation des versions (demande de Charles)
 
 Toutes les applis suivent le format **MAJEURE.MINEURE.CORRECTIF** (ex. 7.1.2), affiché sur l'écran d'ouverture :
