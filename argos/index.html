@@ -35,6 +35,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #brand b{font:800 13px var(--disp);letter-spacing:.24em;background:linear-gradient(180deg,#f4f8ff,#9fb2c9 55%,#e9eef6);-webkit-background-clip:text;background-clip:text;color:transparent}
 #clock{font:600 13px var(--tech);letter-spacing:.06em;color:var(--cyan);display:block;margin-top:1px;font-variant-numeric:tabular-nums}
 .pill{display:inline-flex;align-items:center;gap:6px;font:700 11.5px var(--tech);letter-spacing:.14em;padding:4px 8px;border-radius:999px}
+.dbf{pointer-events:auto;height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#1769E0,#0B4FB8);color:#fff;font:700 14px/1 inherit;box-shadow:0 6px 18px rgba(23,105,224,.35)}
+.dbf.on{background:linear-gradient(135deg,#E0263F,#B3142B);box-shadow:0 6px 18px rgba(224,38,63,.35)}
+.dbf.on span{animation:blink 1.2s infinite}
+@media (max-width:420px){.dbf b{font-size:13px}.dbf{padding:0 11px}}
+.debctl{display:flex;gap:8px;flex-wrap:wrap}.debctl .btn{flex:1;min-width:110px}
+.debrate{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}.debrate input{flex:1}
+.dtx{margin:4px 0 6px;line-height:1.45;font-size:14.5px}
+#vFresh{display:block;opacity:.8;font-size:11.5px}
 .pill.live{background:rgba(255,84,104,.16);color:#ff8a99}
 .pill.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1.4s infinite}
 .pill.past{background:rgba(255,181,71,.15);color:var(--amber)}
@@ -313,7 +321,7 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
  <div id="forge" aria-label="ARGOS"></div>
  <div class="ld" id="ld">Assemblage…</div>
  <button id="skip">Passer</button>
- <small>version 1.4.0 · 29 déc. 2026 · données publiques uniquement</small>
+ <small>version 1.5.0 · 29 déc. 2026 · données publiques uniquement</small>
 </div>
 
 <div id="top">
@@ -323,6 +331,7 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
  </div>
  <span id="livePill" class="pill live">EN DIRECT</span>
  <div class="sp"></div>
+ <button class="dbf" id="debBtn" aria-label="Débriefing : le point de l'actualité à voix haute"><span>🎙️</span><b>Débriefing</b></button>
  <button class="ib" id="alertBtn" aria-label="Alertes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i id="alertN">0</i></button>
  <button class="ib" id="searchBtn" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
  <button class="ib" id="layersBtn" aria-label="Couches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
@@ -381,6 +390,6 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
-<script type="module" src="app.js?v=1.4.0-3"></script>
+<script type="module" src="app.js?v=1.5.0"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.4.0-3';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.4.0-3';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.4.0-3';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.5.0';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.5.0';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.5.0';
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -883,13 +883,14 @@ async function loadAllCams() {
 // image ou vidéo d'une caméra, avec écartement automatique des caméras mortes
 function camMedia(c, big) {
   if (c.player && big) return `<iframe class="camv" src="${esc(c.player)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-  if (c.video && big) return `<video class="camv" src="${esc(c.video)}" poster="${esc(CM.imgUrl(c))}" autoplay muted loop playsinline></video>`;
+  if (c.hls && big) return `<video class="camv" data-hls="${esc(c.hls)}" poster="${esc(CM.imgUrl(c))}" autoplay muted playsinline webkit-playsinline></video><div class="vmsg" id="hlsErr" hidden></div>`;
+  if (c.video && big) return `<video class="camv" src="${esc(c.video)}" poster="${esc(CM.imgUrl(c))}" autoplay muted loop playsinline webkit-playsinline></video>`;
   return `<img class="camv" data-cid="${esc(c.id)}" src="${esc(CM.imgUrl(c))}" alt="" loading="lazy" decoding="async">`;
 }
 function wireMedia(root) {
   root.querySelectorAll('img[data-cid]').forEach(img => {
     img.onerror = () => { const id = img.dataset.cid; CM.markDead(id); const card = img.closest('[data-card]'); if (card) card.classList.add('dead'); if (camPtsMap.get(id)) camPtsMap.get(id).show = false; };
-    img.onload = () => { CM.markAlive(img.dataset.cid); img.classList.add('in'); };
+    img.onload = () => { CM.markAlive(img.dataset.cid); img.classList.add('in'); img.dataset.at = Date.now(); if (img.closest('#vMedia')) freshUi(); };
   });
 }
 // rafraîchit les images visibles au rythme de chaque source
@@ -900,12 +901,22 @@ function startCamRefresh() {
     if (document.hidden) return;
     document.querySelectorAll('img[data-cid]').forEach(img => {
       const c = CM.all.get(img.dataset.cid); if (!c || !c.bust) return;
-      const want = CM.imgUrl(c); if (img.dataset.last === want) return;
-      const pre = new Image(); pre.onload = () => { img.src = want; img.dataset.last = want; }; pre.src = want;
+      const big = !!img.closest('#vMedia');
+      const want = CM.imgUrl(c, 0, big ? 20 : 0); if ((img.dataset.last || img.src) === want) return;
+      const pre = new Image(); pre.onload = () => { img.src = want; img.dataset.last = want; img.dataset.at = Date.now(); if (big) freshUi(); }; pre.src = want;
     });
+    if ($('#viewer').classList.contains('open')) freshUi();
   }, 3000);
 }
 startCamRefresh();
+// heure de la dernière image dans la visionneuse : on voit que la caméra est bien vivante
+function freshUi() {
+  const el = $('#vFresh'); if (!el) return; const c = CM.all.get(viewList[viewIdx]); if (!c) return;
+  if (c.hls || c.liveVideo) { el.textContent = 'vidéo en direct'; return; }
+  if (c.video) { el.textContent = 'courte vidéo mise à jour ' + humanEvery(c.every).replace(/^(\d)/, 'toutes les $1'); return; }
+  const img = $('#vMedia img'); const at = +(img?.dataset.at || 0);
+  el.textContent = (at ? `photo reçue à ${fmtT(at)} · ` : 'photo en chargement · ') + `la caméra en publie une ${c.every < 60 ? 'toutes les ' + c.every + ' s' : 'toutes les ' + Math.round(c.every / 60) + ' min'}, ARGOS vérifie toutes les 20 s`;
+}
 setInterval(() => { if (S.tab === 'cams' || $('#wall').classList.contains('open')) { CM.refreshSg().then(() => document.querySelectorAll('img[data-cid^="sg:"]').forEach(img => { const c = CM.all.get(img.dataset.cid); if (c && img.src !== c.img) img.src = c.img; })); } }, 60000);
 
 let camQ = { cat: 'all', q: '', place: null };
@@ -969,7 +980,7 @@ function renderCamList(animate) {
     : camQ.place ? `<b>${esc(camQ.place.name)}</b> · caméras les plus proches d'abord${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`
     : `<b>${total.toLocaleString('fr-FR')}</b> caméras publiques sur le globe · ${mixed ? 'aucune tout près de ' + esc(ref.name || '') + ', voici le monde en direct' : 'triées depuis ' + esc(ref.name || '')}${CM.deadCount() ? ` · <span class="muted">${CM.deadCount()} hors ligne écartées</span>` : ''}`;
   if (!list.length) grid.innerHTML = `<p class="note">${camQ.cat === 'golden' ? 'Aucune caméra chargée n\'est au lever ou au coucher du soleil en ce moment. Ajoute la clé Windy pour couvrir tous les fuseaux horaires.' : camQ.cat === 'fav' ? 'Pas encore de favori. Ouvre une caméra et touche ☆ pour la garder ici.' : 'Aucune caméra dans cette catégorie pour l\'instant.'}</p>`;
-  else grid.innerHTML = list.map((c, k) => `<button class="camcard ${animate ? 'pop' : ''}" style="--k:${Math.min(k, 12)}" data-card data-open="${esc(c.id)}"><div class="camimg">${camMedia(c)}<span class="badge ${c.every <= 5 || c.liveVideo ? 'live' : ''}">${c.every <= 5 || c.liveVideo ? 'DIRECT' : c.video ? 'VIDÉO' : humanEvery(c.every)}</span>${CM.favs.has(c.id) ? '<span class="star">★</span>' : ''}</div><div class="camtx"><b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))}${Number.isFinite(c._d) ? ' · ' + fmtKm(c._d) : ''}</small></div></button>`).join('');
+  else grid.innerHTML = list.map((c, k) => `<button class="camcard ${animate ? 'pop' : ''}" style="--k:${Math.min(k, 12)}" data-card data-open="${esc(c.id)}"><div class="camimg">${camMedia(c)}<span class="badge ${c.every <= 5 || c.liveVideo || c.hls ? 'live' : ''}">${c.hls || c.liveVideo ? 'VIDÉO EN DIRECT' : c.every <= 5 ? 'DIRECT' : c.video ? 'VIDÉO' : '📷 ' + humanEvery(c.every)}</span>${CM.favs.has(c.id) ? '<span class="star">★</span>' : ''}</div><div class="camtx"><b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))}${Number.isFinite(c._d) ? ' · ' + fmtKm(c._d) : ''}</small></div></button>`).join('');
   wireMedia(grid);
   $$('[data-open]').forEach(b => b.onclick = e => { const v = $('#viewer'); v.style.setProperty('--ox', e.clientX + 'px'); v.style.setProperty('--oy', e.clientY + 'px'); openCamView(b.dataset.open, list.map(c => c.id)); });
   const m = $('#camMore');
@@ -1024,7 +1035,9 @@ function showView() {
   const c = CM.all.get(viewList[viewIdx]); if (!c) return;
   const fav = CM.favs.has(c.id);
   $('#vMedia').innerHTML = camMedia(c, true); wireMedia($('#vMedia')); const mi = $('#vMedia .camv'); if (mi) { mi.addEventListener('load', placeWm); mi.addEventListener('loadedmetadata', placeWm); } setTimeout(placeWm, 60);
-  $('#vTitle').innerHTML = `<b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))} · ${esc(CM.cadence(c))}</small>`;
+  $('#vTitle').innerHTML = `<b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))} · <span class="${c.hls || c.liveVideo ? 'green' : ''}">${esc(CM.cadence(c))}</span></small><small id="vFresh"></small>`;
+  const hv = $('#vMedia video[data-hls]'); if (hv) { hv.addEventListener('error', () => { const m = $('#hlsErr'); if (!m) return; hv.remove(); m.hidden = false; m.innerHTML = `<img class="camv" src="${esc(CM.imgUrl(c, 0, 20))}" alt=""><p>Le direct vidéo de cette caméra ne répond pas. Voici sa dernière photo.</p>`; }); playHls(hv, c.hls).catch(() => hv.dispatchEvent(new Event('error'))); }
+  freshUi();
   $('#vFav').textContent = fav ? '★' : '☆'; $('#vFav').classList.toggle('on', fav);
   $('#vSrc').innerHTML = `${esc(CM.srcName(c.src))}${c.page ? ` · <a href="${esc(c.page)}" target="_blank" rel="noopener">page de la caméra</a>` : ''}${c.src === 'windy' ? ' · Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a>' : ''}`;
   $('#vPos').textContent = viewList.length > 1 ? `${viewIdx + 1} / ${viewList.length}` : '';
@@ -1368,7 +1381,7 @@ function renderPulse() {
   openSheet('Pouls de la planète', 'Ce qui se passe maintenant', h, () => { const e = $('#pl'); if (e && d.nextL) e.textContent = until(d.nextL.net); });
   const s = $('#pStrong'); if (s) s.onclick = () => select({ kind: 'quake', id: d.strong.id }, true);
   const l = $('#pLaunch'); if (l) l.onclick = () => select({ kind: 'launch', id: d.nextL.id }, true);
-  $('#brief').onclick = () => speak(briefingText());
+  $('#brief').onclick = () => openDebrief(false, true);
   $('#tour').onclick = worldTour;
 }
 function briefingText() {
@@ -1403,6 +1416,218 @@ async function worldTour() {
   stops.push({ lat: S.loc.lat, lon: S.loc.lon, h: 1.2e6, say: `Et retour chez toi. Bonne journée.` });
   for (const s of stops) { flyTo(s.lat, s.lon, s.h, null, -90, 3); speak(s.say); await sleep(3200); if (s.sel) select(s.sel); await sleep(Math.max(4500, s.say.length * 65)); }
 }
+
+// ---------- DÉBRIEFING : le point de l'actualité, lu à voix haute ----------
+const TITAN_AGENT = 'agent_1501m8gypmc0ef1rjshjw9sxfzsy'; // agent public de CLB Voix (aucune clé secrète dans la page)
+const DEB_SRC = {
+  'france24.com': 'France 24', 'rfi.fr': 'RFI', 'lemonde.fr': 'Le Monde', 'lefigaro.fr': 'Le Figaro', 'liberation.fr': 'Libération', 'francetvinfo.fr': 'franceinfo', 'franceinfo.fr': 'franceinfo',
+  'radiofrance.fr': 'Radio France', 'bfmtv.com': 'BFMTV', 'tf1info.fr': 'TF1 Info', 'ouest-france.fr': 'Ouest-France', 'la-croix.com': 'La Croix', 'lepoint.fr': 'Le Point', 'lexpress.fr': "L'Express",
+  '20minutes.fr': '20 Minutes', 'europe1.fr': 'Europe 1', 'rtl.fr': 'RTL', 'lesechos.fr': 'Les Échos', 'latribune.fr': 'La Tribune', 'tv5monde.com': 'TV5Monde', 'jeuneafrique.com': 'Jeune Afrique',
+  'abidjan.net': 'Abidjan.net', 'fratmat.info': 'Fraternité Matin', 'linfodrome.com': "L'Infodrome", 'koaci.com': 'Koaci', 'rts.ch': 'RTS', 'rtbf.be': 'RTBF', 'lesoir.be': 'Le Soir', 'lalibre.be': 'La Libre',
+  'ledevoir.com': 'Le Devoir', 'radio-canada.ca': 'Radio-Canada', 'lapresse.ca': 'La Presse', 'letemps.ch': 'Le Temps', 'euronews.com': 'Euronews', 'courrierinternational.com': 'Courrier international',
+  'challenges.fr': 'Challenges', 'nouvelobs.com': "L'Obs", 'leparisien.fr': 'Le Parisien', 'sudouest.fr': 'Sud Ouest', 'ladepeche.fr': 'La Dépêche', 'aa.com.tr': 'Anadolu', 'lequipe.fr': "L'Équipe",
+  'rmcsport.bfmtv.com': 'RMC Sport', 'eurosport.fr': 'Eurosport', 'sofoot.com': 'So Foot', 'footmercato.net': 'Foot Mercato', 'maxifoot.fr': 'Maxifoot', 'lesportif.ci': 'Le Sportif'
+};
+const debSrc = d => { d = String(d || '').toLowerCase().replace(/^www\./, ''); const k = Object.keys(DEB_SRC).find(x => d === x || d.endsWith('.' + x)); return k ? DEB_SRC[k] : null; };
+const noAcc = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const DEB_TOPICS = [
+  { id: 'iran', n: 'Iran', k: /\biran|teheran|khamenei|pezeshkian/ },
+  { id: 'us', n: 'États-Unis', k: /etats-unis|etats unis|americain|washington|trump|maison blanche|pentagone|\bvance\b/ },
+  { id: 'ukr', n: 'Ukraine et Russie', k: /ukrain|\bkiev\b|kyiv|zelensky|russ|moscou|kremlin|poutine/ },
+  { id: 'mo', n: 'Moyen-Orient', k: /israel|gaza|hamas|liban|hezbollah|syrie|yemen|houthi|cisjordanie|irak/ },
+  { id: 'fr', n: 'France', k: /\bfrance\b|francais|macron|elysee|matignon|assemblee nationale|\bparis\b/ },
+  { id: 'af', n: "Afrique et Côte d'Ivoire", k: /ivoire|ivoirien|abidjan|afrique|africain|senegal|\bmali\b|burkina|\bniger\b|nigeria|congo|\brdc\b|soudan|ethiopie|kenya|cameroun|ghana|guinee|\btogo\b|benin|sahel/ },
+  { id: 'as', n: 'Asie', k: /\bchine\b|chinois|pekin|taiwan|xi jinping|japon|coree|\binde\b|pakistan/ }
+];
+const DEB_STOP = new Set('les des une pour dans avec sur par aux est sont ont qui que quoi ses son leur plus apres avant entre contre selon cette ces deux trois face lors elle ils nous vous mais pas comme tout tous'.split(' '));
+const words = t => new Set(noAcc(t).split(/[^a-z0-9]+/).filter(w => w.length > 3 && !DEB_STOP.has(w)));
+function cleanTitle(t) { return String(t || '').replace(/\s+[|\-–—]\s+[^|\-–—]{2,40}$/, '').replace(/\s+/g, ' ').trim(); }
+
+let deb = null, debBusy = false;
+async function gdeltFr(q, span, max) {
+  const d = await getJSON(`https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(q + ' sourcelang:french')}&mode=artlist&format=json&maxrecords=${max}&sort=datedesc&timespan=${span}`, { key: 'gdelt', timeout: 30000, gap: 5500 });
+  const seen = new Set(), out = [];
+  for (const a of d.articles || []) {
+    const src = debSrc(a.domain); if (!src) continue;
+    const title = cleanTitle(a.title); if (title.length < 25) continue;
+    const k = noAcc(title).slice(0, 60); if (seen.has(k)) continue; seen.add(k);
+    out.push({ title, src, url: a.url, t: parseGdeltDate(a.seendate), w: words(title) });
+  }
+  return out;
+}
+function pickTop(items, n) {
+  for (const a of items) a.score = items.filter(b => b !== a && [...a.w].filter(x => b.w.has(x)).length >= 3).length;
+  const out = [];
+  for (const a of [...items].sort((x, y) => y.score - x.score || y.t - x.t)) { if (out.some(b => [...a.w].filter(x => b.w.has(x)).length >= 3)) continue; out.push(a); if (out.length >= n) break; }
+  return out;
+}
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer/';
+const LIG = [['esp.1', 'Liga'], ['eng.1', 'Premier League'], ['fra.1', 'Ligue 1'], ['uefa.champions', 'Ligue des champions']];
+const frDay = t => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Abidjan' });
+const frHour = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Abidjan' }).replace(':', ' h ');
+async function sportData() {
+  const out = { barca: null, games: [], err: [] };
+  try {
+    const j = await getJSON(ESPN + 'esp.1/teams/83/schedule', { timeout: 15000 });
+    const ev = (j.events || []).map(e => { const c = e.competitions?.[0] || {}; const me = (c.competitors || []).find(x => String(x.id) === '83' || /barcelona/i.test(x.team?.displayName || '')); const op = (c.competitors || []).find(x => x !== me); return { t: Date.parse(e.date), done: !!c.status?.type?.completed, me, op, comp: e.league?.name || c.type?.text || '' }; }).filter(e => e.me && e.op);
+    const past = ev.filter(e => e.done).sort((a, b) => b.t - a.t)[0], next = ev.filter(e => !e.done && e.t > Date.now() - 3 * 3600e3).sort((a, b) => a.t - b.t)[0];
+    const sc = x => Number(x?.score?.value ?? x?.score?.displayValue ?? x?.score);
+    out.barca = { past: past && { t: past.t, op: past.op.team?.displayName, a: sc(past.me), b: sc(past.op), home: past.me.homeAway === 'home' }, next: next && { t: next.t, op: next.op.team?.displayName, home: next.me.homeAway === 'home' } };
+  } catch { out.err.push('calendrier du Barça'); }
+  await Promise.all(LIG.map(async ([id, n]) => {
+    try {
+      const j = await getJSON(ESPN + id + '/scoreboard', { timeout: 15000 });
+      for (const e of (j.events || []).slice(0, 6)) {
+        const c = e.competitions?.[0]; if (!c) continue;
+        const h = c.competitors.find(x => x.homeAway === 'home'), a = c.competitors.find(x => x.homeAway === 'away'); if (!h || !a) continue;
+        const st = c.status?.type || {}; out.games.push({ lg: n, h: h.team.displayName, a: a.team.displayName, hs: h.score, as: a.score, state: st.state, done: st.completed, t: Date.parse(e.date) });
+      }
+    } catch { out.err.push(n); }
+  }));
+  return out;
+}
+async function buildDebrief(progress) {
+  const at = Date.now(), fail = [];
+  progress('Séismes…');
+  if (!quakes.length) { try { await pollQuakes(); } catch {} }
+  const q = quakes.filter(x => at - x.t < 86400e3 && x.mag >= 5).sort((a, b) => b.mag - a.mag).slice(0, 3);
+  const big = quakes.filter(x => at - x.t < 3 * 86400e3 && at - x.t >= 86400e3 && x.mag >= 6.5).slice(0, 2);
+  if (!quakes.length) fail.push('USGS (séismes)');
+  progress('Actualité du monde…');
+  let arts = [];
+  try { arts = await gdeltFr('(Iran OR Ukraine OR Russie OR Kremlin OR Washington OR Trump OR Macron OR France OR Israel OR Gaza OR Liban OR Chine OR Afrique OR Ivoire OR Abidjan)', '12h', 250); } catch { fail.push('GDELT (actualité)'); }
+  const used = new Set(), topics = [];
+  for (const tp of DEB_TOPICS) {
+    const mine = arts.filter(a => !used.has(a) && tp.k.test(noAcc(a.title)));
+    const top = pickTop(mine, 2); top.forEach(a => used.add(a));
+    topics.push({ ...tp, items: top, count: mine.length });
+  }
+  progress('Sport…');
+  let sport = null, sportNews = [];
+  try { sport = await sportData(); if (sport.err.length) fail.push('ESPN (' + sport.err.join(', ') + ')'); } catch { fail.push('ESPN (sport)'); }
+  try { sportNews = pickTop(await gdeltFr('(Barça OR Liga OR "Premier League" OR "Ligue 1" OR "Ligue des champions" OR NBA OR CAN OR Mondial)', '24h', 120), 2); } catch { if (!fail.includes('GDELT (actualité)')) fail.push('GDELT (sport)'); }
+  return { at, q, big, topics, sport, sportNews, fail };
+}
+const placeFr = p => String(p || '').replace(/^\d+\s*km\s+[NSEW]+\s+of\s+/i, 'près de ').replace(/^near the coast of /i, 'au large de ').replace(/region$/i, '');
+const magFr = m => m.toFixed(1).replace('.', ',');
+function teamFr(n) { return ({ Barcelona: 'le Barça', 'Real Madrid': 'le Real Madrid', 'Atletico Madrid': "l'Atlético de Madrid", 'Atlético Madrid': "l'Atlético de Madrid", 'Paris Saint-Germain': 'le PSG', 'Bayern Munich': 'le Bayern' })[n] || n; }
+function debriefScript(d) {
+  const S2 = []; const h = new Date(d.at).getUTCHours();
+  S2.push({ sec: 'intro', say: `${h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir'} Charles. Voici le débriefing ARGOS de ${frHour(d.at)}.` });
+  if (d.q.length) S2.push({ sec: 'Séismes', src: 'USGS', say: 'Séismes. ' + d.q.map((x, i) => `${i ? 'Puis magnitude' : 'Le plus fort des dernières vingt-quatre heures : magnitude'} ${magFr(x.mag)}, ${placeFr(x.place)}, ${ago(x.t)}${x.tsunami ? ', avec une alerte tsunami' : ''}.`).join(' ') + (d.big.length ? ' Plus tôt cette semaine : ' + d.big.map(x => `magnitude ${magFr(x.mag)}, ${placeFr(x.place)}`).join(', ') + '.' : '') });
+  else if (!d.fail.some(f => f.startsWith('USGS'))) S2.push({ sec: 'Séismes', src: 'USGS', say: 'Séismes : aucun séisme de magnitude 5 ou plus ces dernières vingt-quatre heures.' });
+  for (const tp of d.topics) if (tp.items.length) S2.push({ sec: tp.n, items: tp.items, say: `${tp.n}. ` + tp.items.map(a => `Selon ${a.src} : ${a.title.replace(/[«»"]/g, '')}.`).join(' ') });
+  const sp = [];
+  const b = d.sport?.barca;
+  if (b?.past) { const r = b.past.a > b.past.b ? 'victoire' : b.past.a < b.past.b ? 'défaite' : 'match nul'; sp.push(`Le Barça : dernier match, ${r} ${b.past.a} à ${b.past.b} ${b.past.home ? 'contre' : 'chez'} ${teamFr(b.past.op)}, ${frDay(b.past.t)}.`); }
+  if (b?.next) sp.push(`Prochain match du Barça : ${b.next.home ? 'contre' : 'chez'} ${teamFr(b.next.op)}, ${frDay(b.next.t)} à ${frHour(b.next.t)}.`);
+  const today = (d.sport?.games || []).filter(g => Math.abs(g.t - d.at) < 30 * 3600e3);
+  for (const [, n] of LIG) { const gs = today.filter(g => g.lg === n).slice(0, 3); if (!gs.length) continue; sp.push(`${n} : ` + gs.map(g => g.state === 'pre' ? `${teamFr(g.h)} contre ${teamFr(g.a)} à ${frHour(g.t)}` : `${teamFr(g.h)} ${g.hs}, ${teamFr(g.a)} ${g.as}${g.done ? '' : ', en cours'}`).join(' ; ') + '.'); }
+  if (!today.length && d.sport && !d.sport.err.length) sp.push("Pas de match aujourd'hui en Liga, en Premier League, en Ligue 1 ni en Ligue des champions.");
+  for (const a of d.sportNews) sp.push(`Selon ${a.src} : ${a.title.replace(/[«»"]/g, '')}.`);
+  if (sp.length) S2.push({ sec: 'Sport', src: 'ESPN, médias sportifs', items: d.sportNews, say: 'Sport. ' + sp.join(' ') });
+  if (d.fail.length) S2.push({ sec: 'note', say: `Ces sources n'ont pas répondu : ${d.fail.join(', ')}.` });
+  S2.push({ sec: 'fin', say: 'Fin du débriefing.' });
+  return S2;
+}
+
+// lecture : voix de TITAN (agent ElevenLabs de CLB Voix), sinon voix française de l'appareil
+const rd = { mode: null, conv: null, q: [], i: 0, rate: LS.get('debRate', 1), paused: false };
+function bestFrVoice() { const vs = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)); return vs.find(v => /premium|enhanced|amélioré/i.test(v.name)) || vs.find(v => /Thomas|Amélie|Audrey|Aurélie|Daniel|Marie/i.test(v.name)) || vs.find(v => /fr-FR/i.test(v.lang)) || vs[0]; }
+function sentences(text) { return text.match(/[^.!?;:]+[.!?;:]*/g)?.map(s => s.trim()).filter(Boolean) || [text]; }
+function deviceSpeakFrom(i) {
+  speechSynthesis.cancel(); rd.mode = 'device'; rd.i = i; rd.paused = false; debUi();
+  const next = () => {
+    if (rd.mode !== 'device') return; if (rd.i >= rd.q.length) { rd.mode = null; debUi(); return; }
+    const u = new SpeechSynthesisUtterance(rd.q[rd.i]); u.lang = 'fr-FR'; u.rate = rd.rate; const v = bestFrVoice(); if (v) u.voice = v;
+    u.onend = () => { if (rd.mode !== 'device' || rd.paused) return; rd.i++; next(); };
+    u.onerror = e => { if (e.error === 'interrupted' || e.error === 'canceled') return; rd.i++; next(); };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+async function titanSpeak(text) {
+  rd.mode = 'titan-load'; debUi('Connexion à la voix de TITAN…');
+  let Conversation;
+  try { ({ Conversation } = await import('https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.44.0/+esm')); } catch { return titanFail('module ElevenLabs introuvable'); }
+  const opts = (withOverride) => ({
+    agentId: TITAN_AGENT, connectionType: 'websocket',
+    ...(withOverride ? { overrides: { agent: { firstMessage: text } } } : {}),
+    onConnect: () => { rd.connAt = Date.now(); },
+    onModeChange: m => { if (rd.mode && rd.mode.startsWith('titan')) { rd.mode = m.mode === 'speaking' ? 'titan' : 'titan-wait'; debUi(); } },
+    onDisconnect: dd => { const quick = rd.connAt && Date.now() - rd.connAt < 6000; const was = rd.mode; rd.conv = null; if (was && was.startsWith('titan') && (quick || dd?.reason === 'error')) titanFail(dd?.message || dd?.closeReason || 'coupure'); else if (was && was.startsWith('titan')) { rd.mode = null; debUi(); } },
+    onError: e => { console.warn('TITAN', e); }
+  });
+  try {
+    try { rd.conv = await Conversation.startSession(opts(true)); }
+    catch (e1) { if (!/override/i.test(String(e1?.message || e1))) throw e1; rd.conv = await Conversation.startSession(opts(false)); setTimeout(() => { try { rd.conv?.sendUserMessage('Lis ce texte à voix haute, mot pour mot, sans rien ajouter, sans commentaire et sans question à la fin, puis tais-toi : ' + text); } catch {} }, 1200); }
+    try { rd.conv.setMicMuted(true); } catch {}
+    // l'agent raccroche de lui-même à la fin ; sinon on coupe quand il a fini de parler
+    clearInterval(rd.watch); rd.idle = 0;
+    rd.watch = setInterval(() => { if (!rd.conv) return clearInterval(rd.watch); if (rd.mode === 'titan-wait') { if (++rd.idle > 12) stopRead(); } else rd.idle = 0; }, 1000);
+  } catch (e) { titanFail(e?.message || String(e)); }
+}
+function titanFail(why) {
+  try { rd.conv?.endSession(); } catch {} rd.conv = null;
+  if (!rd.q.length) { rd.mode = null; debUi(); return; }
+  const msg = /quota|credit|payment|billing|subscription|limit/i.test(why) ? "La voix de TITAN est bloquée côté ElevenLabs (paiement ou crédits du compte)." : /permission|notallowed|microphone|getusermedia/i.test(why) ? "La voix de TITAN a besoin de l'accès au micro (il reste coupé pendant la lecture)." : "La voix de TITAN ne répond pas pour l'instant.";
+  toast('🔊', msg, "Je lis avec la voix française de l'iPhone.", '', 6000);
+  rd.note = msg + " Lecture avec la voix française de l'appareil.";
+  deviceSpeakFrom(0);
+}
+function stopRead() { clearInterval(rd.watch); const m = rd.mode; rd.mode = null; rd.paused = false; try { speechSynthesis.cancel(); } catch {} try { rd.conv?.endSession(); } catch {} rd.conv = null; if (m) debUi(); }
+function startRead() {
+  if (!deb) return; stopRead(); rd.note = '';
+  const script = debriefScript(deb); rd.text = script.map(s => s.say).join(' '); rd.q = script.flatMap(s => sentences(s.say));
+  if (LS.get('debVoice', 'titan') === 'titan') titanSpeak(rd.text);
+  else if ('speechSynthesis' in window) deviceSpeakFrom(0);
+  else toast('🔊', 'Lecture vocale indisponible sur cet appareil', '');
+}
+function debUi(extra) {
+  const b = $('#debPlay'); if (!b) return;
+  const m = rd.mode;
+  b.textContent = m ? '⏹ Arrêter' : '▶️ Écouter';
+  const p = $('#debPause'); if (p) { p.hidden = m !== 'device'; p.textContent = rd.paused ? '▶️ Reprendre' : '⏸ Pause'; }
+  const st = $('#debSt'); if (st) st.textContent = extra || (m === 'titan' ? 'TITAN lit le débriefing…' : m === 'titan-wait' || m === 'titan-load' ? 'Connexion à la voix de TITAN…' : m === 'device' ? (rd.paused ? 'En pause' : 'Lecture avec la voix de l\'appareil…') : '') + (rd.note ? ' ' + rd.note : '');
+  const hb = $('#debBtn'); if (hb) hb.classList.toggle('on', !!m);
+}
+function debHtml(d) {
+  const sc = debriefScript(d);
+  const blocks = sc.filter(s => !['intro', 'fin', 'note'].includes(s.sec)).map(s => {
+    const it = s.items && s.items.length ? `<div class="list">${s.items.map(a => `<a class="row" href="${esc(a.url)}" target="_blank" rel="noopener"><span class="ic">📰</span><div class="tx"><b>${esc(a.title)}</b><small>${esc(a.src)} · ${ago(a.t)}</small></div></a>`).join('')}</div>` : '';
+    const tx = s.sec === 'Sport' || s.sec === 'Séismes' ? `<p class="dtx">${esc(s.say.replace(/^(Séismes|Sport)\.\s*/, ''))}</p>` : '';
+    return `<div class="sec">${esc(s.sec)}${s.src ? ` <span class="muted">· ${esc(s.src)}</span>` : ''}</div>${tx}${it}`;
+  }).join('');
+  const voice = LS.get('debVoice', 'titan');
+  return `<div class="debctl"><button class="btn pri" id="debPlay">▶️ Écouter</button><button class="btn" id="debPause" hidden>⏸ Pause</button><button class="btn" id="debRe">↻ Mettre à jour</button></div>
+  <div class="seg" style="margin-top:8px"><button data-dv="titan" class="${voice === 'titan' ? 'on' : ''}">🎙️ Voix de TITAN</button><button data-dv="device" class="${voice === 'device' ? 'on' : ''}">📱 Voix de l'iPhone</button></div>
+  <label class="debrate">Vitesse <input type="range" id="debRate" min="0.8" max="1.4" step="0.05" value="${rd.rate}"><span id="debRateV">${rd.rate.toFixed(2).replace('.', ',')}×</span></label>
+  <p class="note" id="debSt"></p>
+  ${blocks || '<p class="note">Aucun point majeur à remonter pour l\'instant.</p>'}
+  ${d.fail.length ? `<p class="warn">Sources sans réponse : ${esc(d.fail.join(', '))}. Je n'invente rien à leur place.</p>` : ''}
+  <p class="note" style="margin-top:12px">Mis à jour à ${fmtT(d.at, false)}. Séismes : USGS. Actualité : titres des 12 dernières heures de médias reconnus (France 24, RFI, Le Monde, franceinfo, Jeune Afrique…), recensés par le projet GDELT, sans réécriture. Sport : ESPN. La vitesse ne s'applique qu'à la voix de l'iPhone.</p>`;
+}
+function wireDeb() {
+  $('#debPlay').onclick = () => rd.mode ? stopRead() : startRead();
+  $('#debPause').onclick = () => { if (rd.mode !== 'device') return; if (rd.paused) { rd.paused = false; deviceSpeakFrom(rd.i); } else { rd.paused = true; speechSynthesis.cancel(); debUi(); } };
+  $('#debRe').onclick = () => openDebrief(true);
+  $$('[data-dv]').forEach(b => b.onclick = () => { LS.set('debVoice', b.dataset.dv); $$('[data-dv]').forEach(x => x.classList.toggle('on', x === b)); if (rd.mode) startRead(); });
+  $('#debRate').oninput = e => { rd.rate = +e.target.value; LS.set('debRate', rd.rate); $('#debRateV').textContent = rd.rate.toFixed(2).replace('.', ',') + '×'; };
+  $('#debRate').onchange = () => { if (rd.mode === 'device' && !rd.paused) deviceSpeakFrom(rd.i); };
+  debUi();
+}
+async function openDebrief(force, autoplay) {
+  if (debBusy) return;
+  if (!force && deb && Date.now() - deb.at < 10 * 60000) { openSheet('Débriefing', 'Le point de l\'actualité · ' + fmtT(deb.at, false), debHtml(deb)); wireDeb(); if (autoplay) startRead(); return; }
+  debBusy = true; stopRead();
+  openSheet('Débriefing', 'Je rassemble les points importants…', `<p class="note" id="debProg">Séismes…</p>`);
+  try { deb = await buildDebrief(t => { const e = $('#debProg'); if (e) e.textContent = t; }); }
+  catch (e) { debBusy = false; openSheet('Débriefing', '', `<p class="warn">Le débriefing n'a pas pu se préparer : ${esc(e.message || 'erreur réseau')}.</p>`); return; }
+  debBusy = false;
+  openSheet('Débriefing', 'Le point de l\'actualité · ' + fmtT(deb.at, false), debHtml(deb)); wireDeb();
+  debUi('Prêt. Touche Écouter pour l\'entendre.');
+}
+$('#debBtn').onclick = () => openDebrief(false, true);
 
 // ---------- À LA UNE ----------
 function renderNews() {

@@ -177,7 +177,10 @@ def caltrans():
             except Exception: continue
             if not img.startswith('http'): continue
             img = img.replace('http://', 'https://', 1)
-            out.append({'id': 'ca:' + str(c.get('index') or img.rsplit('/', 2)[-2]), 'src': 'caltrans', 'title': (loc.get('locationName') or 'Caltrans')[:80], 'lat': round(lat, 5), 'lon': round(lon, 5), 'city': loc.get('nearbyPlace') or '', 'country': 'États-Unis', 'cats': ['traffic'], 'img': img, 'every': 300, 'bust': True})
+            hls = str((c.get('imageData') or {}).get('streamingVideoURL') or '').strip().replace('http://', 'https://', 1)
+            rec = {'id': 'ca:' + str(c.get('index') or img.rsplit('/', 2)[-2]), 'src': 'caltrans', 'title': (loc.get('locationName') or 'Caltrans')[:80], 'lat': round(lat, 5), 'lon': round(lon, 5), 'city': loc.get('nearbyPlace') or '', 'country': 'États-Unis', 'cats': ['traffic'], 'img': img, 'every': 300, 'bust': True}
+            if hls.startswith('https://') and '.m3u8' in hls: rec['hls'] = hls; rec['cats'] = ['traffic', 'live']
+            out.append(rec)
     if out: note('caltrans', sample=out[:1])
     return out
 

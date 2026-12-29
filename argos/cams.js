@@ -118,19 +118,19 @@ export function makeCams(ctx) {
   function list({ lat, lon, cat = 'all', q = '', max = 60 } = {}) {
     let arr = [...all.values()].filter(c => !isDead(c.id));
     if (cat === 'fav') arr = arr.filter(c => favs.has(c.id));
-    else if (cat === 'live') arr = arr.filter(c => c.liveVideo || c.every <= 5 || c.video);
+    else if (cat === 'live') arr = arr.filter(c => c.liveVideo || c.hls || c.every <= 5 || c.video).sort((a, b) => (b.hls || b.liveVideo ? 1 : 0) - (a.hls || a.liveVideo ? 1 : 0));
     else if (cat !== 'all') arr = arr.filter(c => c.cats?.includes(cat));
     if (q) { const k = q.toLowerCase(); arr = arr.filter(c => (c.title + ' ' + (c.city || '') + ' ' + (c.country || '')).toLowerCase().includes(k)); }
     if (Number.isFinite(lat)) { for (const c of arr) c._d = dist(lat, lon, c.lat, c.lon); arr.sort((a, b) => a._d - b._d); }
     return arr.slice(0, max);
   }
   // URL d'image toujours fraîche
-  function imgUrl(c, i = 0) {
+  function imgUrl(c, i = 0, fast = 0) {
     const u = i && c.alt?.[i - 1] ? c.alt[i - 1] : c.img; if (!u) return '';
-    if (!c.bust) return u; return u + (u.includes('?') ? '&' : '?') + 'argos=' + Math.floor(Date.now() / 1000 / Math.max(2, c.every));
+    if (!c.bust) return u; return u + (u.includes('?') ? '&' : '?') + 'argos=' + Math.floor(Date.now() / 1000 / Math.max(2, fast || c.every));
   }
   async function refreshSg() { try { await loaders.sg(); } catch {} }
-  function cadence(c) { return c.liveVideo ? 'vidéo en direct' : c.video ? 'vidéo courte · ' + humanEvery(c.every) : 'image · ' + humanEvery(c.every); }
+  function cadence(c) { return c.liveVideo || c.hls ? 'vidéo en direct' : c.video ? 'vidéo courte · ' + humanEvery(c.every) : 'image · ' + humanEvery(c.every); }
   function humanEvery(s) { return s < 60 ? 'toutes les ' + s + ' s' : s < 3600 ? 'toutes les ' + Math.round(s / 60) + ' min' : 'toutes les heures'; }
   const srcName = id => SOURCES.find(s => s.id === id)?.name || id;
   return { all, favs, counts, list, loadOpen, windyPopular, windyNear, imgUrl, refreshSg, markDead, markAlive, isDead, toggleFav, cadence, srcName, deadCount: () => Object.values(dead).filter(t => Date.now() - t < 6 * 3600e3).length };
