@@ -1,5 +1,5 @@
 {
- "at": "2026-12-29T07:10:11Z",
+ "at": "2026-12-29T07:13:39Z",
  "sources": {
   "dgt": {
    "urls": 1983,
@@ -73,13 +73,13 @@
    "count": 1983
   },
   "mad": {
-   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=44909  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
+   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=10566  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
    "name": "",
    "sample": [
     {
      "id": "mad:Camara06303",
      "src": "mad",
-     "title": "PLAZA DE CASTILLA (NORTE) 06303 PLAZA DE CASTILLA (NORTE)",
+     "title": "Plaza De Castilla (Norte)",
      "lat": 40.46606,
      "lon": -3.68894,
      "city": "Madrid",
@@ -88,14 +88,14 @@
       "traffic",
       "city"
      ],
-     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=44909",
+     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=10566",
      "every": 600,
      "bust": true
     },
     {
      "id": "mad:Camara06304",
      "src": "mad",
-     "title": "PLAZA DE CASTILLA (SUR) 06304 PLAZA DE CASTILLA (SUR)",
+     "title": "Plaza De Castilla (Sur)",
      "lat": 40.46578,
      "lon": -3.68963,
      "city": "Madrid",
@@ -104,7 +104,7 @@
       "traffic",
       "city"
      ],
-     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=44909",
+     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=10566",
      "every": 600,
      "bust": true
     }
@@ -167,6 +167,53 @@
   "frod": {
    "datasets": [],
    "count": 0
+  },
+  "caltrans": {
+   "sample": [
+    {
+     "id": "ca:1",
+     "src": "caltrans",
+     "title": "SR-20 : At SR-1 - Looking East (C020)",
+     "lat": 39.42001,
+     "lon": -123.80783,
+     "city": "Fort Bragg",
+     "country": "États-Unis",
+     "cats": [
+      "traffic"
+     ],
+     "img": "https://cwwp2.dot.ca.gov/data/d1/cctv/image/sr20atsr1lookingeastc020/sr20atsr1lookingeastc020.jpg",
+     "every": 300,
+     "bust": true
+    }
+   ],
+   "count": 3456
+  },
+  "usdot": {
+   "sample": [
+    {
+     "id": "us:ialgotrafficcomv4Cameras31385snapshotjpg",
+     "src": "usdot",
+     "title": "I-10 McDonald Rd",
+     "lat": 30.5351,
+     "lon": -88.23953,
+     "city": "Alabama",
+     "country": "États-Unis",
+     "cats": [
+      "traffic"
+     ],
+     "img": "https://api.algotraffic.com/v4/Cameras/31385/snapshot.jpg",
+     "every": 60,
+     "bust": true
+    }
+   ],
+   "count": 4625
+  },
+  "nz": {
+   "count": 0
+  },
+  "hk": {
+   "count": 0,
+   "error": "Error: new-line character seen in unquoted field - do you need to open the file with newline=''?"
   }
  }
 }
