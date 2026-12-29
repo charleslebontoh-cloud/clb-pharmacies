@@ -1424,6 +1424,7 @@ async function runSearch(raw) {
   sres('<p class="note">Recherche…</p>');
   let geo = [];
   try { geo = (await photon(q)).map(x => ({ lat: x.lat, lon: x.lon, name: x.name, display_name: [x.name, x.sub].filter(Boolean).join(' · '), addresstype: x.country ? 'country' : x.type })); } catch {}
+  if (!geo.length) try { geo = (await openMeteoGeo(q)).map(x => ({ lat: x.lat, lon: x.lon, name: x.name, display_name: [x.name, x.sub].filter(Boolean).join(' · '), addresstype: x.country ? 'country' : '' })); } catch {}
   if (!geo.length) try { geo = await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=fr&q=${encodeURIComponent(q)}`, { timeout: 12000, gap: 1100 }); } catch {}
   let h = '';
   if (sats.length) h += '<div class="sec">Satellites</div><div class="list">' + sats.map(i => `<button class="row" data-si="${i}"><span class="ic">🛰️</span><div class="tx"><b>${esc(satName(i))}</b><small>NORAD ${sat.rows[i].NORAD_CAT_ID}</small></div></button>`).join('') + '</div>';
@@ -1445,10 +1446,16 @@ async function photon(q, limit = 6) {
     return { name: pr.name || q, sub, lat, lon, country: kind === 'country', type: kind, osm: true };
   }).filter(x => Number.isFinite(x.lat));
 }
+// second fournisseur, fait pour la recherche pendant la frappe : Open-Meteo (données GeoNames, CC BY 4.0)
+async function openMeteoGeo(q, limit = 6) {
+  const d = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=${limit}&language=fr&format=json`, { timeout: 8000 });
+  return (d.results || []).map(r => ({ name: r.name, sub: [r.feature_code === 'PPLX' ? 'Quartier' : /^PPLA|PPLC/.test(r.feature_code || '') ? 'Ville' : r.feature_code === 'PCLI' ? 'Pays' : '', r.admin1 && r.admin1 !== r.name ? r.admin1 : '', r.country && r.country !== r.name ? r.country : ''].filter(Boolean).join(' · '), lat: r.latitude, lon: r.longitude, country: r.feature_code === 'PCLI', type: r.feature_code, osm: false, gn: true }));
+}
 function localPlaces(q) { return countrySuggest(q).map(p => ({ name: p.fr, sub: 'Pays', lat: p.lat, lon: p.lon, country: true, type: 'country' })); }
 async function suggestPlaces(q) {
-  const loc = localPlaces(q); let r = [];
-  try { r = await photon(q); } catch {}
+  const loc = localPlaces(q);
+  const [a, b] = await Promise.all([photon(q).catch(() => []), openMeteoGeo(q).catch(() => [])]);
+  const r = a.length ? [...a, ...b.slice(0, 2)] : b;
   const seen = new Set(), out = [];
   for (const x of [...loc, ...r]) { const k = x.name.toLowerCase() + '|' + (x.country ? 'pays' : x.sub.toLowerCase()); if (!seen.has(k)) { seen.add(k); out.push(x); } }
   return out.slice(0, 7);
@@ -1456,6 +1463,7 @@ async function suggestPlaces(q) {
 async function geocode(name) {
   const p = placeByName(name); if (p) return { lat: p.lat, lon: p.lon, name: p.fr, country: true };
   try { const r = await photon(name, 1); if (r[0]) return r[0]; } catch {}
+  try { const r = await openMeteoGeo(name, 1); if (r[0]) return r[0]; } catch {}
   const g = await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=fr&q=${encodeURIComponent(name)}`, { timeout: 12000, gap: 1100 });
   if (!g[0]) return null; return { lat: +g[0].lat, lon: +g[0].lon, name: g[0].name || name, type: g[0].addresstype, country: g[0].addresstype === 'country' };
 }
@@ -1482,7 +1490,7 @@ function attachSuggest(inp, { onPick, onEnter, after }) {
   let items = [], timer = 0, seq = 0;
   const show = () => {
     box.hidden = !items.length;
-    box.innerHTML = items.map((x, i) => `<button type="button" class="srow" data-k="${i}"><span class="sic">${x.country ? '🌍' : '📍'}</span><span class="stx"><b>${esc(x.name)}</b><small>${esc(x.sub || '')}</small></span></button>`).join('') + (items.some(x => x.osm) ? '<div class="sattr">Lieux © OpenStreetMap · Photon</div>' : '');
+    box.innerHTML = items.map((x, i) => `<button type="button" class="srow" data-k="${i}"><span class="sic">${x.country ? '🌍' : '📍'}</span><span class="stx"><b>${esc(x.name)}</b><small>${esc(x.sub || '')}</small></span></button>`).join('') + (items.some(x => x.osm || x.gn) ? `<div class="sattr">Lieux : ${[items.some(x => x.osm) ? '© OpenStreetMap · Photon' : '', items.some(x => x.gn) ? 'GeoNames · Open-Meteo' : ''].filter(Boolean).join(' · ')}</div>` : '');
     box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => pick(items[+b.dataset.k]));
   };
   const clear = () => { items = []; seq++; clearTimeout(timer); show(); };
