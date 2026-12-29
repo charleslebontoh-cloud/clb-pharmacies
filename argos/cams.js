@@ -117,14 +117,24 @@ export function makeCams(ctx) {
 
   // une vraie vidéo en direct passe avant une photo : elle compte comme 5 fois plus proche
   const isVideo = c => !!(c.hls || c.liveVideo || c.every <= 5);
+  // lieux de vie (plages, parcs, places, ports, centres-villes) avant les autoroutes
+  const SCENIC = /beach|plage|playa|praia|park|parc|parque|jard|garden|plaza|square|place |piazza|harbou?r|marina|pier|port |puerto|bay\b|baie|bahia|waikiki|kalakaua|kuhio|downtown|centre|centro|center|old town|skyline|promenade|boardwalk|lake|lac |river|cathedral|catedral|gran via|sol\b|cibeles|callao|retiro|castellana|trafalgar|piccadilly|westminster|tower bridge|bellecour|confluence|vieux|central|victoria|tsim sha tsui|causeway|wan chai|mong kok|seafront|coast|ocean|sea\b/i;
+  const CITY_SRC = new Set(['mad', 'tfl', 'hk', 'lyon', 'nyc', 'sg', 'frod']);
+  function scenic(c) {
+    if (c.cats?.some(k => ['beach', 'city', 'port', 'mountain', 'nature', 'landmark'].includes(k)) && c.src === 'windy') return 3;
+    if (SCENIC.test(c.title || '')) return 3;
+    if (CITY_SRC.has(c.src) || (c.src === 'usdot' && c.city === 'Hawaii')) return 2;
+    return /\b(I-\d|SR-\d|US[- ]?\d|A-\d|AP-\d|N-\d|M-?\d|km \d)/i.test(c.title || '') ? 0.8 : 1;
+  }
+  const rank = c => (isVideo(c) ? 5 : 1) * scenic(c);
   function list({ lat, lon, cat = 'all', q = '', max = 60 } = {}) {
     let arr = [...all.values()].filter(c => !isDead(c.id));
     if (cat === 'fav') arr = arr.filter(c => favs.has(c.id));
     else if (cat === 'live') arr = arr.filter(c => c.liveVideo || c.hls || c.every <= 5 || c.video).sort((a, b) => (b.hls || b.liveVideo ? 1 : 0) - (a.hls || a.liveVideo ? 1 : 0));
     else if (cat !== 'all') arr = arr.filter(c => c.cats?.includes(cat));
     if (q) { const k = q.toLowerCase(); arr = arr.filter(c => (c.title + ' ' + (c.city || '') + ' ' + (c.country || '')).toLowerCase().includes(k)); }
-    if (Number.isFinite(lat)) { for (const c of arr) c._d = dist(lat, lon, c.lat, c.lon); arr.sort((a, b) => (isVideo(a) ? a._d / 5 : a._d) - (isVideo(b) ? b._d / 5 : b._d)); }
-    else arr.sort((a, b) => isVideo(b) - isVideo(a));
+    if (Number.isFinite(lat)) { for (const c of arr) c._d = dist(lat, lon, c.lat, c.lon); arr.sort((a, b) => a._d / rank(a) - b._d / rank(b)); }
+    else arr.sort((a, b) => rank(b) - rank(a));
     return arr.slice(0, max);
   }
   // URL d'image toujours fraîche
@@ -136,5 +146,5 @@ export function makeCams(ctx) {
   function cadence(c) { return c.liveVideo || c.hls ? 'vidéo en direct' : c.video ? 'vidéo courte · ' + humanEvery(c.every) : 'image · ' + humanEvery(c.every); }
   function humanEvery(s) { return s < 60 ? 'toutes les ' + s + ' s' : s < 3600 ? 'toutes les ' + Math.round(s / 60) + ' min' : 'toutes les heures'; }
   const srcName = id => SOURCES.find(s => s.id === id)?.name || id;
-  return { isVideo, all, favs, counts, list, loadOpen, windyPopular, windyNear, imgUrl, refreshSg, markDead, markAlive, isDead, toggleFav, cadence, srcName, deadCount: () => Object.values(dead).filter(t => Date.now() - t < 6 * 3600e3).length };
+  return { isVideo, scenic, rank, all, favs, counts, list, loadOpen, windyPopular, windyNear, imgUrl, refreshSg, markDead, markAlive, isDead, toggleFav, cadence, srcName, deadCount: () => Object.values(dead).filter(t => Date.now() - t < 6 * 3600e3).length };
 }

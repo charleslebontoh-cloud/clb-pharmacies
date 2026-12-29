@@ -1,10 +1,10 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.0';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.0';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.0';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.1';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.1';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.1';
 
-const VERSION = '1.6.0';
+const VERSION = '1.6.1';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -971,7 +971,8 @@ function renderCamList(animate) {
     for (const c of pool) { const k = c.src === 'windy' ? (c.country || 'monde') : c.src; if (!byCity.has(k)) byCity.set(k, []); byCity.get(k).push(c); }
     const buckets = [...byCity.values()].map(b => b.sort(() => Math.random() - .5)); list = [];
     const vids = new Map(); for (const c of pool.filter(CM.isVideo)) { const k = c.src + ':' + (c.city || ''); if (!vids.has(k)) vids.set(k, c); }
-    list = [...vids.values()].sort(() => Math.random() - .5).slice(0, 24); const seen = new Set(list.map(c => c.id));
+    list = [...vids.values()].map(c => [c, CM.scenic(c) + Math.random()]).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 24); const seen = new Set(list.map(c => c.id));
+    for (const b of buckets) b.sort((x, y) => CM.scenic(y) - CM.scenic(x) || Math.random() - .5);
     for (let r = 0; list.length < 40 && r < 40; r++) for (const b of buckets) { if (b[r] && !seen.has(b[r].id)) list.push(b[r]); if (list.length >= 40) break; }
     list.forEach(c => c._d = dist(ref.lat, ref.lon, c.lat, c.lon)); mixed = true;
   }
@@ -2032,7 +2033,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[23456]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('🔴', 'ARGOS 1.6.0', 'Les vidéos en direct passent maintenant avant les photos, partout, avec de nouvelles caméras vidéo à Hawaï et dans le Tennessee. Le bouton Débriefing lit l\'actualité à voix haute.', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[23456]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('🔴', 'ARGOS 1.6.0', 'Les vidéos en direct passent avant les photos, et les plages, parcs, places et centres-villes avant les autoroutes. Nouvelles caméras vidéo à Hawaï et dans le Tennessee.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
