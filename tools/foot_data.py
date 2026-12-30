@@ -139,14 +139,35 @@ def sim(a, b):
     if not a or not b: return 0
     if a == b or a in b or b in a: return 1
     return difflib.SequenceMatcher(None, a, b).ratio()
+ELO_CACHE = "/tmp/clubelo_cache.json"  # hors du dépôt : garde l'état d'une boucle à l'autre pendant l'exécution
 def clubelo():
-    for u in ("http://api.clubelo.com/Fixtures", "https://api.clubelo.com/Fixtures"):
+    # ClubElo est souvent injoignable depuis GitHub : on réutilise la dernière réponse (6 h au plus)
+    # et, après un échec, on attend 1 h avant de réessayer, au lieu de perdre ~50 s toutes les 5 min.
+    try: c = json.load(open(ELO_CACHE))
+    except Exception: c = {}
+    now = time.time()
+    if c.get("rows") and now - c.get("ok", 0) < 1800: return c["rows"]
+    if now - c.get("fail", 0) < 3600:
+        if c.get("rows") and now - c.get("ok", 0) < 6 * 3600: return c["rows"]
+        out["errors"].append("clubelo: injoignable, nouvel essai dans %d min" % max(1, (3600 - (now - c["fail"])) // 60))
+        return []
+    err = ""
+    for u in ("https://api.clubelo.com/Fixtures", "http://api.clubelo.com/Fixtures"):
         try:
-            r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 CLB-World"}), timeout=25)
-            return list(csv.DictReader(io.StringIO(r.read().decode("utf-8", "ignore"))))
+            r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 CLB-World"}), timeout=15)
+            rows = list(csv.DictReader(io.StringIO(r.read().decode("utf-8", "ignore"))))
+            if rows:
+                try: json.dump({"ok": now, "rows": rows}, open(ELO_CACHE, "w"))
+                except Exception: pass
+                return rows
+            err = "réponse vide"
         except Exception as e:
-            out["errors"].append(f"clubelo: {e}")
-    return []
+            err = str(e)
+    out["errors"].append(f"clubelo: {err}")
+    c["fail"] = now
+    try: json.dump(c, open(ELO_CACHE, "w"))
+    except Exception: pass
+    return c["rows"] if c.get("rows") and now - c.get("ok", 0) < 6 * 3600 else []
 def elo_probs(row):
     g = lambda k: float(row.get(k) or 0)
     gd = {k: g(k) for k in row if k and k.startswith("GD")}
