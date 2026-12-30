@@ -92,6 +92,8 @@ def main():
     rank = {'Red': 0, 'Orange': 1, 'Green': 2}
     items.sort(key=lambda x: (rank.get(x['lvl'], 3), -(x['to'] or 0)))
     greens = [x for x in items if x['lvl'] == 'Green']
+    wf = [x for x in greens if x['type'] == 'WF'][:8]
+    greens = [x for x in greens if x['type'] != 'WF'] + wf
     items = [x for x in items if x['lvl'] != 'Green'] + greens[:40]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as fh:
