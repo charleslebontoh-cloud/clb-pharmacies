@@ -2,7 +2,7 @@ name: argos-cams
 # Liste des caméras publiques officielles d'Espagne et de France pour ARGOS (une fois par jour).
 on:
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 4,12,20 * * *"
   workflow_dispatch:
   push:
     branches: [main]
