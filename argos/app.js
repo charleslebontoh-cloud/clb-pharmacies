@@ -1,10 +1,10 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.3';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.3';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.3';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.4';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.4';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.4';
 
-const VERSION = '1.6.3';
+const VERSION = '1.6.4';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1054,7 +1054,7 @@ function cinema(on) {
   toast('🎬', 'Mode cinéma', 'Une nouvelle caméra toutes les 10 secondes. Touche 🎬 pour arrêter.', '', 3500);
   cineTimer = setInterval(() => { const m = $('#vMedia'); m.classList.add('fade'); setTimeout(() => { $('#vNext').click(); m.classList.remove('fade'); }, 500); }, 10000);
 }
-function closeView() { cinema(false); $('#viewer').classList.remove('rot', 'immersive'); const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document); $('#viewer').classList.remove('tv', 'immersive', 'bars'); $('#vCine').style.display = ''; $('#viewer').classList.remove('open'); const v0 = $('#vMedia video'); if (v0 && v0._hls) v0._hls.destroy(); $('#vMedia').innerHTML = ''; tvZap = null; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
+function closeView() { cinema(false); $('#viewer').classList.remove('rot', 'immersive', 'fill'); fsSize(); fsPage(false); const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document); $('#viewer').classList.remove('tv', 'immersive', 'bars'); $('#vCine').style.display = ''; $('#viewer').classList.remove('open'); const v0 = $('#vMedia video'); if (v0 && v0._hls) v0._hls.destroy(); $('#vMedia').innerHTML = ''; tvZap = null; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
 $('#vX').onclick = closeView;
 $('#vCine').onclick = () => cinema(!$('#vCine').classList.contains('on'));
 $('#vFav').onclick = () => { const c = viewList[viewIdx]; const on = CM.toggleFav(c); $('#vFav').textContent = on ? '★' : '☆'; $('#vFav').classList.toggle('on', on); toast(on ? '⭐' : '☆', on ? 'Ajoutée aux favoris' : 'Retirée des favoris', '', '', 2000); };
@@ -1170,30 +1170,34 @@ addEventListener('resize', () => setTimeout(placeWm, 150));
 // plein écran : vrai plein écran quand l'appareil le permet, sinon mode immersif (iPhone)
 const phonePortrait = () => matchMedia('(pointer:coarse)').matches && innerHeight > innerWidth;
 function fsUi() { const v = $('#viewer'); v.classList.toggle('hasvid', !!$('#vMedia video')); v.classList.toggle('single', !(tvZap ? tvArr.length > 1 : viewList.length > 1)); }
-function exitFull() { const v = $('#viewer'); const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} } v.classList.remove('immersive', 'rot', 'bars'); setTimeout(placeWm, 250); }
+function fsSize() { const v = $('#viewer'); if (!v.classList.contains('rot')) { v.style.removeProperty('--fsW'); v.style.removeProperty('--fsH'); return; } const coarse = matchMedia('(pointer:coarse)').matches; const sw = Math.max(screen.width, screen.height), sh = Math.min(screen.width, screen.height); const vvh = (window.visualViewport && visualViewport.height) || 0; const W = coarse ? Math.max(sw, innerHeight, vvh, document.documentElement.clientHeight) : innerHeight; const H = coarse ? Math.max(sh, innerWidth) : innerWidth; v.style.setProperty('--fsW', W + 'px'); v.style.setProperty('--fsH', H + 'px'); }
+let fsTheme = null; function fsPage(on) { document.documentElement.classList.toggle('fsOn', on); const m = $('#themeColor'); if (!m) return; if (on) { if (fsTheme == null) fsTheme = m.content; m.content = '#000000'; } else if (fsTheme != null) { m.content = fsTheme; fsTheme = null; } }
+function setRot(on) { $('#viewer').classList.toggle('rot', on); fsSize(); }
+function exitFull() { const v = $('#viewer'); const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl) { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} } v.classList.remove('immersive', 'rot', 'bars', 'fill'); fsSize(); fsPage(false); setTimeout(placeWm, 250); }
 function toggleFull() {
   const v = $('#viewer');
   if (v.classList.contains('immersive')) return exitFull();
-  fsUi(); v.classList.add('immersive'); v.classList.remove('bars');
+  fsUi(); v.classList.add('immersive'); v.classList.remove('bars'); v.classList.toggle('fill', LS.get('fsFill', true) !== false); fsPage(true);
   const req = v.requestFullscreen || v.webkitRequestFullscreen;
   let real = false;
-  if (req && !/iPhone|iPod/.test(navigator.userAgent)) { try { const r = req.call(v); real = true; if (r && r.then) r.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => { if (phonePortrait()) v.classList.add('rot'); }); } catch { real = false; } }
+  if (req && !/iPhone|iPod/.test(navigator.userAgent)) { try { const r = req.call(v); real = true; if (r && r.then) r.then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => { if (phonePortrait()) setRot(true); }); } catch { real = false; } }
   // iPhone : Safari ne met pas une page en plein écran, ARGOS occupe tout l'écran et tourne l'image en paysage
-  if (!real && phonePortrait()) v.classList.add('rot');
+  if (!real && phonePortrait()) setRot(true);
   setTimeout(placeWm, 300);
 }
 $('#vFsX').onclick = e => { e.stopPropagation(); exitFull(); };
-$('#vRot').onclick = e => { e.stopPropagation(); $('#viewer').classList.toggle('rot'); };
+$('#vRot').onclick = e => { e.stopPropagation(); setRot(!$('#viewer').classList.contains('rot')); };
+$('#vFit').onclick = e => { e.stopPropagation(); const on = !$('#viewer').classList.contains('fill'); $('#viewer').classList.toggle('fill', on); LS.set('fsFill', on); };
 $('#vNative').onclick = e => { e.stopPropagation(); const vd = $('#vMedia video'); if (!vd) return; try { if (vd.webkitEnterFullscreen) vd.webkitEnterFullscreen(); else if (vd.requestFullscreen) vd.requestFullscreen(); } catch {} };
 $('#vSPrev').onclick = e => { e.stopPropagation(); $('#vPrev').click(); };
 $('#vSNext').onclick = e => { e.stopPropagation(); $('#vNext').click(); };
 addEventListener('keydown', e => { if (!$('#viewer').classList.contains('open')) return; if (e.key === 'ArrowRight') $('#vNext').click(); else if (e.key === 'ArrowLeft') $('#vPrev').click(); else if (e.key === 'Escape') { if ($('#viewer').classList.contains('immersive')) exitFull(); else closeView(); } });
-addEventListener('resize', () => { const v = $('#viewer'); if (v.classList.contains('rot') && innerWidth > innerHeight) v.classList.remove('rot'); });
+{ const onSz = () => { const v = $('#viewer'); if (v.classList.contains('rot') && innerWidth > innerHeight && matchMedia('(pointer:coarse)').matches) v.classList.remove('rot'); fsSize(); }; addEventListener('resize', onSz); addEventListener('orientationchange', () => setTimeout(onSz, 300)); if (window.visualViewport) visualViewport.addEventListener('resize', onSz); }
 $('#vFull').onclick = toggleFull;
 $('#vMedia').addEventListener('click', e => { if (e.target.closest('a,button')) return; const v = $('#viewer'); if (v.classList.contains('immersive')) v.classList.toggle('bars'); });
 $('#vPlay').onclick = () => { const v = $('#vMedia video'); if (!v) return; v.paused ? v.play() : v.pause(); };
 $('#vMute').onclick = () => { const v = $('#vMedia video'); if (!v) return; v.muted = !v.muted; $('#vMute').textContent = v.muted ? '🔇' : '🔊'; };
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !$('#viewer').classList.contains('rot')) $('#viewer').classList.remove('immersive'); setTimeout(placeWm, 200); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !$('#viewer').classList.contains('rot')) { $('#viewer').classList.remove('immersive', 'fill'); fsPage(false); } setTimeout(placeWm, 200); });
 
 // =====================================================================
 // MENU « PLUS »
@@ -2044,7 +2048,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('⛶', 'ARGOS ' + VERSION, 'Le plein écran marche sur iPhone : l\'image passe en paysage, avec ‹ et › pour changer de caméra ou de chaîne sans en sortir.', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('⛶', 'ARGOS ' + VERSION, 'Le plein écran remplit tout l\'écran de l\'iPhone. Le bouton ⤢ passe de l\'image entière à l\'image qui remplit tout.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
