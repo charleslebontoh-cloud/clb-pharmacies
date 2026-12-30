@@ -1,10 +1,10 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.4';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.4';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.4';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.5';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.5';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.5';
 
-const VERSION = '1.6.4';
+const VERSION = '1.6.5';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1033,7 +1033,7 @@ let viewList = [], viewIdx = 0;
 function openCamView(id, list) {
   tvZap = null;
   viewList = list && list.length ? list : [id]; viewIdx = Math.max(0, viewList.indexOf(id));
-  $('#viewer').classList.add('open'); showView();
+  $('#viewer').classList.add('open'); wakeOn(); showView();
 }
 function showView() {
   const c = CM.all.get(viewList[viewIdx]); if (!c) return;
@@ -1048,13 +1048,19 @@ function showView() {
   S.selected = { kind: 'cam', id: c.id };
 }
 let cineTimer = 0;
+// Écran allumé pendant qu'on regarde (Screen Wake Lock, Safari iOS 16.4+)
+let wakeL = null, wakeWant = false;
+const watching = () => $('#viewer').classList.contains('open') || $('#wall').classList.contains('open');
+async function wakeOn() { wakeWant = true; if (wakeL || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return; try { wakeL = await navigator.wakeLock.request('screen'); wakeL.addEventListener('release', () => { wakeL = null; }); if (!wakeWant) wakeOff(); } catch { wakeL = null; } }
+function wakeOff() { if (watching()) return; wakeWant = false; const l = wakeL; wakeL = null; if (l) l.release().catch(() => {}); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && watching()) wakeOn(); });
 function cinema(on) {
   clearInterval(cineTimer); $('#vCine').classList.toggle('on', !!on);
   if (!on) return;
   toast('🎬', 'Mode cinéma', 'Une nouvelle caméra toutes les 10 secondes. Touche 🎬 pour arrêter.', '', 3500);
   cineTimer = setInterval(() => { const m = $('#vMedia'); m.classList.add('fade'); setTimeout(() => { $('#vNext').click(); m.classList.remove('fade'); }, 500); }, 10000);
 }
-function closeView() { cinema(false); $('#viewer').classList.remove('rot', 'immersive', 'fill'); fsSize(); fsPage(false); const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document); $('#viewer').classList.remove('tv', 'immersive', 'bars'); $('#vCine').style.display = ''; $('#viewer').classList.remove('open'); const v0 = $('#vMedia video'); if (v0 && v0._hls) v0._hls.destroy(); $('#vMedia').innerHTML = ''; tvZap = null; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
+function closeView() { cinema(false); $('#viewer').classList.remove('rot', 'immersive', 'fill'); fsSize(); fsPage(false); const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document); $('#viewer').classList.remove('tv', 'immersive', 'bars'); $('#vCine').style.display = ''; $('#viewer').classList.remove('open'); wakeOff(); const v0 = $('#vMedia video'); if (v0 && v0._hls) v0._hls.destroy(); $('#vMedia').innerHTML = ''; tvZap = null; $('#vFav').style.display = ''; $('#vMap').style.display = ''; }
 $('#vX').onclick = closeView;
 $('#vCine').onclick = () => cinema(!$('#vCine').classList.contains('on'));
 $('#vFav').onclick = () => { const c = viewList[viewIdx]; const on = CM.toggleFav(c); $('#vFav').textContent = on ? '★' : '☆'; $('#vFav').classList.toggle('on', on); toast(on ? '⭐' : '☆', on ? 'Ajoutée aux favoris' : 'Retirée des favoris', '', '', 2000); };
@@ -1071,10 +1077,10 @@ function openWall(ids, name) {
   $('#wallGrid').innerHTML = ids.map(id => { const c = CM.all.get(id); return `<button class="wt" data-w="${esc(id)}">${c.player ? `<iframe src="${esc(c.player)}" allow="autoplay" loading="lazy"></iframe>` : c.video ? `<video src="${esc(c.video)}" autoplay muted loop playsinline></video>` : `<img data-cid="${esc(id)}" src="${esc(CM.imgUrl(c))}" alt="">`}<span class="wl"><i></i>${esc(c.title)}</span></button>`; }).join('');
   wireMedia($('#wallGrid'));
   $('#wallName').textContent = (name ? name + ' · ' : '') + ids.length + ' caméras';
-  $('#wall').classList.add('open');
+  $('#wall').classList.add('open'); wakeOn();
   $$('[data-w]').forEach(b => b.onclick = () => openCamView(b.dataset.w, ids));
 }
-$('#wallX').onclick = () => { $('#wall').classList.remove('open'); $('#wallGrid').innerHTML = ''; };
+$('#wallX').onclick = () => { $('#wall').classList.remove('open'); $('#wallGrid').innerHTML = ''; wakeOff(); };
 setInterval(() => { if ($('#wall').classList.contains('open')) $('#wallClock').textContent = fmtT(Date.now()); }, 1000);
 
 function openCam(id) { openCamView(id, [id]); }
@@ -1141,7 +1147,7 @@ async function renderTv() {
 }
 function playTv(c) {
   if (!c) return;
-  $('#viewer').classList.add('open', 'tv'); viewList = []; tvZap = { i: Math.max(0, tvArr.indexOf(c)) }; $('#vPos').textContent = tvArr.length > 1 ? `${tvZap.i + 1} / ${tvArr.length} · glisse pour zapper` : ''; $('#vFav').style.display = 'none'; $('#vMap').style.display = 'none'; $('#vCine').style.display = 'none';
+  $('#viewer').classList.add('open', 'tv'); wakeOn(); viewList = []; tvZap = { i: Math.max(0, tvArr.indexOf(c)) }; $('#vPos').textContent = tvArr.length > 1 ? `${tvZap.i + 1} / ${tvArr.length} · glisse pour zapper` : ''; $('#vFav').style.display = 'none'; $('#vMap').style.display = 'none'; $('#vCine').style.display = 'none';
   $('#vTitle').innerHTML = `<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? ' · réservée à son pays par l\'éditeur' : ''}</small>`;
   $('#vSrc').innerHTML = 'Flux officiel gratuit · liste Free-TV';
   if (c.yt) {
@@ -2048,7 +2054,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('⛶', 'ARGOS ' + VERSION, 'Le plein écran remplit tout l\'écran de l\'iPhone. Le bouton ⤢ passe de l\'image entière à l\'image qui remplit tout.', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('⛶', 'ARGOS ' + VERSION, 'Le plein écran remplit tout l\'écran de l\'iPhone (⤢ pour voir l\'image entière), et l\'iPhone ne se verrouille plus pendant que tu regardes.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
