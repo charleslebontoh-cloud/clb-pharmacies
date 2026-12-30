@@ -1,10 +1,10 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.6.5';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.6.5';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.6.5';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.7.0';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.7.0';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.7.0';
 
-const VERSION = '1.6.5';
+const VERSION = '1.7.0';
 const C = window.Cesium;
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -18,7 +18,7 @@ const ABIDJAN = { lat: 5.3364, lon: -4.0267, h: 20, name: 'Abidjan', src: 'défa
 
 // ---------- état ----------
 const S = {
-  layers: Object.assign({ sat: true, iss: true, air: true, quake: true, events: true, launches: true, ships: false, cams: true, aurora: false, radar: false, news: true, firms: false, me: true }, LS.get('layers', {})),
+  layers: Object.assign({ sat: true, iss: true, air: true, quake: true, events: true, cata: true, launches: true, ships: false, cams: true, aurora: false, radar: false, news: true, firms: false, me: true }, LS.get('layers', {})),
   theme: LS.get('theme', 'light'),
   style: LS.get('style', LS.get('theme', 'light') === 'light' ? 'hd' : 'night'),
   sats: Object.assign({ stations: true, visual: true, gnss: true, weather: true, science: false, geo: false, recent: true, starlink: false, oneweb: false, active: false }, LS.get('satGroups', {})),
@@ -540,6 +540,72 @@ function drawEvents() {
 }
 
 // =====================================================================
+// CATASTROPHES EN COURS (GDACS : ONU et Commission européenne)
+// =====================================================================
+const GTYPE = { EQ: ['🌍', 'Séisme'], TC: ['🌀', 'Cyclone'], FL: ['🌊', 'Inondation'], VO: ['🌋', 'Éruption'], WF: ['🔥', 'Feu de forêt'], DR: ['🏜️', 'Sécheresse'], TS: ['🌊', 'Tsunami'] };
+const GLVL = { Red: ['#ff3b5c', 'Alerte rouge', 'impact humain grave probable, aide internationale souvent nécessaire'], Orange: ['#ff9f1c', 'Alerte orange', 'impact important possible'], Green: ['#2fbf71', 'Alerte verte', 'impact limité attendu'] };
+let catas = [], cataAt = 0; const cataBB = [];
+const regionFr = (() => { try { const d = new Intl.DisplayNames(['fr'], { type: 'region' }); return c => { try { return d.of(c); } catch { return c; } }; } catch { return c => c; } })();
+function cataPlace(x) { const names = (x.cc || []).map(regionFr).filter(Boolean); if (names.length > 3) return names.slice(0, 3).join(', ') + ` et ${names.length - 3} autres pays`; if (names.length) return names.join(', '); return x.country || 'En mer'; }
+function cataTitle(x) {
+  const [em, nm] = GTYPE[x.type] || ['⚠️', 'Catastrophe'];
+  let t = nm;
+  if (x.type === 'EQ' && x.mag) t += ' M ' + (+x.mag).toFixed(1);
+  else if (x.type === 'TC' && x.name) t += ' ' + x.name.replace(/-\d+$/, '');
+  else if (x.type === 'VO' && x.name) t = 'Éruption du ' + x.name;
+  return { em, t, place: cataPlace(x) };
+}
+function cataSev(x) {
+  if (x.type === 'EQ' && x.mag) { const dp = /Depth:\s*([\d.]+)/i.exec(x.sev || ''); return `Magnitude ${(+x.mag).toFixed(1)}` + (dp ? `, profondeur ${Math.round(+dp[1])} km` : ''); }
+  if (x.type === 'TC' && x.mag) return `Vents jusqu'à ${Math.round(x.mag)} km/h`;
+  if (x.type === 'DR' && x.mag) return `Sécheresse agricole sur ${Math.round(x.mag).toLocaleString('fr-FR')} km²`;
+  return '';
+}
+async function pollCata(force) {
+  if (!force && catas.length && Date.now() - cataAt < 15 * 60e3) return catas;
+  try {
+    const d = await getJSON(new URL('./data/gdacs.json?h=' + Math.floor(Date.now() / 600000), location.href).href, { key: 'gdacs', timeout: 15000 });
+    catas = (d.items || []).filter(x => isFinite(x.lat) && isFinite(x.lon)); cataAt = d.at || Date.now();
+    drawCata();
+    for (const x of catas) if (x.lvl === 'Red' && (x.cur || Date.now() - (x.to || 0) < 48 * 3600e3)) { const c = cataTitle(x); alertOnce('gd:' + x.id, c.em, `${GLVL.Red[1]} : ${c.t}`, c.place + ' · GDACS', () => select({ kind: 'cata', id: x.id }, true), true); }
+  } catch {}
+  updateHud(); return catas;
+}
+function drawCata() {
+  cataBB.forEach(b => miscBB.remove(b)); cataBB.length = 0;
+  if (!S.layers.cata) return;
+  for (const x of catas) {
+    const [em] = GTYPE[x.type] || ['⚠️']; const col = (GLVL[x.lvl] || GLVL.Green)[0];
+    cataBB.push(miscBB.add({ image: emojiIcon(em, x.lvl === 'Red' ? 46 : x.lvl === 'Orange' ? 40 : 32, col), position: C.Cartesian3.fromDegrees(x.lon, x.lat, 0), id: { kind: 'cata', id: x.id }, scaleByDistance: new C.NearFarScalar(3e5, 1.15, 2e7, .6), heightReference: C.HeightReference.NONE }));
+  }
+}
+function cataRow(x) {
+  const c = cataTitle(x); const col = (GLVL[x.lvl] || GLVL.Green)[0];
+  return `<button class="row" data-cata="${esc(x.id)}"><span class="ic" style="box-shadow:inset 0 0 0 2px ${col};border-radius:12px">${c.em}</span><div class="tx"><b>${esc(c.t)}</b><small>${esc(c.place)} · ${x.cur ? 'en cours' : ago(x.to || x.from)}</small></div><span class="rt" style="color:${col};font-weight:700">${x.lvl === 'Red' ? 'Rouge' : x.lvl === 'Orange' ? 'Orange' : 'Vert'}</span></button>`;
+}
+function wireCataRows(root = document) { root.querySelectorAll('[data-cata]').forEach(b => b.onclick = () => select({ kind: 'cata', id: b.dataset.cata }, true)); }
+function cataSheet(x, fly) {
+  if (fly) flyTo(x.lat, x.lon, x.type === 'DR' ? 6e6 : 1.6e6);
+  const c = cataTitle(x); const L = GLVL[x.lvl] || GLVL.Green; const sev = cataSev(x);
+  const when = x.from && x.to && x.to - x.from > 3600e3 ? `du ${fmtDT(x.from)} au ${fmtDT(x.to)}` : fmtDT(x.from || x.to);
+  return openSheet(`${c.em} ${c.t}`, c.place, `<div class="row" style="border:1px solid ${L[0]};border-radius:14px;margin-bottom:10px"><span class="ic" style="color:${L[0]}">●</span><div class="tx"><b style="color:${L[0]}">${L[1]}</b><small style="white-space:normal">${L[2]}</small></div></div>
+  <div class="grid2">${stat(x.cur ? 'En cours' : 'Dernière mise à jour', when)}${sev ? stat('Gravité', sev) : stat('Position', x.lat.toFixed(2) + ', ' + x.lon.toFixed(2))}</div>
+  <div class="acts">${camBtn(x.lat, x.lon, c.place)}${x.url && /^https:\/\/www\.gdacs\.org\//.test(x.url) ? `<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">Rapport GDACS ↗</a>` : ''}${liveSearchBtn(c.place.split(',')[0])}</div>
+  <p class="note">Source : GDACS, le système mondial d'alerte des Nations unies et de la Commission européenne. Le niveau d'alerte estime l'impact sur la population, pas seulement la force du phénomène.</p>`);
+}
+function openCata() {
+  const list = catas.slice().sort((a, b) => ({ Red: 0, Orange: 1, Green: 2 }[a.lvl] - { Red: 0, Orange: 1, Green: 2 }[b.lvl]) || (b.to || 0) - (a.to || 0));
+  const by = t => list.filter(x => x.type === t);
+  const groups = [['EQ', 'Séismes'], ['TC', 'Cyclones'], ['FL', 'Inondations'], ['VO', 'Éruptions'], ['WF', 'Feux de forêt'], ['DR', 'Sécheresses']].map(([t, n]) => { const xs = by(t); return xs.length ? `<div class="sec">${GTYPE[t][0]} ${n} · ${xs.length}</div><div class="list">${xs.map(cataRow).join('')}</div>` : ''; }).join('');
+  const red = list.filter(x => x.lvl === 'Red').length, orange = list.filter(x => x.lvl === 'Orange').length;
+  openSheet('🆘 Catastrophes en cours', list.length ? `${red ? red + ' alerte' + (red > 1 ? 's' : '') + ' rouge' + (red > 1 ? 's' : '') + ' · ' : ''}${orange} orange · mis à jour ${ago(cataAt)}` : 'Chargement…',
+    (list.length ? groups : '<p class="note">Aucune alerte reçue pour l\'instant. GDACS répond peut-être lentement : réessaie dans quelques minutes.</p>') +
+    `<p class="note" style="margin-top:12px">Alertes du GDACS (Nations unies et Commission européenne) des 10 derniers jours, et sécheresses ou inondations encore actives. Touche une alerte pour la voir sur le globe et chercher des caméras proches.</p>`);
+  wireCataRows($('#sheetBody'));
+  if (!catas.length) pollCata(true).then(() => { if ($('#sheet').classList.contains('open') && catas.length) openCata(); });
+}
+
+// =====================================================================
 // LANCEMENTS SPATIAUX (Launch Library 2 · 15 requêtes/h sans clé → cache 1 h)
 // =====================================================================
 let launches = []; const lchBB = [];
@@ -783,6 +849,7 @@ async function select(sel, fly) {
   if (sel.kind === 'air') return selectAir(sel.hex, fly);
   if (sel.kind === 'sat') return selectSat(sel.i, fly);
   if (sel.kind === 'quake') { const q = quakes.find(x => x.id === sel.id); if (!q) return; if (fly) flyTo(q.lat, q.lon, 1.5e6); return openSheet(`Séisme M ${q.mag.toFixed(1)}`, q.place, `<div class="grid2">${stat('Heure', fmtDT(q.t))}${stat('Il y a', ago(q.t).replace('il y a ', ''))}${stat('Profondeur', Math.round(q.depth) + ' km')}${stat('Alerte tsunami', q.tsunami ? '<span class="red">oui</span>' : 'non')}</div><div class="acts"><a class="btn" href="${esc(q.url)}" target="_blank" rel="noopener">Fiche USGS ↗</a>${camBtn(q.lat, q.lon, q.place)}</div><p class="note">Source : USGS (Institut d'études géologiques des États-Unis).</p>`); }
+  if (sel.kind === 'cata') { const x = catas.find(y => y.id === sel.id); if (!x) return; return cataSheet(x, fly); }
   if (sel.kind === 'event') { const e = events.find(x => x.id === sel.id); if (!e) return; if (fly) flyTo(e.lat, e.lon, 1.5e6); const [em, nm] = CAT[e.cat] || ['⚠️', 'Événement']; return openSheet(`${em} ${e.title}`, nm + ' · ' + ago(e.t), `<div class="grid2">${stat('Dernière position', fmtDT(e.t))}${e.mag ? stat('Intensité', e.mag + ' ' + (e.magU || '')) : stat('Position', e.lat.toFixed(2) + ', ' + e.lon.toFixed(2))}</div><div class="acts">${e.src ? `<a class="btn" href="${esc(e.src)}" target="_blank" rel="noopener">Source ↗</a>` : ''}${camBtn(e.lat, e.lon, e.title)}</div><p class="note">Source : NASA EONET (événements naturels en cours).</p>`); }
   if (sel.kind === 'launch') { const l = launches.find(x => x.id === sel.id); if (!l) return; if (fly) flyTo(l.lat, l.lon, 8e5); return openSheet('🚀 ' + l.name, `${l.lsp} · ${l.loc}`, launchHtml(l), () => { const el = $('#lcd'); if (el) el.textContent = until(l.net); }); }
   if (sel.kind === 'ship') { const s = ships.get(sel.mmsi); if (!s) return; return openSheet('🚢 ' + (s.name || 'MMSI ' + s.mmsi), SHIPTYPE(s.type) + (s.dest ? ' · vers ' + s.dest : ''), `<div class="grid2">${stat('Vitesse', (s.sog ?? 0).toFixed(1) + ' nœuds')}${stat('Cap', Math.round(s.cog || 0) + '° ' + card8(s.cog || 0))}${stat('Indicatif', esc(s.cs || '—'))}${stat('IMO', esc(s.imo || '—'))}${stat('MMSI', s.mmsi)}${stat('Relevé', ago(s.t))}</div><p class="note">Source : Digitraffic (Agence finlandaise des infrastructures de transport), données AIS ouvertes CC BY 4.0.</p>`); }
@@ -1673,8 +1740,11 @@ function renderNews() {
   const gs = news;
   const tabs = `<div class="hint" style="margin-top:0">${NEWSQ.map(q => `<button data-nf="${q.id}">${q.id === 'crise' ? '📰' : q.id === 'cata' ? '⚠️' : '⚽'} ${q.label}</button>`).join('')}<button data-nf="all">Tout</button></div>`;
   const quakeRows = quakes.filter(q => q.mag >= 5 && Date.now() - q.t < 48 * 3600e3).slice(0, 5).map(q => `<button class="row" data-q="${q.id}"><span class="ic">🌍</span><div class="tx"><b>Séisme M ${q.mag.toFixed(1)}</b><small>${esc(q.place)} · ${ago(q.t)}</small></div></button>`).join('');
-  openSheet('À la une', 'Actualité mondiale localisée sur le globe', tabs + `<div id="nlist"></div>` + (quakeRows ? `<div class="sec">Séismes forts (48 h)</div><div class="list">${quakeRows}</div>` : '') + `<p class="note" style="margin-top:12px">Titres des médias du monde recensés par le projet GDELT (12 dernières heures, en français et en anglais), placés sur le pays ou la ville cités. Mis à jour toutes les 15 minutes. ${news.length ? '' : 'Chargement…'}</p>`);
+  const cataTop = catas.filter(x => x.lvl !== 'Green' || x.cur).slice(0, 4);
+  const cataHtml = `<div class="sec">🆘 Catastrophes en cours${catas.length ? ' · ' + catas.length : ''}</div>${cataTop.length ? `<div class="list">${cataTop.map(cataRow).join('')}</div>` : ''}<div class="acts" style="margin-top:8px"><button class="btn pri" id="cataAll">Voir toutes les alertes</button></div>`;
+  openSheet('À la une', 'Actualité mondiale localisée sur le globe', cataHtml + tabs + `<div id="nlist"></div>` + (quakeRows ? `<div class="sec">Séismes forts (48 h)</div><div class="list">${quakeRows}</div>` : '') + `<p class="note" style="margin-top:12px">Titres des médias du monde recensés par le projet GDELT (12 dernières heures, en français et en anglais), placés sur le pays ou la ville cités. Mis à jour toutes les 15 minutes. ${news.length ? '' : 'Chargement…'}</p>`);
   const draw = f => { $('#nlist').innerHTML = '<div class="list">' + gs.filter(g => f === 'all' || g.kind === f).map(g => `<button class="row" data-ng="${news.indexOf(g)}"><span class="ic">${g.kind === 'sport' ? '⚽' : g.kind === 'cata' ? '⚠️' : '📰'}</span><div class="tx"><b>${esc(g.place.fr)}</b><small>${esc(g.items[0].title)}</small></div><span class="rt">${g.items.length}<br><span class="muted">${ago(g.t).replace('il y a ', '')}</span></span></button>`).join('') + '</div>'; $$('[data-ng]').forEach(b => b.onclick = () => openNewsPlace(news[+b.dataset.ng])); };
+  wireCataRows($('#sheetBody')); const ca = $('#cataAll'); if (ca) ca.onclick = openCata; if (!catas.length) pollCata(true).then(() => { if (S.tab === 'news' && catas.length) renderNews(); });
   draw('all'); $$('[data-nf]').forEach(b => b.onclick = () => draw(b.dataset.nf)); $$('[data-q]').forEach(b => b.onclick = () => select({ kind: 'quake', id: b.dataset.q }, true));
   pollNews();
 }
@@ -1685,7 +1755,7 @@ function openNewsPlace(g) {
 
 // ---------- RÉGLAGES ----------
 function renderSettings() {
-  const st = Object.entries({ celestrak: 'Satellites · CelesTrak', adsb: 'Avions · ADS-B ouvert', opensky: 'Avions monde · OpenSky', usgs: 'Séismes · USGS', eonet: 'Événements · NASA EONET', ll2: 'Lancements · Launch Library 2', swpc: 'Espace · NOAA SWPC', aurora: 'Aurores · NOAA', radar: 'Radar · RainViewer', ais: 'Navires · Digitraffic', windy: 'Caméras · Windy', firms: 'Feux · NASA FIRMS', gdelt: 'Actualité · GDELT', style: 'Fond de carte', eumetsat: 'Nuages · EUMETSAT' })
+  const st = Object.entries({ celestrak: 'Satellites · CelesTrak', adsb: 'Avions · ADS-B ouvert', opensky: 'Avions monde · OpenSky', usgs: 'Séismes · USGS', eonet: 'Événements · NASA EONET', gdacs: 'Catastrophes · GDACS (ONU, UE)', ll2: 'Lancements · Launch Library 2', swpc: 'Espace · NOAA SWPC', aurora: 'Aurores · NOAA', radar: 'Radar · RainViewer', ais: 'Navires · Digitraffic', windy: 'Caméras · Windy', firms: 'Feux · NASA FIRMS', gdelt: 'Actualité · GDELT', style: 'Fond de carte', eumetsat: 'Nuages · EUMETSAT' })
     .map(([k, n]) => { const s = status[k]; return `<div class="row"><span class="ic">${!s ? '⚪' : s.v === 'ok' ? '🟢' : s.v === 'err' ? '🔴' : '🟡'}</span><div class="tx"><b>${n}</b><small>${s ? (s.v === 'ok' ? 'répond' : s.v === 'err' ? 'indisponible' : 'chargement') + (s.msg ? ' · ' + esc(s.msg) : '') + ' · ' + ago(s.at) : 'pas encore utilisée'}</small></div></div>`; }).join('');
   openSheet('Réglages', 'ARGOS ' + VERSION, `
   <div class="sec">Ma position</div>
@@ -1912,6 +1982,7 @@ const LAYERS = [
   { id: 'iss', e: '👨‍🚀', n: 'ISS et Tiangong', st: 'celestrak', on: () => tickSats(true), off: () => { ['iss', 'css', 'lblIss', 'lblCss'].forEach(k => issBB[k] && (issBB[k].show = false)); } },
   { id: 'quake', e: '🌍', n: 'Séismes', st: 'usgs', on: () => { pollQuakes(); }, off: () => quakePts.removeAll() },
   { id: 'events', e: '🔥', n: 'Feux, volcans, tempêtes', st: 'eonet', on: () => { events.length ? drawEvents() : pollEvents(); }, off: () => drawEvents() },
+  { id: 'cata', e: '🆘', n: 'Catastrophes en cours', st: 'gdacs', on: () => { catas.length ? drawCata() : pollCata(true); }, off: () => drawCata() },
   { id: 'news', e: '📰', n: 'Actualité', st: 'gdelt', on: () => { news.length ? drawNews() : pollNews(true); }, off: () => drawNews() },
   { id: 'launches', e: '🚀', n: 'Lancements', st: 'll2', on: () => pollLaunches(), off: () => drawLaunches() },
   { id: 'ships', e: '🚢', n: 'Navires (Baltique)', st: 'ais', on: () => { pollShips(); flyTo(60.0, 22.5, 9e5); }, off: () => clearShips() },
@@ -1923,7 +1994,7 @@ const LAYERS = [
 ];
 function renderChips() {
   const el = $('#lchips'); if (!el) return;
-  el.innerHTML = LAYERS.map(l => { const s = status[l.st]; const sub = l.id === 'air' ? air.size.toLocaleString('fr-FR') : l.id === 'sat' ? sat.rows.length.toLocaleString('fr-FR') : l.id === 'quake' ? quakes.length : l.id === 'events' ? events.length : l.id === 'ships' ? ships.size : l.id === 'cams' ? cams.size : l.id === 'news' ? news.length : l.id === 'launches' ? launches.length : ''; return `<button class="lchip ${S.layers[l.id] ? 'on' : ''}" data-l="${l.id}"><span class="e">${l.e}</span><span>${l.n}<small>${sub}</small></span><i class="dot ${s ? s.v : ''}"></i></button>`; }).join('');
+  el.innerHTML = LAYERS.map(l => { const s = status[l.st]; const sub = l.id === 'air' ? air.size.toLocaleString('fr-FR') : l.id === 'sat' ? sat.rows.length.toLocaleString('fr-FR') : l.id === 'quake' ? quakes.length : l.id === 'events' ? events.length : l.id === 'cata' ? catas.length : l.id === 'ships' ? ships.size : l.id === 'cams' ? cams.size : l.id === 'news' ? news.length : l.id === 'launches' ? launches.length : ''; return `<button class="lchip ${S.layers[l.id] ? 'on' : ''}" data-l="${l.id}"><span class="e">${l.e}</span><span>${l.n}<small>${sub}</small></span><i class="dot ${s ? s.v : ''}"></i></button>`; }).join('');
   $$('[data-l]').forEach(b => b.onclick = () => { const l = LAYERS.find(x => x.id === b.dataset.l); S.layers[l.id] = !S.layers[l.id]; save(); (S.layers[l.id] ? l.on : l.off)(); renderChips(); updateHud(); });
 }
 function renderStyles() { $('#styles').innerHTML = Object.entries(STYLES).map(([k, s]) => `<button class="${S.style === k ? 'on' : ''}" data-st="${k}">${s.name}</button>`).join(''); $$('[data-st]').forEach(b => b.onclick = () => setStyle(b.dataset.st)); }
@@ -1936,6 +2007,7 @@ function updateHud() {
   if (S.layers.sat) h.push(`🛰️ <b>${sat.rows.length.toLocaleString('fr-FR')}</b> satellites`);
   if (S.layers.ships && ships.size) h.push(`🚢 <b>${ships.size.toLocaleString('fr-FR')}</b> navires`);
   if (S.layers.quake) h.push(`🌍 <b>${quakes.filter(q => Date.now() - q.t < 86400e3).length}</b> séismes 24 h`);
+  if (S.layers.cata && catas.length) { const r = catas.filter(x => x.lvl === 'Red').length; h.push(`🆘 <b>${catas.length}</b> alertes${r ? ` dont <b>${r}</b> rouge${r > 1 ? 's' : ''}` : ''}`); }
   if (kp) h.push(`🌌 Kp <b>${kp.v.toFixed(1)}</b>`);
   h.push(`🖼️ ${st.name} · ${st.date}`);
   $('#hud').innerHTML = h.map(x => `<div>${x}</div>`).join('');
@@ -1987,6 +2059,7 @@ setInterval(pollAir, 6000);
 setInterval(pollSquawk, 120000);
 setInterval(pollQuakes, 300000);
 setInterval(pollEvents, 1800000);
+setInterval(() => pollCata(true), 20 * 60e3);
 setInterval(pollLaunches, 600000);
 setInterval(pollSpace, 600000);
 setInterval(pollShips, 60000);
@@ -2043,7 +2116,7 @@ async function boot() {
   const steps = [
     ['Caméras publiques…', () => CM.loadOpen().then(() => { drawCams(); setTab('cams'); splashOff(); })],
     ['Satellites…', () => loadSats().then(() => LS.set('satAt', Date.now()))],
-    ['Séismes…', pollQuakes], ['Événements naturels…', pollEvents], ['Lancements…', pollLaunches], ['Météo de l\'espace…', pollSpace]
+    ['Séismes…', pollQuakes], ['Événements naturels…', pollEvents], ['Catastrophes en cours…', () => pollCata(true)], ['Lancements…', pollLaunches], ['Météo de l\'espace…', pollSpace]
   ];
   const splashOff = () => { if (forgeDone) $('#splash').classList.add('hide'); else forgeSkip = true; };
   $('#skip').onclick = () => { forgeSkip = true; forgeDone = true; $('#splash').classList.add('hide'); };
@@ -2054,7 +2127,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('⛶', 'ARGOS ' + VERSION, 'Le plein écran remplit tout l\'écran de l\'iPhone (⤢ pour voir l\'image entière), et l\'iPhone ne se verrouille plus pendant que tu regardes.', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('🆘', 'ARGOS ' + VERSION, 'Nouveau : Catastrophes en cours. Séismes forts, cyclones, inondations et éruptions du moment sur le globe et dans À la une, d\'après les alertes de l\'ONU et de l\'UE (GDACS).', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -66,11 +66,14 @@ def main():
         sev = (p.get('severitydata') or {})
         # Les alertes vertes sont nombreuses : on ne garde que celles qui comptent vraiment.
         if lvl == 'Green':
-            if typ == 'EQ' and (sev.get('severity') or 0) < 6:
+            mag = sev.get('severity') or 0
+            if typ == 'EQ' and mag < 5.5:
                 continue
-            if typ in ('FL', 'DR', 'WF'):
+            if typ == 'DR':
                 continue
-            if typ == 'TC' and not cur:
+            if typ in ('FL', 'TC') and not cur:
+                continue
+            if typ == 'WF' and (not cur or mag < 10000):
                 continue
         items.append({
             'id': f"{typ}{p.get('eventid')}",
@@ -88,6 +91,8 @@ def main():
         })
     rank = {'Red': 0, 'Orange': 1, 'Green': 2}
     items.sort(key=lambda x: (rank.get(x['lvl'], 3), -(x['to'] or 0)))
+    greens = [x for x in items if x['lvl'] == 'Green']
+    items = [x for x in items if x['lvl'] != 'Green'] + greens[:40]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as fh:
         json.dump({'at': int(time.time() * 1000), 'src': 'GDACS (ONU et Commission européenne)', 'items': items}, fh, ensure_ascii=False, separators=(',', ':'))
