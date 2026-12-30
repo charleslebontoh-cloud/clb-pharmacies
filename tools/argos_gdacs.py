@@ -33,14 +33,23 @@ def ts(s):
 
 def main():
     now = datetime.now(timezone.utc)
-    frm = (now - timedelta(days=45)).strftime('%Y-%m-%d')
     to = (now + timedelta(days=1)).strftime('%Y-%m-%d')
-    url = f'{API}?eventlist=EQ;TC;FL;VO;WF;DR&alertlevel=Green;Orange;Red&fromdate={frm}&todate={to}'
-    try:
-        d = get(url)
-    except Exception as e:  # GDACS indisponible : on garde le fichier précédent
-        print('GDACS indisponible :', e, file=sys.stderr)
+    # Deux requêtes : les alertes orange et rouges sur 45 jours (sécheresses et inondations durent),
+    # les vertes sur 10 jours seulement, sinon elles remplissent la page de résultats.
+    feats, ok = {}, False
+    for lv, days in (('Orange;Red', 45), ('Green', KEEP_DAYS)):
+        frm = (now - timedelta(days=days)).strftime('%Y-%m-%d')
+        url = f'{API}?eventlist=EQ;TC;FL;VO;WF;DR&alertlevel={lv}&fromdate={frm}&todate={to}&pagesize=100'
+        try:
+            for f in get(url).get('features') or []:
+                p = f.get('properties') or {}
+                feats.setdefault(f"{p.get('eventtype')}{p.get('eventid')}", f)
+            ok = True
+        except Exception as e:
+            print('GDACS indisponible pour', lv, ':', e, file=sys.stderr)
+    if not ok:  # GDACS indisponible : on garde le fichier précédent
         return 0
+    d = {'features': list(feats.values())}
     limit = (now - timedelta(days=KEEP_DAYS)).timestamp() * 1000
     items = []
     for f in d.get('features') or []:
