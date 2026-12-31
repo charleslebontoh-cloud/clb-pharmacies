@@ -197,7 +197,16 @@ const DICO=[
 ["flagrant","adj.","Si visible qu'on ne peut pas le contester.","L'écart entre le chiffre d'affaires déclaré et les relevés bancaires est flagrant.","manifeste, criant, patent","courant","Général"],
 ["probité","n. f.","Grande honnêteté, respect rigoureux de ses devoirs et de la parole donnée.","Sa probité est reconnue de tous les clients de l'agence.","intégrité, droiture, honnêteté","soutenu","Caractère"],
 ["insidieux","adj.","Qui agit de façon cachée et progressive, sans qu'on s'en aperçoive à temps.","La hausse insidieuse des charges a fini par grignoter toute la marge.","sournois, larvé, perfide","soutenu","Caractère"],
-["émulation","n. f.","Envie de faire aussi bien ou mieux que les autres, qui pousse chacun à progresser.","Le challenge commercial a créé une saine émulation entre les agences.","compétition, stimulation, rivalité","courant","Communication"]
+["émulation","n. f.","Envie de faire aussi bien ou mieux que les autres, qui pousse chacun à progresser.","Le challenge commercial a créé une saine émulation entre les agences.","compétition, stimulation, rivalité","courant","Communication"],
+/* Ajout du 31 déc. 2026 */
+["résilience","n. f.","Capacité à encaisser un choc, à s'adapter et à retrouver son équilibre après une difficulté.","La résilience de cette PME pendant la crise a rassuré la banque.","résistance, ressort","courant","Général"],
+["prépondérant","adj.","Qui pèse le plus lourd, qui l'emporte sur le reste en importance ou en influence.","En cas d'égalité, la voix du président de séance est prépondérante.","dominant, décisif","soutenu","Général"],
+["perspicace","adj.","Qui voit vite et juste ce qui échappe aux autres, qui devine ce qui est caché.","Une analyste perspicace a repéré l'anomalie dans les comptes.","clairvoyant, sagace","soutenu","Caractère"],
+["incurie","n. f.","Grave manque de soin ou de sérieux dans la gestion de ce dont on a la charge.","La faillite s'explique surtout par l'incurie de l'ancienne direction.","négligence, laisser-aller","soutenu","Caractère"],
+["assiduité","n. f.","Présence régulière et application constante dans ce que l'on fait.","Son assiduité aux formations a été saluée lors de l'évaluation annuelle.","régularité, constance","courant","Caractère"],
+["solidairement","adv.","Se dit de débiteurs engagés de telle sorte que chacun peut être obligé de payer la totalité de la dette.","Les deux associés sont tenus solidairement du remboursement du prêt.","conjointement et pour le tout","juridique","Juridique"],
+["usure","n. f.","Au sens financier : fait de prêter à un taux d'intérêt supérieur au maximum fixé par la loi (le taux d'usure).","Un taux au-delà du seuil légal tombe sous le coup de l'usure.","taux abusif","juridique","Finance"],
+["pouvoir d'achat","loc. n. m.","Quantité de biens et de services qu'un revenu permet d'acheter ; il recule quand les prix montent plus vite que les revenus.","L'inflation a rogné le pouvoir d'achat des ménages.","capacité d'achat","courant","Économie"]
 ];
 
 /* Orthographe : [bonne graphie, [variantes fautives], astuce, [graphies aussi admises (facultatif)]] */

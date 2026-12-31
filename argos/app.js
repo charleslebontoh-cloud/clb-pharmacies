@@ -1,11 +1,13 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.7.0';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.7.0';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.7.0';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.7.1';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.7.1';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.7.1';
 
-const VERSION = '1.7.0';
-const C = window.Cesium;
+const VERSION = '1.7.1';
+// Si CesiumJS n'a pas pu se charger (réseau lent, CDN injoignable), l'appli démarre quand même sans globe.
+const HAVE_CESIUM = !!window.Cesium;
+const C = window.Cesium || stub();
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,7 +109,7 @@ C.Ion.defaultAccessToken = '';
 // Si l'appareil n'a pas de WebGL, le globe est remplacé par un objet neutre : caméras et télé marchent quand même.
 const NOGL = (() => { try { const c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')); } catch { return true; } })();
 function stub() { const f = function () { return P; }; const P = new Proxy(f, { get: (t, k) => k === Symbol.toPrimitive ? () => NaN : k === 'then' ? undefined : k === 'length' ? 0 : P, set: () => true, apply: () => P, construct: () => P }); return P; }
-let viewer = null, globeOk = !NOGL;
+let viewer = null, globeOk = HAVE_CESIUM && !NOGL;
 if (globeOk) { try { viewer = new C.Viewer('globe', {
   baseLayer: false, animation: false, timeline: false, geocoder: false, homeButton: false, sceneModePicker: false,
   baseLayerPicker: false, navigationHelpButton: false, fullscreenButton: false, infoBox: false, selectionIndicator: false,
@@ -139,8 +141,8 @@ applyPerf();
 camera.setView({ destination: C.Cartesian3.fromDegrees(S.loc.lon - 8, S.loc.lat - 6, 16_000_000) });
 
 // horloge (machine à remonter le temps)
-const clock = globeOk ? viewer.clock : new C.Clock({ shouldAnimate: true }); if (!globeOk) setInterval(() => clock.tick(), 250); clock.clockStep = C.ClockStep.SYSTEM_CLOCK_MULTIPLIER; clock.multiplier = 1; clock.shouldAnimate = true;
-const T = () => C.JulianDate.toDate(clock.currentTime).getTime();
+const clock = globeOk ? viewer.clock : HAVE_CESIUM ? new C.Clock({ shouldAnimate: true }) : new Proxy({ multiplier: 1, shouldAnimate: true }, { get: (t, k) => k in t ? t[k] : C[k], set: (t, k, v) => { t[k] = v; return true; } }); if (!globeOk) setInterval(() => clock.tick(), 250); clock.clockStep = C.ClockStep.SYSTEM_CLOCK_MULTIPLIER; clock.multiplier = 1; clock.shouldAnimate = true;
+const T = HAVE_CESIUM ? () => C.JulianDate.toDate(clock.currentTime).getTime() : () => Date.now();
 const isLive = () => Math.abs(T() - Date.now()) < 8000 && clock.multiplier === 1 && clock.shouldAnimate;
 
 // ---------- fonds de carte ----------
@@ -2110,7 +2112,7 @@ function clank() {
 forge();
 
 async function boot() {
-  if (!globeOk) setTimeout(() => toast('🌐', 'Globe 3D indisponible sur cet appareil', 'Le navigateur ne donne pas accès à la 3D (WebGL). Caméras, télé et actualité marchent normalement.', '', 9000), 3000);
+  if (!globeOk) setTimeout(() => toast('🌐', 'Globe 3D indisponible sur cet appareil', (HAVE_CESIUM ? 'Le navigateur ne donne pas accès à la 3D (WebGL).' : 'Le module 3D n\'a pas pu se charger (réseau). Rouvre l\'appli plus tard pour le retrouver.') + ' Caméras, télé et actualité marchent normalement.', '', 9000), 3000);
   setStyle(S.style); renderChips(); drawMe(); updateHud(); refreshTimeUi(); updateAlertBadge(true);
   if (alertsLog.length) unread = 0;
   const steps = [

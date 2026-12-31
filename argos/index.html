@@ -39,6 +39,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dbf.on{background:linear-gradient(135deg,#E0263F,#B3142B);box-shadow:0 6px 18px rgba(224,38,63,.35)}
 .dbf.on span{animation:blink 1.2s infinite}
 @media (max-width:420px){.dbf b{font-size:13px}.dbf{padding:0 11px}}
+/* iPhone (≤ 520 px) : la barre du haut tient sur une ligne, boutons recherche et couches toujours visibles */
+@media (max-width:520px){#top{gap:5px;left:8px;right:8px}#top .sp{display:none}#debBtn{margin-left:auto}.dbf b{display:none}.dbf{padding:0 12px;flex:none}#top .ib{flex:none}#top .pill{letter-spacing:.06em;padding:4px 7px;font-size:10.5px;white-space:nowrap;flex:none}#brand{padding:6px 10px 6px 7px}}
+@media (max-width:420px){#top .pill{font-size:0;gap:0;padding:6px}#top .pill.past:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber)}#brand b{letter-spacing:.16em}}
 .debctl{display:flex;gap:8px;flex-wrap:wrap}.debctl .btn{flex:1;min-width:110px}
 .debrate{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}.debrate input{flex:1}
 .dtx{margin:4px 0 6px;line-height:1.45;font-size:14.5px}
@@ -332,7 +335,7 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
  <div id="forge" aria-label="ARGOS"></div>
  <div class="ld" id="ld">Assemblage…</div>
  <button id="skip">Passer</button>
- <small>version 1.7.0 · 30 déc. 2026 · données publiques uniquement</small>
+ <small>version 1.7.1 · 31 déc. 2026 · données publiques uniquement</small>
 </div>
 
 <div id="top">
@@ -404,6 +407,6 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
-<script type="module" src="app.js?v=1.7.0"></script>
+<script type="module" src="app.js?v=1.7.1"></script>
 </body>
 </html>
