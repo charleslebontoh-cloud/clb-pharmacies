@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T12:17:51Z",
+ "at": "2027-01-01T01:23:57Z",
  "sources": {
   "dgt": {
    "urls": 1983,
@@ -73,7 +73,7 @@
    "count": 1983
   },
   "mad": {
-   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=53608  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
+   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=70571  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
    "name": "",
    "sample": [
     {
@@ -88,7 +88,7 @@
       "traffic",
       "city"
      ],
-     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=53608",
+     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=70571",
      "every": 600,
      "bust": true
     },
@@ -104,7 +104,7 @@
       "traffic",
       "city"
      ],
-     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=53608",
+     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=70571",
      "every": 600,
      "bust": true
     }
@@ -130,22 +130,6 @@
    "used": "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon%3Apvo_patrimoine_voirie.pvocameracriter&outputFormat=application%2Fjson&SRSNAME=EPSG%3A4326",
    "sample": [
     {
-     "id": "lyon:CWVV011JPG",
-     "src": "lyon",
-     "title": "La Soie",
-     "lat": 45.76641,
-     "lon": 4.92957,
-     "city": "Lyon",
-     "country": "France",
-     "cats": [
-      "traffic",
-      "city"
-     ],
-     "img": "https://download.data.grandlyon.com/files/rdata/pvo_patrimoine_voirie.pvocameracriter/CWVV011.JPG",
-     "every": 60,
-     "bust": true
-    },
-    {
      "id": "lyon:CWTA006JPG",
      "src": "lyon",
      "title": "Porte de Valvert",
@@ -158,6 +142,22 @@
       "city"
      ],
      "img": "https://download.data.grandlyon.com/files/rdata/pvo_patrimoine_voirie.pvocameracriter/CWTA006.JPG",
+     "every": 60,
+     "bust": true
+    },
+    {
+     "id": "lyon:CWL6165JPG",
+     "src": "lyon",
+     "title": "Caluire",
+     "lat": 45.77169,
+     "lon": 4.85873,
+     "city": "Lyon",
+     "country": "France",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://download.data.grandlyon.com/files/rdata/pvo_patrimoine_voirie.pvocameracriter/CWL6165.JPG",
      "every": 60,
      "bust": true
     }
@@ -186,7 +186,7 @@
      "bust": true
     }
    ],
-   "count": 3460
+   "count": 3459
   },
   "usdot": {
    "sample": [
