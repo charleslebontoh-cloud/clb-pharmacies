@@ -216,7 +216,8 @@ iframe.cam{width:100%;aspect-ratio:16/10;border:0;border-radius:14px;margin-top:
 #vMedia{position:absolute;inset:0;display:grid;place-items:center}
 #vMedia .camv{width:100%;height:100%;object-fit:contain;border:0;opacity:1}
 #vMedia img.camv{opacity:0;transition:opacity .4s}#vMedia img.camv.in{opacity:1}
-.vmsg{position:absolute;left:20px;right:20px;top:40%;text-align:center;color:#eef2f8}#viewer #vTitle b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}#viewer #vTitle small{color:#b9c3d3}
+.vmsg{position:absolute;left:20px;right:20px;top:40%;text-align:center;color:#eef2f8}
+.vmsg.ph{inset:0;left:0;right:0;top:0}.vmsg.ph .camv{position:absolute;inset:0}.vmsg.ph p{position:absolute;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom) + 96px);margin:0;padding:6px 10px;border-radius:10px;background:rgba(5,12,22,.6)}#viewer #vTitle b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}#viewer #vTitle small{color:#b9c3d3}
 #vTop,#vBottom{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;padding:0 12px;z-index:2}
 #vTop{top:0;padding-top:calc(var(--safe-t) + 10px);padding-bottom:28px;background:linear-gradient(#000c,#0000)}
 #vBottom{bottom:0;padding-bottom:calc(var(--safe-b) + 12px);padding-top:28px;background:linear-gradient(#0000,#000c)}
@@ -335,7 +336,7 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
  <div id="forge" aria-label="ARGOS"></div>
  <div class="ld" id="ld">Assemblage…</div>
  <button id="skip">Passer</button>
- <small>version 1.7.1 · 31 déc. 2026 · données publiques uniquement</small>
+ <small>version 1.7.2 · 1er janv. 2027 · données publiques uniquement</small>
 </div>
 
 <div id="top">
@@ -407,6 +408,6 @@ html.light .kp i{background:#0D1B2B;box-shadow:none}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
-<script type="module" src="app.js?v=1.7.1"></script>
+<script type="module" src="app.js?v=1.7.2"></script>
 </body>
 </html>

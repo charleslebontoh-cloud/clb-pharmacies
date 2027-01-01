@@ -1,25 +1,62 @@
 name: argos-news
-# Titres des médias reconnus pour le Débriefing d'ARGOS (titre, lien, média, heure ; toutes les 20 min ; GitHub saute souvent des créneaux planifiés, d où plusieurs créneaux).
+# Titres des médias reconnus pour le Débriefing d'ARGOS (titre, lien, média, heure) et alertes GDACS.
+# GitHub saute la plupart des créneaux planifiés (souvent 4 exécutions par jour seulement) :
+# comme le robot foot, chaque exécution planifiée tourne donc en boucle ~5 h 30 et rafraîchit
+# les titres toutes les 20 min, puis lance elle-même le relais suivant (4 relais au plus),
+# ce qui garde news.json frais ~24 h sans boucle infinie. 3 échecs d'affilée = échec (alerte).
 on:
   schedule:
     - cron: "7,27,47 * * * *"
   workflow_dispatch:
+    inputs:
+      relais:
+        description: "Numéro du relais (0 = une seule collecte)"
+        default: "0"
   push:
     branches: [main]
     paths: [tools/argos_news.py, tools/argos_gdacs.py, .github/workflows/argos-news.yml]
 permissions:
   contents: write
-concurrency: { group: argos-data, cancel-in-progress: false }
+  actions: write # pour lancer le relais suivant
+concurrency: { group: argos-news, cancel-in-progress: true }
 jobs:
   news:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/argos_news.py
-      - run: python3 tools/argos_gdacs.py || true
-      - run: |
+      - name: Collecter les titres et publier toutes les 20 min
+        env:
+          DUREE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.relais != '0')) && '19800' || '0' }}
+        run: |
           git config user.name "argos-bot"; git config user.email "actions@users.noreply.github.com"
-          git add argos/data/news.json argos/data/gdacs.json 2>/dev/null || git add argos/data/news.json
-          git diff --cached --quiet && exit 0
-          git commit -qm "ARGOS : titres du débriefing $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && break; sleep 5; done
+          debut=$(date +%s); echecs=0
+          while :; do
+            t0=$(date +%s)
+            if python3 tools/argos_news.py; then
+              python3 tools/argos_gdacs.py || true
+              git add argos/data/news.json argos/data/gdacs.json 2>/dev/null || git add argos/data/news.json
+              if git diff --cached --quiet; then echecs=0; else
+                git commit -qm "ARGOS : titres du débriefing $(date -u +%Y-%m-%dT%H:%MZ)"
+                ok=0; for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && { ok=1; break; }; sleep 5; done
+                if [ $ok = 1 ]; then echecs=0; echo "publié $(date -u +%T)"; else echecs=$((echecs+1)); echo "::warning::échec de publication"; fi
+              fi
+            else echecs=$((echecs+1)); echo "::warning::échec de la collecte"; git checkout -- argos/data 2>/dev/null || true; fi
+            [ $echecs -ge 3 ] && { echo "::error::3 échecs d'affilée"; exit 1; }
+            maintenant=$(date +%s)
+            [ $((maintenant-debut)) -ge $DUREE ] && break
+            attente=$((1200-(maintenant-t0))); [ $attente -gt 0 ] && sleep $attente
+            git pull -q --rebase origin main || true
+          done
+          [ $echecs -eq 0 ] || exit 1
+      - name: Lancer le relais suivant
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.relais != '0')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELAIS: ${{ inputs.relais || '0' }}
+        run: |
+          case "$RELAIS" in ''|*[!0-9]*) echo "relais invalide"; exit 1;; esac
+          n=$((RELAIS+1))
+          if [ $n -gt 4 ]; then echo "dernier relais : on attend le prochain déclenchement"; exit 0; fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/argos-news.yml/dispatches" -f ref=main -f "inputs[relais]=$n"
+          echo "relais $n lancé"

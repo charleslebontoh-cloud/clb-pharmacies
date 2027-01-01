@@ -1,10 +1,10 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.7.1';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.7.1';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.7.1';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.7.2';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.7.2';
+import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.7.2';
 
-const VERSION = '1.7.1';
+const VERSION = '1.7.2';
 // Si CesiumJS n'a pas pu se charger (réseau lent, CDN injoignable), l'appli démarre quand même sans globe.
 const HAVE_CESIUM = !!window.Cesium;
 const C = window.Cesium || stub();
@@ -982,7 +982,7 @@ startCamRefresh();
 // heure de la dernière image dans la visionneuse : on voit que la caméra est bien vivante
 function freshUi() {
   const el = $('#vFresh'); if (!el) return; const c = CM.all.get(viewList[viewIdx]); if (!c) return;
-  if (c.hls || c.liveVideo) { el.textContent = 'vidéo en direct'; return; }
+  if (c.hls || c.liveVideo) { const he = $('#hlsErr'); el.textContent = he && !he.hidden ? 'direct indisponible, dernière photo affichée' : ''; return; }
   if (c.video) { el.textContent = 'courte vidéo mise à jour ' + humanEvery(c.every).replace(/^(\d)/, 'toutes les $1'); return; }
   const img = $('#vMedia img'); const at = +(img?.dataset.at || 0);
   el.textContent = (at ? `photo reçue à ${fmtT(at)} · ` : 'photo en chargement · ') + `la caméra en publie une ${c.every < 60 ? 'toutes les ' + c.every + ' s' : 'toutes les ' + Math.round(c.every / 60) + ' min'}, ARGOS vérifie toutes les 20 s`;
@@ -1109,7 +1109,7 @@ function showView() {
   const fav = CM.favs.has(c.id);
   $('#vMedia').innerHTML = camMedia(c, true); wireMedia($('#vMedia')); const mi = $('#vMedia .camv'); if (mi) { mi.addEventListener('load', placeWm); mi.addEventListener('loadedmetadata', placeWm); } setTimeout(placeWm, 60);
   $('#vTitle').innerHTML = `<b>${esc(c.title)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))} · <span class="${c.hls || c.liveVideo ? 'green' : ''}">${esc(CM.cadence(c))}</span></small><small id="vFresh"></small>`;
-  const hv = $('#vMedia video[data-hls]'); if (hv) { hv.addEventListener('error', () => { const m = $('#hlsErr'); if (!m) return; hv.remove(); m.hidden = false; CM.markDead(c.id); if (c.img) { m.innerHTML = `<img class="camv" src="${esc(CM.imgUrl(c, 0, 20))}" alt=""><p>Le direct vidéo de cette caméra ne répond pas. Voici sa dernière photo.</p>`; } else { m.innerHTML = '<p>Cette caméra ne diffuse pas en ce moment. Je passe à la suivante…</p>'; const id = c.id; setTimeout(() => { if (viewList[viewIdx] === id && viewList.length > 1) $('#vNext').click(); }, 1500); } }); playHls(hv, c.hls).catch(() => hv.dispatchEvent(new Event('error'))); }
+  const hv = $('#vMedia video[data-hls]'); if (hv) { hv.addEventListener('error', () => { const m = $('#hlsErr'); if (!m) return; hv.remove(); m.hidden = false; CM.markDead(c.id); freshUi(); if (c.img) { m.classList.add('ph'); m.innerHTML = `<img class="camv" src="${esc(CM.imgUrl(c, 0, 20))}" alt=""><p>Le direct vidéo de cette caméra ne répond pas. Voici sa dernière photo.</p>`; } else { m.innerHTML = '<p>Cette caméra ne diffuse pas en ce moment. Je passe à la suivante…</p>'; const id = c.id; setTimeout(() => { if (viewList[viewIdx] === id && viewList.length > 1) $('#vNext').click(); }, 1500); } }); playHls(hv, c.hls).catch(() => hv.dispatchEvent(new Event('error'))); }
   freshUi();
   $('#vFav').textContent = fav ? '★' : '☆'; $('#vFav').classList.toggle('on', fav);
   $('#vSrc').innerHTML = `${esc(CM.srcName(c.src))}${c.page ? ` · <a href="${esc(c.page)}" target="_blank" rel="noopener">page de la caméra</a>` : ''}${c.src === 'windy' ? ' · Webcams provided by <a href="https://www.windy.com/" target="_blank" rel="noopener">windy.com</a>' : ''}`;
