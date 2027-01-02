@@ -18,7 +18,7 @@ HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, '..', 'argos', 'data', 'ytlive.json')
 LIST = 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'
 # chaînes ajoutées par ARGOS (voir FIX dans argos/tv.js)
-EXTRA = ['https://www.youtube.com/@BFMTV/live']
+EXTRA = ['https://www.youtube.com/@BFMTV/live', 'https://www.youtube.com/@LCI/live']
 EVERY = 55 * 60  # une lecture par heure au plus
 V = 6  # version du format : un changement relance la lecture tout de suite
 LIVE_RE = re.compile(r'^https://(www\.)?youtube\.com/(c/[\w.-]+|user/[\w.-]+|channel/UC[\w-]{22}|@[\w.-]+|[\w.-]+)/live/?$')

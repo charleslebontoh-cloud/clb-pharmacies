@@ -15,7 +15,14 @@ const NEWS = /news|info|actu|noticias|nachrichten|notizie|journal|24|cnn|bbc|fra
 const FIX = {
   'BFMTV.fr': { url: 'https://www.youtube.com/@BFMTV/live', yt: true, geo: false, https: true,
     alt: 'https://www.bfmtv.com/en-direct/', altName: 'Direct 24 h/24 sur bfmtv.com (France)',
-    note: "BFM TV réserve son direct 24 h/24 à la France. ARGOS passe ici les directs gratuits de sa chaîne YouTube officielle (BFM2, grands événements) quand il y en a un en cours." }
+    note: "BFM TV réserve son direct 24 h/24 à la France. ARGOS passe ici les directs gratuits de sa chaîne YouTube officielle (BFM2, grands événements) quand il y en a un en cours." },
+  // LCI : la liste ne donne qu'un relais non officiel (adresse IP, http), qu'ARGOS ne lit pas. Le direct
+  // officiel gratuit est sur tf1info.fr (groupe TF1, disponibilité variable hors de France) ; sa chaîne
+  // YouTube officielle diffuse les grands événements et émissions spéciales en direct.
+  'LCI.fr': { url: 'https://www.youtube.com/@LCI/live', yt: true, geo: false, https: true,
+    logo: 'https://upload.wikimedia.org/wikipedia/fr/8/85/LCI.png',
+    alt: 'https://www.tf1info.fr/direct/', altName: 'Direct 24 h/24 sur tf1info.fr',
+    note: "Le direct 24 h/24 de LCI est sur tf1info.fr, surtout accessible depuis la France. ARGOS passe ici les directs gratuits de sa chaîne YouTube officielle (émissions spéciales, grands événements) quand il y en a un en cours." }
 };
 export function fixList(list) {
   for (const c of list) { const f = FIX[c.id]; if (f && c.url !== f.url) Object.assign(c, f); }
