@@ -20,6 +20,7 @@ LIST = 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'
 # chaînes ajoutées par ARGOS (voir FIX dans argos/tv.js)
 EXTRA = ['https://www.youtube.com/@BFMTV/live']
 EVERY = 55 * 60  # une lecture par heure au plus
+V = 2  # version du format : un changement relance la lecture tout de suite
 LIVE_RE = re.compile(r'^https://(www\.)?youtube\.com/(c/[\w.-]+|user/[\w.-]+|channel/UC[\w-]{22}|@[\w.-]+|[\w.-]+)/live/?$')
 ID_RE = re.compile(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"')
 
@@ -31,13 +32,20 @@ def fetch(url, timeout=30):
         return r.read().decode('utf-8', 'replace')
 
 
+MARKS = ('"isLiveNow":true', '"isLive":true', '"isLiveContent":true', 'hlsManifestUrl', '"isUpcoming":true', 'consent.youtube.com')
+DEBUG = ('FRANCE24', 'BFMTV', 'euronewsfr', 'africanews')
+
+
 def live_id(url):
     html = fetch(url)
     m = ID_RE.search(html)
-    if not m:
+    if any(k in url for k in DEBUG):
+        print('diag', url, 'canonical' if m else 'pas de canonical', [k for k in MARKS if k in html], len(html))
+    if not m or '"isUpcoming":true' in html:
         return None
-    # la page « /live » d'une chaîne sans direct renvoie parfois sa dernière vidéo : on exige un direct
-    if '"isLiveNow":true' not in html and '"isLive":true' not in html:
+    # la page « /live » d'une chaîne sans direct renvoie sa page d'accueil, pas une vidéo :
+    # une vidéo en canonical avec un marqueur de direct suffit
+    if not any(k in html for k in MARKS[:4]):
         return None
     return m.group(1)
 
@@ -49,7 +57,7 @@ def main():
             old = json.load(open(OUT, encoding='utf-8'))
         except ValueError:
             old = {}
-    if old.get('at') and time.time() - old['at'] / 1000 < EVERY and '--force' not in sys.argv:
+    if old.get('v') == V and old.get('at') and time.time() - old['at'] / 1000 < EVERY and '--force' not in sys.argv:
         print('ytlive : lu il y a moins d\'une heure, rien à faire')
         return 0
     urls = []
@@ -74,7 +82,7 @@ def main():
     if not ok:
         print('YouTube ne répond pas : fichier précédent gardé', file=sys.stderr)
         return 1
-    out = {'at': int(time.time() * 1000), 'src': 'YouTube (chaînes officielles de la liste Free-TV)', 'live': live}
+    out = {'v': V, 'at': int(time.time() * 1000), 'src': 'YouTube (chaînes officielles de la liste Free-TV)', 'live': live}
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     print(f'ytlive : {len(live)} directs en cours sur {ok} chaînes lues ({len(urls)} dans la liste)')
