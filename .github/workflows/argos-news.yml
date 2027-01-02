@@ -14,7 +14,7 @@ on:
         default: "0"
   push:
     branches: [main]
-    paths: [tools/argos_news.py, tools/argos_gdacs.py, .github/workflows/argos-news.yml]
+    paths: [tools/argos_news.py, tools/argos_gdacs.py, tools/argos_ytlive.py, .github/workflows/argos-news.yml]
 permissions:
   contents: write
   actions: write # pour lancer le relais suivant
@@ -35,7 +35,8 @@ jobs:
             t0=$(date +%s)
             if python3 tools/argos_news.py; then
               python3 tools/argos_gdacs.py || true
-              git add argos/data/news.json argos/data/gdacs.json 2>/dev/null || git add argos/data/news.json
+              python3 tools/argos_ytlive.py || true
+              git add argos/data/news.json argos/data/gdacs.json argos/data/ytlive.json 2>/dev/null || git add argos/data/news.json
               if git diff --cached --quiet; then echecs=0; else
                 git commit -qm "ARGOS : titres du débriefing $(date -u +%Y-%m-%dT%H:%MZ)"
                 ok=0; for i in 1 2 3; do git pull -q --rebase -X theirs origin main && git push -q && { ok=1; break; }; sleep 5; done

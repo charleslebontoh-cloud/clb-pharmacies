@@ -11,8 +11,9 @@ const NEWS = /news|info|actu|noticias|nachrichten|notizie|journal|24|cnn|bbc|fra
 // BFM TV : le flux de la liste (serveur SFR) refuse les lecteurs extérieurs, et la chaîne réserve son
 // direct 24 h/24 à la France. On passe donc sur sa chaîne YouTube officielle, gratuite, qui diffuse
 // BFM2 et les grands événements en direct, avec le lien vers le direct officiel pour qui est en France.
+// Le robot tools/argos_ytlive.py repère la vidéo en direct de chaque chaîne (data/ytlive.json).
 const FIX = {
-  'BFMTV.fr': { url: 'https://www.youtube.com/channel/UCXwDLMDV86ldKoFVc_g8P0g/live', yt: true, geo: false, https: true, embed: true,
+  'BFMTV.fr': { url: 'https://www.youtube.com/@BFMTV/live', yt: true, geo: false, https: true,
     alt: 'https://www.bfmtv.com/en-direct/', altName: 'Direct 24 h/24 sur bfmtv.com (France)',
     note: "BFM TV réserve son direct 24 h/24 à la France. ARGOS passe ici les directs gratuits de sa chaîne YouTube officielle (BFM2, grands événements) quand il y en a un en cours." }
 };
@@ -53,9 +54,10 @@ export async function playHls(video, url) {
   if (Hls && Hls.isSupported()) { const h = new Hls({ maxBufferLength: 20 }); h.loadSource(url); h.attachMedia(video); video._hls = h; h.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {})); h.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) video.dispatchEvent(new Event('error')); }); }
   else { video.src = url; video.play().catch(() => {}); }
 }
-export function youtubeEmbed(url) {
-  const m = /[?&]v=([\w-]{11})/.exec(url) || /youtu\.be\/([\w-]{11})/.exec(url) || /\/live\/([\w-]{11})/.exec(url) || /\/embed\/([\w-]{11})/.exec(url);
-  if (m) return `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&playsinline=1`;
-  const ch = /\/channel\/(UC[\w-]{22})/.exec(url); if (ch) return `https://www.youtube.com/embed/live_stream?channel=${ch[1]}&autoplay=1&playsinline=1`;
-  return null;
+// Vidéo YouTube lisible dans ARGOS : lien direct vers une vidéo, ou direct en cours d'une chaîne
+// repéré par le robot (live = data/ytlive.json). L'ancien lecteur « live_stream?channel » de YouTube
+// ne marche plus (« vidéo indisponible ») : on ne s'en sert plus.
+export function youtubeEmbed(url, live) {
+  const id = (live && live[url]) || (/[?&]v=([\w-]{11})/.exec(url) || /youtu\.be\/([\w-]{11})/.exec(url) || /\/live\/([\w-]{11})/.exec(url) || /\/embed\/([\w-]{11})/.exec(url) || [])[1];
+  return id && /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1` : null;
 }

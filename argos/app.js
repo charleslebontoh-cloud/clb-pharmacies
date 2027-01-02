@@ -1163,13 +1163,21 @@ function noKeyHtml(name) { return `<p>Windy publique gratuitement les webcams du
 // =====================================================================
 // TÉLÉVISION GRATUITE ET OFFICIELLE DU MONDE
 // =====================================================================
-let tvList = null, tvQ = { f: 'here', q: '', g: null }, tvArr = [], tvZap = null;
+let tvList = null, tvQ = { f: 'here', q: '', g: null }, tvArr = [], tvZap = null, ytLive = {}, ytLiveAt = 0;
+// directs YouTube en cours des chaînes de la liste, repérés chaque heure par le robot (data/ytlive.json)
+async function loadYtLive() {
+  if (Date.now() - ytLiveAt < 10 * 60e3) return ytLive;
+  try { const d = await getJSON(new URL('./data/ytlive.json?h=' + Math.floor(Date.now() / 600000), location.href).href, { key: 'ytlive', timeout: 12000 }); ytLive = d.live || {}; ytLiveAt = Date.now(); } catch { /* garde le précédent */ }
+  return ytLive;
+}
+const tvEmbed = c => !c.yt || !!youtubeEmbed(c.url, ytLive);
 async function loadTv() {
-  if (tvList) return tvList;
+  await loadYtLive();
+  if (tvList) { tvList.forEach(x => { x.embed = tvEmbed(x); }); return tvList; }
   const c = await idb.get('tv');
-  if (c && Date.now() - c.at < 12 * 3600e3) { tvList = fixList(c.list); tvList.forEach(x => { if (x.embed === undefined) x.embed = !x.yt || !!youtubeEmbed(x.url); }); return tvList; }
-  try { const txt = await getJSON(TV_URL, { text: true, key: 'tv', timeout: 30000 }); tvList = parseM3U(txt); idb.set('tv', { at: Date.now(), list: tvList }); }
-  catch { tvList = c ? fixList(c.list) : []; }
+  if (c && Date.now() - c.at < 12 * 3600e3) { tvList = fixList(c.list); tvList.forEach(x => { x.embed = tvEmbed(x); }); return tvList; }
+  try { const txt = await getJSON(TV_URL, { text: true, key: 'tv', timeout: 30000 }); tvList = parseM3U(txt); idb.set('tv', { at: Date.now(), list: tvList }); tvList.forEach(x => { x.embed = tvEmbed(x); }); }
+  catch { tvList = c ? fixList(c.list) : []; tvList.forEach(x => { x.embed = tvEmbed(x); }); }
   return tvList;
 }
 function hereCountry() {
@@ -1220,8 +1228,8 @@ function playTv(c) {
   $('#vTitle').innerHTML = `<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? ' · réservée à son pays par l\'éditeur' : ''}</small>`;
   $('#vSrc').innerHTML = c.note ? `${esc(c.note)}${c.alt ? ` · <a href="${esc(c.alt)}" target="_blank" rel="noopener">${esc(c.altName || 'site officiel')}</a>` : ''}` : 'Flux officiel gratuit · liste Free-TV';
   if (c.yt) {
-    const e = youtubeEmbed(c.url);
-    $('#vMedia').innerHTML = e ? `<iframe class="camv" src="${esc(e)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>` : `<div class="vmsg"><p>${esc(c.name)} ne permet de regarder son direct que sur sa propre page YouTube.</p><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">S'ouvre ailleurs : YouTube</a></div>`;
+    const e = youtubeEmbed(c.url, ytLive), chan = /\/live\/?$/.test(c.url);
+    $('#vMedia').innerHTML = e ? `<iframe class="camv" src="${esc(e)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>` : `<div class="vmsg"><p>${chan ? `${esc(c.name)} n'a pas de direct en cours sur sa chaîne YouTube officielle. ARGOS le lancera ici dès qu'il reprend (vérifié toutes les heures).` : `${esc(c.name)} ne permet de regarder son direct que sur sa propre page YouTube.`}</p><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">S'ouvre ailleurs : YouTube</a>${c.alt ? ` <a class="btn" href="${esc(c.alt)}" target="_blank" rel="noopener">${esc(c.altName || 'Site officiel')}</a>` : ''}</div>`;
     placeWm(); return;
   }
   $('#vMedia').innerHTML = '<video class="camv" playsinline autoplay x-webkit-airplay="allow"></video><div class="vmsg" id="tvErr" hidden></div>';
