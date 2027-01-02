@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T01:12:57Z",
+ "at": "2027-01-02T11:27:34Z",
  "sources": {
   "dgt": {
    "urls": 1983,
@@ -73,9 +73,43 @@
    "count": 1983
   },
   "mad": {
-   "count": 0,
-   "error": "HTTPError: HTTP Error 403: Forbidden",
-   "kept_from_previous": 357
+   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=65534  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
+   "name": "",
+   "sample": [
+    {
+     "id": "mad:Camara06303",
+     "src": "mad",
+     "title": "Plaza De Castilla (Norte)",
+     "lat": 40.46606,
+     "lon": -3.68894,
+     "city": "Madrid",
+     "country": "Espagne",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=65534",
+     "every": 600,
+     "bust": true
+    },
+    {
+     "id": "mad:Camara06304",
+     "src": "mad",
+     "title": "Plaza De Castilla (Sur)",
+     "lat": 40.46578,
+     "lon": -3.68963,
+     "city": "Madrid",
+     "country": "Espagne",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=65534",
+     "every": 600,
+     "bust": true
+    }
+   ],
+   "count": 357
   },
   "lyon": {
    "license": "lov2",
@@ -93,10 +127,42 @@
      "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon:pvo_patrimoine_voirie.pvocameracriter&outputFormat=CSV&SRSNAME=EPSG:4326"
     ]
    ],
-   "err_wfs": "<urlopen error timed out>",
-   "err": "<urlopen error timed out>",
-   "count": 0,
-   "kept_from_previous": 15
+   "used": "https://data.grandlyon.com/geoserver/metropole-de-lyon/ows?SERVICE=WFS&VERSION=2.0.0&request=GetFeature&typename=metropole-de-lyon%3Apvo_patrimoine_voirie.pvocameracriter&outputFormat=application%2Fjson&SRSNAME=EPSG%3A4326",
+   "sample": [
+    {
+     "id": "lyon:CWTA006JPG",
+     "src": "lyon",
+     "title": "Porte de Valvert",
+     "lat": 45.76378,
+     "lon": 4.7813,
+     "city": "Lyon",
+     "country": "France",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://download.data.grandlyon.com/files/rdata/pvo_patrimoine_voirie.pvocameracriter/CWTA006.JPG",
+     "every": 60,
+     "bust": true
+    },
+    {
+     "id": "lyon:CWL5801JPG",
+     "src": "lyon",
+     "title": "Lyon - Perrache",
+     "lat": 45.75236,
+     "lon": 4.81978,
+     "city": "Lyon",
+     "country": "France",
+     "cats": [
+      "traffic",
+      "city"
+     ],
+     "img": "https://download.data.grandlyon.com/files/rdata/pvo_patrimoine_voirie.pvocameracriter/CWL5801.JPG",
+     "every": 60,
+     "bust": true
+    }
+   ],
+   "count": 15
   },
   "frod": {
    "datasets": [],
@@ -140,7 +206,7 @@
      "bust": true
     }
    ],
-   "count": 5163
+   "count": 5162
   },
   "nz": {
    "sample": [
