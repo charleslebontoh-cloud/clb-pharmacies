@@ -350,5 +350,17 @@ const LESSONS=[
  ["Laquelle est correcte ?",["Merci , à bientôt.","Merci, à bientôt."],1,"Pas d'espace avant la virgule."],
  ["Laquelle est correcte ?",["Il a écrit : « Je signe demain. »","Il a écrit: «Je signe demain.»"],0,"Espace avant les deux-points et à l'intérieur des guillemets français."],
  ["Laquelle est correcte ?",["Félicitations!","Félicitations !"],1,"Espace avant le point d'exclamation (signe double)."],
- ["En tête de tableau :",["Echéance","Échéance"],1,"La majuscule garde son accent : É."]]}
+ ["En tête de tableau :",["Echéance","Échéance"],1,"La majuscule garde son accent : É."]]},
+{id:"pleo",cat:"Courrier pro",t:"Pléonasmes : prévoir à l'avance, collaborer ensemble",
+ r:"Un <b>pléonasme</b> répète une idée que le mot contient déjà. Dans un courrier, il alourdit la phrase sans rien apporter. <b>Prévoir</b> et <b>prévenir</b> veulent déjà dire « avant » ; <b>collaborer</b> veut déjà dire « travailler ensemble » ; <b>monter</b> va vers le haut ; <b>ajouter</b> contient l'idée de « en plus » ; <b>rédiger</b>, c'est écrire ; un <b>bail</b> est déjà un contrat de location ; une <b>panacée</b> est déjà un remède universel.",
+ tip:"Demande-toi si le mot ajouté dit quelque chose de <b>nouveau</b>. Sinon, supprime-le. Une précision réelle reste permise : <b>prévoir trois jours d'avance</b>, <b>monter au 2e étage</b>.",
+ ex:["Merci de nous <b>prévenir</b> de votre passage (pas « prévenir à l'avance »).","Nos deux agences vont <b>collaborer</b> sur ce dossier (pas « collaborer ensemble »).","Le locataire a signé un <b>bail</b> de trois ans (pas « bail de location »)."],
+ q:[["Laquelle est correcte ?",["Il faut prévoir à l'avance les pièces du dossier.","Il faut prévoir les pièces du dossier."],1,"Prévoir, c'est déjà voir avant : « à l'avance » fait doublon. Une durée reste possible : prévoir trois jours d'avance."],
+ ["Dans un courrier au client :",["Merci de nous prévenir de votre passage.","Merci de nous prévenir à l'avance de votre passage."],0,"Prévenir veut déjà dire avertir avant : l'Académie conseille d'éviter « prévenir à l'avance »."],
+ ["Laquelle est correcte ?",["Nos deux services vont collaborer sur ce dossier.","Nos deux services vont collaborer ensemble sur ce dossier."],0,"Collaborer, c'est travailler ensemble : « ensemble » répète la même idée."],
+ ["Le commerçant a signé un … de trois ans pour sa boutique.",["bail de location","bail"],1,"Un bail est déjà un contrat de location : « bail » suffit."],
+ ["Le client doit … sa réclamation et la déposer à l'agence.",["rédiger par écrit","rédiger"],1,"Rédiger, c'est déjà écrire : « par écrit » est inutile."],
+ ["Laquelle est correcte ?",["J'ajoute que le dossier est complet.","J'ajoute en plus que le dossier est complet."],0,"Ajouter contient déjà l'idée de « en plus »."],
+ ["Laquelle est correcte ?",["Montez au premier étage, le conseiller vous attend.","Montez en haut, le conseiller vous attend."],0,"On monte forcément vers le haut : « monter en haut » est un pléonasme. On précise plutôt le lieu."],
+ ["Ce découvert n'est pas une … à tous les problèmes de trésorerie.",["panacée universelle","panacée"],1,"Une panacée est déjà un remède universel : l'adjectif est de trop."]]}
 ];
