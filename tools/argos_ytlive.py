@@ -20,7 +20,7 @@ LIST = 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'
 # chaînes ajoutées par ARGOS (voir FIX dans argos/tv.js)
 EXTRA = ['https://www.youtube.com/@BFMTV/live']
 EVERY = 55 * 60  # une lecture par heure au plus
-V = 2  # version du format : un changement relance la lecture tout de suite
+V = 3  # version du format : un changement relance la lecture tout de suite
 LIVE_RE = re.compile(r'^https://(www\.)?youtube\.com/(c/[\w.-]+|user/[\w.-]+|channel/UC[\w-]{22}|@[\w.-]+|[\w.-]+)/live/?$')
 ID_RE = re.compile(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"')
 
@@ -40,7 +40,12 @@ def live_id(url):
     html = fetch(url)
     m = ID_RE.search(html)
     if any(k in url for k in DEBUG):
-        print('diag', url, 'canonical' if m else 'pas de canonical', [k for k in MARKS if k in html], len(html))
+        i = html.find('"isLive":true')
+        vd = re.search(r'"videoDetails":\{"videoId":"([\w-]{11})"', html)
+        og = re.search(r'<meta property="og:url" content="([^"]+)"', html)
+        cn = re.search(r'<link rel="canonical" href="([^"]+)"', html)
+        print('diag', url, 'canonical' if m else 'pas de canonical', [k for k in MARKS if k in html], len(html),
+              'vd=', vd and vd.group(1), 'og=', og and og.group(1), 'cn=', cn and cn.group(1), 'ctx=', html[max(0, i - 300):i + 60].replace('\n', ' '))
     if not m or '"isUpcoming":true' in html:
         return None
     # la page « /live » d'une chaîne sans direct renvoie sa page d'accueil, pas une vidéo :
