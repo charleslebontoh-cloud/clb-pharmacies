@@ -2137,7 +2137,7 @@ async function boot() {
   loadAllCams(); if (S.tab !== 'cams' && !$('#sheet').classList.contains('open')) setTab('cams');
   pollAir(); pollSquawk(); pollShips(); pollNews(true); if (S.layers.aurora) drawAurora(); if (S.layers.radar) drawRadar(); if (S.layers.firms) pollFirms(true);
   // flash des nouveautés (une seule fois par version)
-  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('🆘', 'ARGOS ' + VERSION, 'Nouveau : Catastrophes en cours. Séismes forts, cyclones, inondations et éruptions du moment sur le globe et dans À la une, d\'après les alertes de l\'ONU et de l\'UE (GDACS).', '', 12000), 2500); }
+  if (LS.get('seenVersion', '') !== VERSION) { const first = !/^1\.[234567]/.test(String(LS.get('seenVersion', ''))); LS.set('seenVersion', VERSION); if (first && S.theme === 'light' && S.style === 'night') setStyle('hd'); setTimeout(() => toast('📺', 'ARGOS ' + VERSION, 'Télé : France 24, franceinfo, Euronews, Africanews et BFM passent maintenant dans ARGOS par leurs directs YouTube officiels. LCI aussi quand sa chaîne diffuse en direct.', '', 12000), 2500); }
 }
 boot();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
