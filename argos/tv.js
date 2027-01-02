@@ -7,6 +7,20 @@ export const TV_URL = 'https://raw.githubusercontent.com/Free-TV/IPTV/master/pla
 const SPORT = /sport|foot|soccer|gol|deporte|esport|olymp|racing|moto|fight|tennis|golf|nba|nfl|fifa|uefa|ligue|liga|calcio|bein|eurosport|sky ?sport|tyc|espn|dazn|motorsport|rugby|cricket|arena/i;
 const NEWS = /news|info|actu|noticias|nachrichten|notizie|journal|24|cnn|bbc|france ?24|euronews|al ?jazeera|trt world|dw|cgtn|nhk world|rt |bfm|lci|cnews|tagesschau|welt|rai news|sky news|abc news|cbs news|nbc news|bloomberg|cnbc|africanews|tv5|parliament|parlement|assembl/i;
 
+// Corrections d'ARGOS sur la liste Free-TV, pour les chaînes dont l'adresse ne marche plus.
+// BFM TV : le flux de la liste (serveur SFR) refuse les lecteurs extérieurs, et la chaîne réserve son
+// direct 24 h/24 à la France. On passe donc sur sa chaîne YouTube officielle, gratuite, qui diffuse
+// BFM2 et les grands événements en direct, avec le lien vers le direct officiel pour qui est en France.
+const FIX = {
+  'BFMTV.fr': { url: 'https://www.youtube.com/channel/UCXwDLMDV86ldKoFVc_g8P0g/live', yt: true, geo: false, https: true, embed: true,
+    alt: 'https://www.bfmtv.com/en-direct/', altName: 'Direct 24 h/24 sur bfmtv.com (France)',
+    note: "BFM TV réserve son direct 24 h/24 à la France. ARGOS passe ici les directs gratuits de sa chaîne YouTube officielle (BFM2, grands événements) quand il y en a un en cours." }
+};
+export function fixList(list) {
+  for (const c of list) { const f = FIX[c.id]; if (f && c.url !== f.url) Object.assign(c, f); }
+  return list;
+}
+
 export function parseM3U(txt) {
   const out = []; const lines = txt.split(/\r?\n/); let cur = null;
   for (const l of lines) {
@@ -22,7 +36,7 @@ export function parseM3U(txt) {
       cur = null;
     }
   }
-  return out;
+  return fixList(out);
 }
 
 // pays (en anglais, tel qu'écrit dans la liste) <-> nom français affiché

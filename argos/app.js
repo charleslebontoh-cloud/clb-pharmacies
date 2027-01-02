@@ -1,10 +1,10 @@
 // ARGOS 1.4.0 · L'œil du monde, en direct (données publiques uniquement)
 // Globe : CesiumJS (sans compte Cesium ion). Orbites : satellite.js dans un worker.
-import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.7.2';
-import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.7.2';
-import { TV_URL, parseM3U, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.7.2';
+import { PLACES, findPlaces, placeByName, countrySuggest, AIRLINES } from './geo.js?v=1.7.3';
+import { makeCams, CAT as CAMCAT, SOURCES } from './cams.js?v=1.7.3';
+import { TV_URL, parseM3U, fixList, frCountry, playHls, youtubeEmbed } from './tv.js?v=1.7.3';
 
-const VERSION = '1.7.2';
+const VERSION = '1.7.3';
 // Si CesiumJS n'a pas pu se charger (réseau lent, CDN injoignable), l'appli démarre quand même sans globe.
 const HAVE_CESIUM = !!window.Cesium;
 const C = window.Cesium || stub();
@@ -1167,9 +1167,9 @@ let tvList = null, tvQ = { f: 'here', q: '', g: null }, tvArr = [], tvZap = null
 async function loadTv() {
   if (tvList) return tvList;
   const c = await idb.get('tv');
-  if (c && Date.now() - c.at < 12 * 3600e3) { tvList = c.list; tvList.forEach(x => { if (x.embed === undefined) x.embed = !x.yt || !!youtubeEmbed(x.url); }); return tvList; }
+  if (c && Date.now() - c.at < 12 * 3600e3) { tvList = fixList(c.list); tvList.forEach(x => { if (x.embed === undefined) x.embed = !x.yt || !!youtubeEmbed(x.url); }); return tvList; }
   try { const txt = await getJSON(TV_URL, { text: true, key: 'tv', timeout: 30000 }); tvList = parseM3U(txt); idb.set('tv', { at: Date.now(), list: tvList }); }
-  catch { tvList = c ? c.list : []; }
+  catch { tvList = c ? fixList(c.list) : []; }
   return tvList;
 }
 function hereCountry() {
@@ -1218,7 +1218,7 @@ function playTv(c) {
   if (!c) return;
   $('#viewer').classList.add('open', 'tv'); wakeOn(); viewList = []; tvZap = { i: Math.max(0, tvArr.indexOf(c)) }; $('#vPos').textContent = tvArr.length > 1 ? `${tvZap.i + 1} / ${tvArr.length} · glisse pour zapper` : ''; $('#vFav').style.display = 'none'; $('#vMap').style.display = 'none'; $('#vCine').style.display = 'none';
   $('#vTitle').innerHTML = `<b>${esc(c.name)}</b><small>${esc(frCountry(c.group))}${c.geo ? ' · réservée à son pays par l\'éditeur' : ''}</small>`;
-  $('#vSrc').innerHTML = 'Flux officiel gratuit · liste Free-TV';
+  $('#vSrc').innerHTML = c.note ? `${esc(c.note)}${c.alt ? ` · <a href="${esc(c.alt)}" target="_blank" rel="noopener">${esc(c.altName || 'site officiel')}</a>` : ''}` : 'Flux officiel gratuit · liste Free-TV';
   if (c.yt) {
     const e = youtubeEmbed(c.url);
     $('#vMedia').innerHTML = e ? `<iframe class="camv" src="${esc(e)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>` : `<div class="vmsg"><p>${esc(c.name)} ne permet de regarder son direct que sur sa propre page YouTube.</p><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">S'ouvre ailleurs : YouTube</a></div>`;

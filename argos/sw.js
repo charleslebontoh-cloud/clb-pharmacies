@@ -1,5 +1,5 @@
 // ARGOS · service worker : appli disponible hors ligne, données toujours fraîches.
-const K = "argos-v1.7.2";
+const K = "argos-v1.7.3";
 const A = ["./", "index.html", "app.js", "cams.js", "tv.js", "geo.js", "sat-worker.js", "vendor/satellite.mjs", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png", "logo.jpg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(K).then(c => c.addAll(A))); self.skipWaiting(); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("argos-") && k !== K).map(k => caches.delete(k)))).then(() => self.clients.claim())));
