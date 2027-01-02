@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T12:46:28Z",
+ "at": "2027-01-02T01:12:57Z",
  "sources": {
   "dgt": {
    "urls": 1983,
@@ -73,43 +73,9 @@
    "count": 1983
   },
   "mad": {
-   "raw": "<div align=center><img src=https://informo.madrid.es/cameras/Camara06303.jpg?v=58567  width=300 height=220/><br/>PLAZA DE CASTILLA (NORTE)</div> \n           06303 \n           PLAZA DE CASTILLA (NORTE)",
-   "name": "",
-   "sample": [
-    {
-     "id": "mad:Camara06303",
-     "src": "mad",
-     "title": "Plaza De Castilla (Norte)",
-     "lat": 40.46606,
-     "lon": -3.68894,
-     "city": "Madrid",
-     "country": "Espagne",
-     "cats": [
-      "traffic",
-      "city"
-     ],
-     "img": "https://informo.madrid.es/cameras/Camara06303.jpg?v=58567",
-     "every": 600,
-     "bust": true
-    },
-    {
-     "id": "mad:Camara06304",
-     "src": "mad",
-     "title": "Plaza De Castilla (Sur)",
-     "lat": 40.46578,
-     "lon": -3.68963,
-     "city": "Madrid",
-     "country": "Espagne",
-     "cats": [
-      "traffic",
-      "city"
-     ],
-     "img": "https://informo.madrid.es/cameras/Camara06304.jpg?v=58567",
-     "every": 600,
-     "bust": true
-    }
-   ],
-   "count": 357
+   "count": 0,
+   "error": "HTTPError: HTTP Error 403: Forbidden",
+   "kept_from_previous": 357
   },
   "lyon": {
    "license": "lov2",
