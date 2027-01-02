@@ -20,7 +20,7 @@ LIST = 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'
 # chaînes ajoutées par ARGOS (voir FIX dans argos/tv.js)
 EXTRA = ['https://www.youtube.com/@BFMTV/live']
 EVERY = 55 * 60  # une lecture par heure au plus
-V = 4  # version du format : un changement relance la lecture tout de suite
+V = 5  # version du format : un changement relance la lecture tout de suite
 LIVE_RE = re.compile(r'^https://(www\.)?youtube\.com/(c/[\w.-]+|user/[\w.-]+|channel/UC[\w-]{22}|@[\w.-]+|[\w.-]+)/live/?$')
 ID_RE = re.compile(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([\w-]{11})"')
 
@@ -40,6 +40,10 @@ def live_id(url):
     est la page de lecture de ce direct (« visionnages en cours », isLive) ; sans direct, c'est la page
     d'accueil de la chaîne, sans vidéo courante."""
     html = fetch(url)
+    if 'FRANCE24/live' in url:
+        for k in ('currentVideoEndpoint', '"videoId":"', 'videoPrimaryInfoRenderer', '"isLive":true', 'watch?v='):
+            js = [j for j in range(len(html)) if html.startswith(k, j)][:3]
+            print('diag', k, len(js), [html[max(0, j - 60):j + 90].replace('\n', ' ') for j in js])
     if '"isUpcoming":true' in html:
         return None
     m = CUR_RE.search(html) or ID_RE.search(html)
